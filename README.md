@@ -10,6 +10,10 @@ Live site: https://jinkimshcn.github.io/sheetfix-local/
 2. **Sheet & CSV Cleaner** — trim spaces and NBSP, drop blank and duplicate rows, normalize dates to `YYYY-MM-DD`, optionally strip currency marks
 3. **CSV ↔ JSON Converter** — convert CSV, JSON, and TSV with delimiter detection and validation errors
 
+## Troubleshooting guides
+
+The page includes bilingual Korean/English guides for garbled Excel CSV characters, stripped leading zeros, delimiter mismatch, and local CSV JSON TSV conversion. Each guide can jump back to the matching tool tab.
+
 ## Privacy
 
 Processing uses browser APIs only (`FileReader`, `TextDecoder`, `Blob`). There is no backend, no external API, and no LLM call.
@@ -22,7 +26,7 @@ npm test
 npm run dev
 ```
 
-Open `http://127.0.0.1:4173`.
+Open `http://127.0.0.1:4173/sheetfix-local/`.
 
 ```bash
 npm run build

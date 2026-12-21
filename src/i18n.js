@@ -1,8 +1,8 @@
 export const STRINGS = {
   ko: {
     htmlLang: 'ko',
-    title: 'SheetFix Local · CSV 한글 깨짐 복구, 시트 클리너, CSV JSON 변환',
-    description: '브라우저에서만 처리하는 CSV 도구. 한글 깨짐 복구, 시트 정리, CSV JSON TSV 변환. 파일이 서버로 전송되지 않습니다',
+    title: 'SheetFix Local · CSV 한글 깨짐 복구, 앞자리 0, 시트 클리너, CSV JSON 변환',
+    description: '브라우저에서만 처리하는 CSV 도구. Excel 한글 깨짐, 앞자리 0 사라짐, 구분자 오류, CSV JSON TSV 변환. 파일이 서버로 전송되지 않습니다',
     brand: 'SheetFix Local',
     tagline: 'Excel과 시트에서 깨지거나 지저분한 CSV를 브라우저에서 바로 고칩니다',
     privacyBadge: '100% 브라우저 로컬 처리 · 파일이 서버로 전송되지 않습니다',
@@ -70,16 +70,17 @@ export const STRINGS = {
     rows: '행',
     cols: '열',
     detectedDelim: '감지된 구분자',
-    guideTitle: '빠른 가이드',
+    guideTitle: 'CSV 문제 해결 가이드',
     faqTitle: '자주 묻는 질문',
+    jumpToTool: '위 도구에서 바로 해결하기',
     footerNote: 'SheetFix Local은 WorkFlowKR, SheetFixHQ와 함께 쓰는 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다',
     noNetwork: '네트워크 요청 없음',
     localOnly: '로컬 처리'
   },
   en: {
     htmlLang: 'en',
-    title: 'SheetFix Local · Fix garbled CSV, clean sheets, convert CSV JSON',
-    description: 'Browser-only CSV tools for garbled encodings, messy sheets, and CSV JSON TSV conversion. Files never leave your device',
+    title: 'SheetFix Local · Fix garbled CSV, leading zeros, clean sheets, convert CSV JSON',
+    description: 'Browser-only CSV tools for garbled Excel encodings, stripped leading zeros, delimiter errors, and CSV JSON TSV conversion. Files never leave your device',
     brand: 'SheetFix Local',
     tagline: 'Repair garbled or messy CSV files from Excel and Sheets, entirely in your browser',
     privacyBadge: '100% Browser Local · Files Never Leave Your Device',
@@ -147,8 +148,9 @@ export const STRINGS = {
     rows: 'rows',
     cols: 'cols',
     detectedDelim: 'Detected delimiter',
-    guideTitle: 'Quick guide',
+    guideTitle: 'CSV troubleshooting guides',
     faqTitle: 'FAQ',
+    jumpToTool: 'Try this in the tool above',
     footerNote: 'SheetFix Local is a browser-only utility meant to sit alongside WorkFlowKR and SheetFixHQ. No uploads, accounts, or external APIs',
     noNetwork: 'No network requests',
     localOnly: 'Local processing'

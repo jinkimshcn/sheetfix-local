@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="google-site-verification" content="mxK98tR5WlJCBDQMYTrxXlJ8VPRVt_---oWSYVXvLMU" />
-    <title>SheetFix Local · CSV 한글 깨짐 복구, 시트 클리너, CSV JSON 변환 | Fix garbled CSV, clean sheets, convert CSV JSON</title>
-    <meta name="description" content="브라우저에서만 처리하는 CSV 도구. 한글 깨짐 복구, 시트 정리, CSV JSON TSV 변환. Browser-only CSV encoding fixer, sheet cleaner, and converter. Files never leave your device." />
+    <title>SheetFix Local · CSV 한글 깨짐 복구, 앞자리 0, 시트 클리너, CSV JSON 변환 | Fix garbled CSV, leading zeros, convert CSV JSON</title>
+    <meta name="description" content="브라우저에서만 처리하는 CSV 도구. Excel 한글 깨짐, 앞자리 0 사라짐, 쉼표·세미콜론 구분자 오류, CSV JSON TSV 변환. Browser-only CSV encoding fixer, sheet cleaner, and converter. Files never leave your device." />
     <meta name="robots" content="index,follow" />
     <meta name="theme-color" content="#0b0d11" />
     <link rel="canonical" href="https://jinkimshcn.github.io/sheetfix-local/" />
@@ -23,17 +23,136 @@
     <meta name="twitter:description" content="100% browser-local CSV encoding fixer, sheet cleaner, and CSV JSON converter. 파일이 서버로 전송되지 않습니다." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles.css" />
+    <noscript>
+      <style>
+        #guide-en.hidden,
+        #faq-en.hidden { display: block !important; }
+      </style>
+    </noscript>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "SheetFix Local",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Any",
-        "inLanguage": ["ko", "en"],
-        "description": "Browser-local CSV encoding fixer, sheet cleaner, and CSV JSON converter. Files never leave the device.",
-        "url": "https://jinkimshcn.github.io/sheetfix-local/",
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "@id": "https://jinkimshcn.github.io/sheetfix-local/#app",
+            "name": "SheetFix Local",
+            "alternateName": ["시트픽스 로컬"],
+            "applicationCategory": "UtilitiesApplication",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript",
+            "inLanguage": ["ko", "en"],
+            "description": "Browser-local CSV encoding fixer, sheet cleaner, and CSV JSON TSV converter. Recover garbled Excel CSV, keep identifier text, fix delimiters, and convert files without uploading them.",
+            "url": "https://jinkimshcn.github.io/sheetfix-local/",
+            "featureList": [
+              "CSV encoding recovery for UTF-8, EUC-KR/CP949, Shift-JIS, GBK/GB18030, and Windows-1252",
+              "Excel-safe UTF-8 BOM CSV download",
+              "Sheet cleaner for hidden whitespace, blank rows, and duplicate rows",
+              "CSV JSON TSV conversion with comma, semicolon, and tab delimiter detection",
+              "100% client-side processing with no file upload"
+            ],
+            "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://jinkimshcn.github.io/sheetfix-local/#faq",
+            "url": "https://jinkimshcn.github.io/sheetfix-local/",
+            "inLanguage": ["ko", "en"],
+            "isPartOf": { "@id": "https://jinkimshcn.github.io/sheetfix-local/#app" },
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Excel에서 UTF-8 CSV 한글이 왜 깨지나요",
+                "inLanguage": "ko",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "한국어 Windows의 Excel은 BOM이 없는 CSV를 열 때 시스템 기본 코드 페이지인 CP949를 먼저 가정하는 경우가 많습니다. UTF-8 한글 바이트는 그 해석과 맞지 않아 글자가 깨져 보입니다. 다른 지역에서는 Windows-1252나 Shift-JIS로 잘못 읽는 경우가 있습니다. SheetFix Local에서 파일을 연 뒤 Excel용 UTF-8 BOM CSV로 저장하면 Excel이 UTF-8로 읽습니다"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "앞자리 0이 사라지거나 1.23E+11처럼 지수 표기가 되는 이유는 무엇인가요",
+                "inLanguage": "ko",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Excel은 CSV를 열 때 숫자처럼 보이는 값을 숫자로 바꿉니다. 그래서 010-1234의 앞자리 0이 빠지거나, 긴 운송장 번호와 SKU가 1.23E+11처럼 지수 표기가 됩니다. SheetFix Local은 모든 칸을 텍스트로 읽어 원래 글자를 유지합니다. Excel에서는 데이터 가져오기에서 해당 열을 텍스트로 지정하고, Google Sheets에서는 TSV를 붙인 뒤 서식을 일반 텍스트로 바꾸세요"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "CSV가 A열에만 붙는 이유는 무엇인가요",
+                "inLanguage": "ko",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "유럽과 일부 한국 업무 파일은 쉼표 대신 세미콜론이나 탭을 씁니다. Excel이 쉼표를 기대하면 한 줄 전체가 A열 한 칸에 들어갑니다. SheetFix Local 변환기는 쉼표, 세미콜론, 탭을 자동으로 찾거나 직접 고를 수 있습니다. 시트 클리너에서는 빈 행, 중복 행, 숨은 공백과 NBSP도 함께 정리할 수 있습니다"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "급여나 고객 CSV를 온라인 변환기에 올리면 안 되는 이유는 무엇인가요",
+                "inLanguage": "ko",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "알 수 없는 온라인 변환기는 파일을 서버로 보냅니다. 급여, CRM, 고객 명단에는 이름, 연락처, 계좌, 내부 코드가 들어 있을 수 있습니다. SheetFix Local은 FileReader, TextDecoder, Blob 같은 브라우저 API로만 처리하며 업로드, 외부 API, 계정 로그인이 없습니다. CSV, JSON, TSV 변환도 이 탭 안에서 끝납니다"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "UTF-8 BOM은 무엇을 하나요",
+                "inLanguage": "ko",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "UTF-8 BOM은 파일 맨 앞의 EF BB BF 바이트입니다. Excel은 이 표시를 보고 파일을 UTF-8로 읽습니다. Google Sheets와 대부분의 최신 도구는 BOM을 무시하거나 문제없이 처리합니다. BOM이 없으면 Excel이 인코딩을 잘못 고를 수 있습니다"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why does Excel garble UTF-8 CSV files",
+                "inLanguage": "en",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Excel often opens a CSV with the system ANSI code page unless the file starts with a UTF-8 BOM. On Korean Windows that page is CP949, so UTF-8 Hangul looks garbled. Elsewhere Excel may guess Windows-1252 or Shift-JIS. Open the file in SheetFix Local and download Excel-safe UTF-8 BOM CSV so Excel reads it as UTF-8"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why do leading zeros disappear and long IDs become 1.23E+11",
+                "inLanguage": "en",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Excel converts number-like CSV values when the file is opened. Phone numbers such as 010-1234 can lose a leading zero, and long tracking numbers or SKUs can turn into scientific notation such as 1.23E+11. SheetFix Local reads every cell as text and keeps the original characters. In Excel, import the CSV and set identifier columns to Text. In Google Sheets, paste TSV and set the format to Plain text"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why does a CSV land entirely in column A",
+                "inLanguage": "en",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "European and some Korean export files use a semicolon or tab instead of a comma. If Excel expects a comma, the whole line stays in column A. The SheetFix Local converter can auto-detect or manually choose comma, semicolon, or tab. The sheet cleaner can also remove blank rows, duplicate rows, and hidden spaces or NBSP"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why should payroll or customer CSV files stay off unknown online converters",
+                "inLanguage": "en",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Unknown online converters upload the file to a server. Payroll, CRM, and customer sheets can contain names, phone numbers, accounts, and internal codes. SheetFix Local processes data only with browser APIs such as FileReader, TextDecoder, and Blob. There is no upload, external API, or account login. CSV, JSON, and TSV conversion stays in the tab"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What does a UTF-8 BOM do",
+                "inLanguage": "en",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "The BOM is the EF BB BF byte sequence at the start of the file. Excel uses it as a hint to read the file as UTF-8. Google Sheets and most modern tools ignore the BOM or handle it cleanly. Without it, Excel may guess the wrong encoding"
+                }
+              }
+            ]
+          }
+        ]
       }
     </script>
   </head>
@@ -58,6 +177,7 @@
         <p data-i18n="tagline">Excel과 시트에서 깨지거나 지저분한 CSV를 브라우저에서 바로 고칩니다</p>
       </section>
 
+      <div id="tool">
       <div class="tabs" role="tablist" aria-label="Tools">
         <button class="tab" id="tab-encoding" role="tab" aria-selected="true" aria-controls="panel-encoding" data-i18n="tabEncoding">CSV 한글·문자 깨짐 복구</button>
         <button class="tab" id="tab-cleaner" role="tab" aria-selected="false" aria-controls="panel-cleaner" data-i18n="tabCleaner">시트·CSV 클리너</button>
@@ -218,36 +338,150 @@
         <p class="error hidden" id="converter-error"></p>
         <div class="table-wrap" id="converter-table" style="margin-top:12px"></div>
       </section>
+      </div>
 
-      <section class="below" id="tool-docs">
-        <div class="guide" id="guide-ko">
-          <h2>빠른 가이드</h2>
-          <article>
-            <h3>깨진 한글 CSV를 고치는 순서</h3>
-            <p>파일을 올린 뒤 원본 인코딩이 EUC-KR / CP949인지 확인하세요. 표에 한글이 보이면 Excel용 UTF-8 BOM CSV로 저장하면 Windows Excel에서 다시 열 때 덜 깨집니다. Google Sheets에 바로 붙이려면 TSV 복사를 쓰면 됩니다</p>
+      <section class="below" id="guides">
+        <div class="guide" id="guide-ko" lang="ko">
+          <h2>CSV 문제 해결 가이드</h2>
+          <p class="guide-lead">Excel과 시트에서 자주 깨지는 CSV 문제를 원인부터 정리했습니다. 각 항목의 버튼은 위 도구의 해당 탭으로 이동합니다</p>
+          <nav class="guide-toc" aria-label="가이드 바로가기">
+            <a href="#guide-encoding-ko">한글 깨짐</a>
+            <a href="#guide-zeros-ko">앞자리 0·지수 표기</a>
+            <a href="#guide-delimiter-ko">구분자 깨짐</a>
+            <a href="#guide-privacy-ko">로컬 변환</a>
+          </nav>
+
+          <article id="guide-encoding-ko">
+            <h3>Excel CSV 한글 깨짐 해결</h3>
+            <p>UTF-8 CSV를 Excel에서 열었더니 한글이 깨져 보인다면, 파일 내용보다 Excel이 인코딩을 잘못 고른 경우가 많습니다. 한국어 Windows의 Excel은 BOM이 없는 CSV를 시스템 기본 코드 페이지인 CP949로 읽는 경우가 많습니다. UTF-8 한글 바이트는 CP949와 맞지 않아 글자가 깨집니다. 다른 지역에서는 Windows-1252나 Shift-JIS로 잘못 읽어 비슷한 문제가 생깁니다. 반대로 Excel이 CP949로 저장한 CSV를 Mac이나 웹에서 UTF-8로 열어도 한글이 깨집니다</p>
+            <h4>SheetFix Local로 고치는 3단계</h4>
+            <ol class="steps">
+              <li>위 도구의 CSV 한글·문자 깨짐 복구 탭에서 깨진 CSV를 열거나 샘플을 불러옵니다</li>
+              <li>원본 인코딩이 EUC-KR / CP949인지 확인하고, 표 미리보기에 한글이 보이는지 확인합니다. 필요하면 Shift-JIS, GBK, Windows-1252로 바꿉니다</li>
+              <li>Excel용 UTF-8 BOM CSV 받기를 누릅니다. BOM이 있으면 Excel이 파일을 UTF-8로 읽습니다. Google Sheets에 바로 붙이려면 시트용 TSV 복사를 쓰면 됩니다</li>
+            </ol>
+            <button class="btn btn-primary jump-btn" type="button" data-jump-tab="encoding">위 도구에서 바로 해결하기</button>
           </article>
-          <article>
-            <h3>시트 정리 후 QUERY에 쓰는 방법</h3>
-            <p>날짜를 2026-01-05 형태로 맞춘 다음 Google Sheets에 붙여 넣으면 QUERY()가 날짜 비교를 문자열 대신 날짜로 처리할 수 있습니다. 통화 기호 제거는 숫자 계산이 필요할 때만 켜세요</p>
+
+          <article id="guide-zeros-ko">
+            <h3>앞자리 0 사라짐과 지수 표기 방지</h3>
+            <p>전화번호 010-1234, 우편번호 01234, SKU, 운송장 번호처럼 숫자처럼 보이는 값은 Excel이 CSV를 열 때 숫자로 바꾸는 경우가 많습니다. 앞자리 0이 빠지고, 긴 번호는 1.23E+11처럼 지수 표기가 됩니다. 한 번 숫자로 바뀐 값은 원래 글자를 되돌리기 어렵습니다</p>
+            <p>SheetFix Local은 CSV를 텍스트로 읽기 때문에 미리보기와 저장 파일에서 010-1234와 긴 번호를 원래 글자 그대로 유지합니다. Excel이 다시 숫자로 바꾸지 않게 하려면 파일을 더블클릭하지 말고, 데이터 가져오기에서 해당 열을 텍스트로 지정하세요. Google Sheets에서는 시트용 TSV 복사 후 붙여 넣고, 해당 열 서식을 일반 텍스트로 바꿉니다</p>
+            <h4>SheetFix Local에서 확인하는 순서</h4>
+            <ol class="steps">
+              <li>CSV 한글·문자 깨짐 복구 탭에서 파일을 열고 표 미리보기에서 앞자리 0과 긴 번호가 그대로인지 확인합니다</li>
+              <li>Excel용 UTF-8 BOM CSV 받기로 텍스트 값을 유지한 파일을 저장합니다</li>
+              <li>Excel에서는 데이터 → 텍스트/CSV에서 식별자 열을 텍스트로 가져오고, Sheets에서는 TSV를 붙인 뒤 일반 텍스트로 지정합니다</li>
+            </ol>
+            <button class="btn btn-primary jump-btn" type="button" data-jump-tab="encoding">위 도구에서 바로 해결하기</button>
+          </article>
+
+          <article id="guide-delimiter-ko">
+            <h3>쉼표·세미콜론·탭 구분자 깨짐</h3>
+            <p>유럽 업무 파일과 일부 한국 내보내기 파일은 쉼표 대신 세미콜론(;)이나 탭을 씁니다. Excel이 쉼표를 기대하면 한 줄 전체가 A열 한 칸에 들어갑니다. 칸 안의 쉼표, 따옴표, 줄바꿈이 있으면 열이 더 어긋날 수 있습니다</p>
+            <p>CSV ↔ JSON 변환기는 구분자를 자동으로 찾고, 필요하면 쉼표, 세미콜론, 탭을 직접 고를 수 있습니다. 열이 나뉜 뒤에는 시트·CSV 클리너에서 앞뒤 공백과 숨은 NBSP, 빈 행, 완전히 같은 중복 행을 정리할 수 있습니다</p>
+            <h4>열이 다시 나뉘게 하는 순서</h4>
+            <ol class="steps">
+              <li>CSV ↔ JSON 변환기 탭에 파일을 붙여 넣고 감지된 구분자를 확인합니다</li>
+              <li>열이 한 칸에 몰려 있으면 구분자를 세미콜론 또는 탭으로 바꿉니다</li>
+              <li>시트·CSV 클리너에서 빈 행, 중복 행, 숨은 공백을 정리한 뒤 TSV로 복사하거나 UTF-8 BOM CSV로 저장합니다</li>
+            </ol>
+            <button class="btn btn-primary jump-btn" type="button" data-jump-tab="converter">위 도구에서 바로 해결하기</button>
+          </article>
+
+          <article id="guide-privacy-ko">
+            <h3>서버 업로드 없는 CSV ↔ JSON / TSV 변환</h3>
+            <p>급여, CRM, 고객 명단 CSV에는 이름, 연락처, 계좌, 내부 코드가 들어 있을 수 있습니다. 출처를 알 수 없는 온라인 변환기는 파일을 서버로 보냅니다. 변환이 끝나도 사본이 어디에 남는지 확인하기 어렵습니다</p>
+            <p>SheetFix Local은 브라우저 안에서만 동작합니다. FileReader, TextDecoder, Blob으로 파일을 읽고, 네트워크 업로드, 외부 API, 계정 로그인이 없습니다. CSV, JSON, TSV를 서로 바꾸고, 오류가 있으면 행과 열 위치를 보여 줍니다. 탭을 닫으면 이 페이지의 데이터도 사라집니다</p>
+            <h4>로컬에서 변환하는 순서</h4>
+            <ol class="steps">
+              <li>CSV ↔ JSON 변환기 탭에 CSV, JSON, 또는 TSV를 붙여 넣거나 변환 샘플을 불러옵니다</li>
+              <li>입력·출력 형식과 구분자를 확인합니다. 자동 감지가 기본입니다</li>
+              <li>출력을 복사하거나 파일로 받습니다. 변환 과정에서도 파일은 이 기기 밖으로 나가지 않습니다</li>
+            </ol>
+            <button class="btn btn-primary jump-btn" type="button" data-jump-tab="converter">위 도구에서 바로 해결하기</button>
           </article>
         </div>
-        <div class="guide hidden" id="guide-en">
-          <h2>Quick guide</h2>
-          <article>
-            <h3>How to recover a garbled Korean CSV</h3>
-            <p>Load the file and confirm the source encoding is EUC-KR / CP949. When Hangul appears in the table, download Excel-safe UTF-8 BOM CSV so Windows Excel reopens it correctly. Use Copy TSV when you want to paste straight into Google Sheets</p>
+
+        <div class="guide hidden" id="guide-en" lang="en">
+          <h2>CSV troubleshooting guides</h2>
+          <p class="guide-lead">These guides cover the CSV problems people search for before they open a spreadsheet tool. Each button jumps to the matching tab above</p>
+          <nav class="guide-toc" aria-label="Guide shortcuts">
+            <a href="#guide-encoding-en">Garbled characters</a>
+            <a href="#guide-zeros-en">Leading zeros</a>
+            <a href="#guide-delimiter-en">Broken columns</a>
+            <a href="#guide-privacy-en">Local conversion</a>
+          </nav>
+
+          <article id="guide-encoding-en">
+            <h3>Fix garbled Excel CSV characters</h3>
+            <p>If Hangul or accented text looks broken after Excel opens a UTF-8 CSV, Excel usually guessed the wrong encoding. Excel on Korean Windows often reads a CSV without a BOM as CP949, the system ANSI code page. UTF-8 Hangul bytes do not match CP949, so the characters turn into mojibake. Elsewhere Excel may guess Windows-1252 or Shift-JIS and produce the same kind of damage. The reverse also happens: a CP949 CSV saved by Excel looks broken when a Mac or browser reads it as UTF-8</p>
+            <h4>3-step fix with SheetFix Local</h4>
+            <ol class="steps">
+              <li>Open the garbled CSV in the Fix Garbled CSV tab above, or load the sample file</li>
+              <li>Confirm the source encoding is EUC-KR / CP949 and that Hangul appears in the table preview. Switch to Shift-JIS, GBK, or Windows-1252 if the file came from another locale</li>
+              <li>Click Download Excel-safe UTF-8 BOM CSV. The BOM tells Excel to read the file as UTF-8. Use Copy TSV for Sheets when you want to paste straight into Google Sheets</li>
+            </ol>
+            <button class="btn btn-primary jump-btn" type="button" data-jump-tab="encoding">Try this in the tool above</button>
           </article>
-          <article>
-            <h3>How cleaned ISO dates help QUERY</h3>
-            <p>After dates become 2026-01-05, paste the table into Google Sheets so QUERY() can compare real dates instead of mixed text. Turn on currency stripping only when you need numeric calculations</p>
+
+          <article id="guide-zeros-en">
+            <h3>Keep leading zeros and stop scientific notation</h3>
+            <p>Excel often converts number-like CSV values when the file is opened. Phone numbers such as 010-1234, zip codes such as 01234, SKUs, and tracking numbers can lose a leading zero. Long identifiers can turn into scientific notation such as 1.23E+11. After Excel stores the value as a number, the original characters are hard to restore</p>
+            <p>SheetFix Local reads CSV as text, so the preview and the downloaded file keep 010-1234 and long IDs exactly as written. To stop Excel from converting them again, do not double-click the CSV. Import it and set identifier columns to Text. In Google Sheets, paste TSV and set those columns to Plain text</p>
+            <h4>How to preserve identifiers</h4>
+            <ol class="steps">
+              <li>Open the file in the Fix Garbled CSV tab and confirm leading zeros and long IDs still appear in the table preview</li>
+              <li>Download Excel-safe UTF-8 BOM CSV so the saved file keeps the original text values</li>
+              <li>In Excel, use Data → From Text/CSV and set identifier columns to Text. In Sheets, paste TSV and set the format to Plain text</li>
+            </ol>
+            <button class="btn btn-primary jump-btn" type="button" data-jump-tab="encoding">Try this in the tool above</button>
+          </article>
+
+          <article id="guide-delimiter-en">
+            <h3>Fix delimiter mismatch and broken columns</h3>
+            <p>European and some Korean export files use a semicolon (;) or a tab instead of a comma. If Excel expects a comma, the whole line stays in column A. Quoted commas, escaped quotes, and line breaks inside a field can shift columns even further</p>
+            <p>The CSV ↔ JSON converter auto-detects the delimiter and also lets you choose comma, semicolon, or tab. After the columns split correctly, the Sheet & CSV Cleaner can trim spaces and hidden NBSP, drop blank rows, and remove exact duplicate rows</p>
+            <h4>How to split the columns again</h4>
+            <ol class="steps">
+              <li>Paste the file into the CSV ↔ JSON Converter tab and check the detected delimiter</li>
+              <li>If everything is still in one column, set the delimiter to semicolon or tab</li>
+              <li>Use the Sheet & CSV Cleaner to remove blank rows, duplicate rows, and hidden whitespace, then copy TSV or download UTF-8 BOM CSV</li>
+            </ol>
+            <button class="btn btn-primary jump-btn" type="button" data-jump-tab="converter">Try this in the tool above</button>
+          </article>
+
+          <article id="guide-privacy-en">
+            <h3>Convert CSV, JSON, and TSV with zero upload</h3>
+            <p>Payroll, CRM, and customer CSV files can contain names, phone numbers, accounts, and internal codes. Unknown online converters upload that file to a server. After the conversion finishes, it is hard to know where a copy remains</p>
+            <p>SheetFix Local runs only in the browser. It reads files with FileReader, TextDecoder, and Blob. There is no network upload, external API, or account login. Convert CSV, JSON, and TSV in either direction, and see the line and column when validation fails. Closing the tab discards the data on this page</p>
+            <h4>How to convert locally</h4>
+            <ol class="steps">
+              <li>Paste CSV, JSON, or TSV into the CSV ↔ JSON Converter tab, or load the converter sample</li>
+              <li>Confirm the input format, output format, and delimiter. Auto detect is the default</li>
+              <li>Copy the output or download the file. The conversion never sends the file off this device</li>
+            </ol>
+            <button class="btn btn-primary jump-btn" type="button" data-jump-tab="converter">Try this in the tool above</button>
           </article>
         </div>
 
-        <div class="faq" id="faq-ko">
+        <div class="faq" id="faq-ko" lang="ko">
           <h2>자주 묻는 질문</h2>
           <details open>
-            <summary>Excel에서 UTF-8 한글 CSV가 왜 깨지나요</summary>
-            <p>한국어 Windows의 Excel은 CSV를 열 때 시스템 기본 코드 페이지인 CP949를 먼저 가정하는 경우가 많습니다. BOM이 없는 UTF-8 한글 파일은 그 해석과 맞지 않아 글자가 깨져 보입니다. 반대로 Excel이 CP949로 저장한 CSV를 Mac이나 웹에서 UTF-8로 열면 역시 깨집니다</p>
+            <summary>Excel에서 UTF-8 CSV 한글이 왜 깨지나요</summary>
+            <p>한국어 Windows의 Excel은 BOM이 없는 CSV를 열 때 시스템 기본 코드 페이지인 CP949를 먼저 가정하는 경우가 많습니다. UTF-8 한글 바이트는 그 해석과 맞지 않아 글자가 깨져 보입니다. 다른 지역에서는 Windows-1252나 Shift-JIS로 잘못 읽는 경우가 있습니다. SheetFix Local에서 파일을 연 뒤 Excel용 UTF-8 BOM CSV로 저장하면 Excel이 UTF-8로 읽습니다</p>
+          </details>
+          <details>
+            <summary>앞자리 0이 사라지거나 1.23E+11처럼 지수 표기가 되는 이유는 무엇인가요</summary>
+            <p>Excel은 CSV를 열 때 숫자처럼 보이는 값을 숫자로 바꿉니다. 그래서 010-1234의 앞자리 0이 빠지거나, 긴 운송장 번호와 SKU가 1.23E+11처럼 지수 표기가 됩니다. SheetFix Local은 모든 칸을 텍스트로 읽어 원래 글자를 유지합니다. Excel에서는 데이터 가져오기에서 해당 열을 텍스트로 지정하고, Google Sheets에서는 TSV를 붙인 뒤 서식을 일반 텍스트로 바꾸세요</p>
+          </details>
+          <details>
+            <summary>CSV가 A열에만 붙는 이유는 무엇인가요</summary>
+            <p>유럽과 일부 한국 업무 파일은 쉼표 대신 세미콜론이나 탭을 씁니다. Excel이 쉼표를 기대하면 한 줄 전체가 A열 한 칸에 들어갑니다. SheetFix Local 변환기는 쉼표, 세미콜론, 탭을 자동으로 찾거나 직접 고를 수 있습니다. 시트 클리너에서는 빈 행, 중복 행, 숨은 공백과 NBSP도 함께 정리할 수 있습니다</p>
+          </details>
+          <details>
+            <summary>급여나 고객 CSV를 온라인 변환기에 올리면 안 되는 이유는 무엇인가요</summary>
+            <p>알 수 없는 온라인 변환기는 파일을 서버로 보냅니다. 급여, CRM, 고객 명단에는 이름, 연락처, 계좌, 내부 코드가 들어 있을 수 있습니다. SheetFix Local은 FileReader, TextDecoder, Blob 같은 브라우저 API로만 처리하며 업로드, 외부 API, 계정 로그인이 없습니다. CSV, JSON, TSV 변환도 이 탭 안에서 끝납니다</p>
           </details>
           <details>
             <summary>UTF-8 BOM은 무엇을 하나요</summary>
@@ -255,18 +489,26 @@
           </details>
           <details>
             <summary>ISO 날짜가 Google Sheets QUERY()에 왜 필요한가요</summary>
-            <p>2026.01.05, 2026/1/5, 2026년 1월 5일처럼 표기가 섞이면 QUERY()는 값을 날짜가 아니라 텍스트로 扱う 경우가 많습니다. YYYY-MM-DD로 통일하면 비교와 정렬이 안정적입니다</p>
-          </details>
-          <details>
-            <summary>브라우저 로컬 처리가 회사 데이터를 어떻게 지키나요</summary>
-            <p>파일과 붙여 넣은 표는 FileReader, TextDecoder, Blob 같은 브라우저 API로만 처리됩니다. 서버 업로드, 외부 API, LLM 호출이 없어서 급여, 고객, 내부 시트가 네트워크로 나가지 않습니다. 탭을 닫으면 이 페이지의 데이터도 사라집니다</p>
+            <p>2026.01.05, 2026/1/5, 2026년 1월 5일처럼 표기가 섞이면 QUERY()는 값을 날짜가 아니라 텍스트로 다루는 경우가 많습니다. YYYY-MM-DD로 통일하면 비교와 정렬이 안정적입니다</p>
           </details>
         </div>
-        <div class="faq hidden" id="faq-en">
+        <div class="faq hidden" id="faq-en" lang="en">
           <h2>FAQ</h2>
           <details open>
-            <summary>Why does Excel garble UTF-8 Korean CSV files</summary>
-            <p>Excel on Korean Windows often opens CSV with the system ANSI code page, CP949, unless the file starts with a UTF-8 BOM. UTF-8 Hangul bytes then look like mojibake. The reverse also happens: a CP949 CSV saved by Excel looks broken when a Mac or browser reads it as UTF-8</p>
+            <summary>Why does Excel garble UTF-8 CSV files</summary>
+            <p>Excel often opens a CSV with the system ANSI code page unless the file starts with a UTF-8 BOM. On Korean Windows that page is CP949, so UTF-8 Hangul looks garbled. Elsewhere Excel may guess Windows-1252 or Shift-JIS. Open the file in SheetFix Local and download Excel-safe UTF-8 BOM CSV so Excel reads it as UTF-8</p>
+          </details>
+          <details>
+            <summary>Why do leading zeros disappear and long IDs become 1.23E+11</summary>
+            <p>Excel converts number-like CSV values when the file is opened. Phone numbers such as 010-1234 can lose a leading zero, and long tracking numbers or SKUs can turn into scientific notation such as 1.23E+11. SheetFix Local reads every cell as text and keeps the original characters. In Excel, import the CSV and set identifier columns to Text. In Google Sheets, paste TSV and set the format to Plain text</p>
+          </details>
+          <details>
+            <summary>Why does a CSV land entirely in column A</summary>
+            <p>European and some Korean export files use a semicolon or tab instead of a comma. If Excel expects a comma, the whole line stays in column A. The SheetFix Local converter can auto-detect or manually choose comma, semicolon, or tab. The sheet cleaner can also remove blank rows, duplicate rows, and hidden spaces or NBSP</p>
+          </details>
+          <details>
+            <summary>Why should payroll or customer CSV files stay off unknown online converters</summary>
+            <p>Unknown online converters upload the file to a server. Payroll, CRM, and customer sheets can contain names, phone numbers, accounts, and internal codes. SheetFix Local processes data only with browser APIs such as FileReader, TextDecoder, and Blob. There is no upload, external API, or account login. CSV, JSON, and TSV conversion stays in the tab</p>
           </details>
           <details>
             <summary>What does a UTF-8 BOM do</summary>
@@ -275,10 +517,6 @@
           <details>
             <summary>How do ISO dates fix Google Sheets QUERY()</summary>
             <p>QUERY() date comparisons fail when the same column mixes 2026.01.05, 2026/1/5, and 2026년 1월 5일, because those values stay text. YYYY-MM-DD is unambiguous and Sheets can treat it as a date</p>
-          </details>
-          <details>
-            <summary>Why does client-side processing protect company data</summary>
-            <p>Every file and pasted table stays in the tab and is handled with browser APIs such as FileReader, TextDecoder, and Blob. There is no upload, no external API, and no LLM call, so payroll, customer, and internal sheets never leave the device. Closing the tab discards the data</p>
           </details>
         </div>
       </section>

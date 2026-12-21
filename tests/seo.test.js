@@ -1,0 +1,97 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { STRINGS } from '../src/i18n.js';
+
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const sitemap = readFileSync(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
+const robots = readFileSync(new URL('../public/robots.txt', import.meta.url), 'utf8');
+const viteConfig = readFileSync(new URL('../vite.config.js', import.meta.url), 'utf8');
+
+function jsonLdBlocks(source) {
+  return [...source.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) =>
+    JSON.parse(match[1])
+  );
+}
+
+describe('SEO markup and bilingual guides', () => {
+  it('keeps Search Console, robots, canonical, and Pages base path', () => {
+    assert.match(
+      html,
+      /<meta name="google-site-verification" content="mxK98tR5WlJCBDQMYTrxXlJ8VPRVt_---oWSYVXvLMU" \/>/
+    );
+    assert.match(html, /<meta name="robots" content="index,follow" \/>/);
+    assert.match(html, /<link rel="canonical" href="https:\/\/jinkimshcn\.github\.io\/sheetfix-local\/" \/>/);
+    assert.match(viteConfig, /base:\s*'\/sheetfix-local\/'/);
+    assert.match(robots, /Sitemap: https:\/\/jinkimshcn\.github\.io\/sheetfix-local\/sitemap\.xml/);
+    assert.match(sitemap, /<lastmod>2026-12-21<\/lastmod>/);
+  });
+
+  it('embeds valid WebApplication and FAQPage JSON-LD without fake ratings', () => {
+    const blocks = jsonLdBlocks(html);
+    assert.equal(blocks.length, 1);
+    const graph = blocks[0]['@graph'];
+    const app = graph.find((node) => node['@type'] === 'WebApplication');
+    const faq = graph.find((node) => node['@type'] === 'FAQPage');
+    assert.ok(app, 'WebApplication JSON-LD missing');
+    assert.ok(faq, 'FAQPage JSON-LD missing');
+    assert.equal(app.name, 'SheetFix Local');
+    assert.equal(app.url, 'https://jinkimshcn.github.io/sheetfix-local/');
+    assert.equal(app.offers.price, '0');
+    assert.equal(JSON.stringify(blocks[0]).includes('aggregateRating'), false);
+    assert.equal(JSON.stringify(blocks[0]).includes('reviewCount'), false);
+    assert.ok(faq.mainEntity.length >= 8);
+
+    for (const question of faq.mainEntity) {
+      assert.equal(question['@type'], 'Question');
+      assert.ok(html.includes(question.name), `FAQ question missing from HTML: ${question.name}`);
+      assert.ok(
+        html.includes(question.acceptedAnswer.text),
+        `FAQ answer missing from HTML: ${question.name}`
+      );
+    }
+  });
+
+  it('keeps crawlable Korean and English troubleshooting guides in the initial HTML', () => {
+    const required = [
+      'Excel CSV 한글 깨짐 해결',
+      '앞자리 0 사라짐과 지수 표기 방지',
+      '쉼표·세미콜론·탭 구분자 깨짐',
+      '서버 업로드 없는 CSV ↔ JSON / TSV 변환',
+      'Fix garbled Excel CSV characters',
+      'Keep leading zeros and stop scientific notation',
+      'Fix delimiter mismatch and broken columns',
+      'Convert CSV, JSON, and TSV with zero upload',
+      '위 도구에서 바로 해결하기',
+      'Try this in the tool above'
+    ];
+    for (const text of required) {
+      assert.ok(html.includes(text), `Missing crawlable guide text: ${text}`);
+    }
+    assert.match(html, /id="guide-ko"/);
+    assert.match(html, /id="guide-en"/);
+    assert.match(html, /id="faq-ko"/);
+    assert.match(html, /id="faq-en"/);
+    assert.equal((html.match(/data-jump-tab="encoding"/g) || []).length, 4);
+    assert.equal((html.match(/data-jump-tab="converter"/g) || []).length, 4);
+  });
+
+  it('does not add external fonts, trackers, or remote scripts', () => {
+    assert.equal(/fonts\.googleapis|googletagmanager|google-analytics|gtag\(|facebook\.net/i.test(html), false);
+    assert.equal(/<script[^>]+src="https?:/i.test(html), false);
+    assert.equal(/<link[^>]+href="https?:\/\/(?!jinkimshcn\.github\.io)/i.test(html), false);
+  });
+
+  it('keeps UI headings and labels free of trailing periods', () => {
+    const headingMatches = [...html.matchAll(/<(h[1-4]|summary)[^>]*>([^<]+)<\/\1>/g)];
+    for (const match of headingMatches) {
+      const text = match[2].trim();
+      assert.equal(text.endsWith('.'), false, `Heading has a trailing period: ${text}`);
+    }
+    for (const lang of ['ko', 'en']) {
+      for (const key of ['guideTitle', 'faqTitle', 'jumpToTool', 'tabEncoding', 'tabCleaner', 'tabConverter']) {
+        assert.equal(STRINGS[lang][key].endsWith('.'), false, `${lang}.${key} has a trailing period`);
+      }
+    }
+  });
+});

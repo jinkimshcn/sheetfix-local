@@ -89,6 +89,15 @@ function setTab(name) {
   }
 }
 
+function jumpToTool(tab) {
+  if (!['encoding', 'cleaner', 'converter'].includes(tab)) return;
+  setTab(tab);
+  const tool = $('tool');
+  if (tool) tool.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const tabButton = $(`tab-${tab}`);
+  if (tabButton) tabButton.focus({ preventScroll: true });
+}
+
 function renderTable(container, rows) {
   container.replaceChildren();
   if (!rows.length) return;
@@ -323,6 +332,10 @@ function bindUi() {
   $('tab-encoding').addEventListener('click', () => setTab('encoding'));
   $('tab-cleaner').addEventListener('click', () => setTab('cleaner'));
   $('tab-converter').addEventListener('click', () => setTab('converter'));
+
+  document.querySelectorAll('[data-jump-tab]').forEach((button) => {
+    button.addEventListener('click', () => jumpToTool(button.getAttribute('data-jump-tab')));
+  });
 
   $('encoding-file').addEventListener('change', async (event) => {
     const file = event.target.files && event.target.files[0];
