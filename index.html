@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>SheetFix Local · CSV 한글 깨짐 복구, 시트 클리너, CSV JSON 변환 | Fix garbled CSV, clean sheets, convert CSV JSON</title>
+    <meta name="description" content="브라우저에서만 처리하는 CSV 도구. 한글 깨짐 복구, 시트 정리, CSV JSON TSV 변환. Browser-only CSV encoding fixer, sheet cleaner, and converter. Files never leave your device." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0b0d11" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/sheetfix-local/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/sheetfix-local/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/sheetfix-local/?lang=en" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/sheetfix-local/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/sheetfix-local/" />
+    <meta property="og:title" content="SheetFix Local · CSV 한글 깨짐 복구와 시트 정리 | Fix garbled CSV and clean sheets" />
+    <meta property="og:description" content="파일을 서버에 올리지 않고 브라우저에서 CSV 인코딩, 시트 정리, CSV JSON 변환을 처리합니다. Fix encodings, clean sheets, and convert CSV JSON entirely in the browser." />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="SheetFix Local · Fix garbled CSV, clean sheets, convert CSV JSON" />
+    <meta name="twitter:description" content="100% browser-local CSV encoding fixer, sheet cleaner, and CSV JSON converter. 파일이 서버로 전송되지 않습니다." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "SheetFix Local",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any",
+        "inLanguage": ["ko", "en"],
+        "description": "Browser-local CSV encoding fixer, sheet cleaner, and CSV JSON converter. Files never leave the device.",
+        "url": "https://jinkimshcn.github.io/sheetfix-local/",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#tool">Skip to tool</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <div class="brand" data-i18n="brand">SheetFix Local</div>
+          <div class="privacy" id="privacy-badge" data-i18n="privacyBadge">100% 브라우저 로컬 처리 · 파일이 서버로 전송되지 않습니다</div>
+        </div>
+        <div class="top-actions">
+          <span class="badge" data-i18n="noNetwork">네트워크 요청 없음</span>
+          <button class="lang-btn" id="lang-toggle" type="button" data-i18n="langSwitch" aria-label="Switch to English">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="hero">
+        <h1 data-i18n="brand">SheetFix Local</h1>
+        <p data-i18n="tagline">Excel과 시트에서 깨지거나 지저분한 CSV를 브라우저에서 바로 고칩니다</p>
+      </section>
+
+      <div class="tabs" role="tablist" aria-label="Tools">
+        <button class="tab" id="tab-encoding" role="tab" aria-selected="true" aria-controls="panel-encoding" data-i18n="tabEncoding">CSV 한글·문자 깨짐 복구</button>
+        <button class="tab" id="tab-cleaner" role="tab" aria-selected="false" aria-controls="panel-cleaner" data-i18n="tabCleaner">시트·CSV 클리너</button>
+        <button class="tab" id="tab-converter" role="tab" aria-selected="false" aria-controls="panel-converter" data-i18n="tabConverter">CSV ↔ JSON 변환기</button>
+      </div>
+
+      <section class="panel active" id="panel-encoding" role="tabpanel" aria-labelledby="tab-encoding">
+        <h2 data-i18n="tabEncoding">CSV 한글·문자 깨짐 복구</h2>
+        <p class="lead" data-i18n="encodingLead">CP949, Shift-JIS, GBK 파일을 UTF-8로 되돌리고 Excel에서 다시 열 수 있게 저장합니다</p>
+        <div class="dropzone" id="encoding-drop">
+          <strong data-i18n="dropTitle">CSV 또는 TXT 파일을 놓거나 선택하세요</strong>
+          <span data-i18n="dropHint">파일은 이 기기 안에서만 읽습니다</span>
+          <div class="row">
+            <label class="file-btn">
+              <span data-i18n="pickFile">파일 선택</span>
+              <input id="encoding-file" type="file" accept=".csv,.txt,text/csv,text/plain" hidden />
+            </label>
+            <button class="btn btn-primary" id="load-sample-encoding" type="button" data-i18n="loadGarbledSample">깨진 한글 CSV 샘플 불러오기</button>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:14px">
+          <div class="field">
+            <label for="encoding-select" data-i18n="sourceEncoding">원본 인코딩</label>
+            <select id="encoding-select"></select>
+            <div class="scores" id="encoding-scores"></div>
+          </div>
+          <div class="field">
+            <span class="stat-label" data-i18n="detected">감지됨</span>
+            <div class="row">
+              <span class="badge" id="encoding-detected">—</span>
+              <span class="badge" id="encoding-size">0 B</span>
+              <span class="badge" id="encoding-dims">0 × 0</span>
+            </div>
+            <p class="warn hidden" id="encoding-warn" data-i18n="replacementWarn">현재 인코딩에서 해석하지 못한 문자가 있습니다. 다른 인코딩을 선택해 보세요</p>
+            <p class="error hidden" id="encoding-error"></p>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button class="btn btn-primary" id="encoding-download-bom" type="button" data-i18n="downloadBom">Excel용 UTF-8 BOM CSV 받기</button>
+          <button class="btn" id="encoding-download-utf8" type="button" data-i18n="downloadUtf8">UTF-8 CSV 받기</button>
+          <button class="btn" id="encoding-copy-tsv" type="button" data-i18n="copyTsv">시트용 TSV 복사</button>
+          <span class="ok hidden" id="encoding-copy-status"></span>
+        </div>
+        <div class="grid-2">
+          <div class="preview-block">
+            <h3 data-i18n="tablePreview">표 미리보기</h3>
+            <div class="table-wrap" id="encoding-table"></div>
+            <p class="empty" id="encoding-empty" data-i18n="emptyPreview">파일을 불러오면 여기에 미리보기가 나타납니다</p>
+          </div>
+          <div class="preview-block">
+            <h3 data-i18n="rawPreview">원문 미리보기</h3>
+            <pre class="raw" id="encoding-raw"></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-cleaner" role="tabpanel" aria-labelledby="tab-cleaner">
+        <h2 data-i18n="tabCleaner">시트·CSV 클리너</h2>
+        <p class="lead" data-i18n="cleanerLead">Excel이나 Google Sheets에서 붙여 넣거나 CSV를 올려 공백, 빈 행, 중복, 날짜, 통화 표기를 정리합니다</p>
+        <div class="dropzone" id="cleaner-drop">
+          <div class="field">
+            <label for="cleaner-input" data-i18n="pasteLabel">시트 데이터 붙여넣기</label>
+            <textarea id="cleaner-input" data-i18n-placeholder="pastePlaceholder" placeholder="Excel 또는 Google Sheets에서 복사한 표를 여기에 붙여 넣으세요"></textarea>
+          </div>
+          <span data-i18n="cleanDrop">CSV 파일을 놓아도 됩니다</span>
+          <div class="row">
+            <label class="file-btn">
+              <span data-i18n="pickFile">파일 선택</span>
+              <input id="cleaner-file" type="file" accept=".csv,.txt,text/csv,text/plain" hidden />
+            </label>
+            <button class="btn btn-primary" id="load-sample-cleaner" type="button" data-i18n="loadMessySample">지저분한 샘플 불러오기</button>
+          </div>
+        </div>
+        <div class="checks">
+          <label class="check"><input id="toggle-trim" type="checkbox" checked /><span data-i18n="fixTrim">앞뒤 공백과 숨은 NBSP 정리</span></label>
+          <label class="check"><input id="toggle-blank" type="checkbox" checked /><span data-i18n="fixBlank">빈 행 제거</span></label>
+          <label class="check"><input id="toggle-dedupe" type="checkbox" checked /><span data-i18n="fixDedupe">완전히 같은 행 중복 제거</span></label>
+          <label class="check"><input id="toggle-dates" type="checkbox" checked /><span data-i18n="fixDates">날짜를 ISO YYYY-MM-DD로 통일</span></label>
+          <label class="check"><input id="toggle-currency" type="checkbox" /><span data-i18n="fixCurrency">통화 기호와 천 단위 쉼표 제거</span></label>
+        </div>
+        <div class="stats" id="cleaner-stats">
+          <div class="stat"><span class="stat-label" data-i18n="before">정리 전</span><strong id="stat-before">0</strong></div>
+          <div class="stat"><span class="stat-label" data-i18n="after">정리 후</span><strong id="stat-after">0</strong></div>
+          <div class="stat"><span class="stat-label" data-i18n="rowsRemoved">제거된 행</span><strong id="stat-rows">0</strong></div>
+          <div class="stat"><span class="stat-label" data-i18n="cellsFixed">수정된 셀</span><strong id="stat-cells">0</strong></div>
+        </div>
+        <div class="row" style="margin-bottom:10px">
+          <span class="badge" id="stat-blank">빈 행 0</span>
+          <span class="badge" id="stat-dup">중복 행 0</span>
+          <span class="badge" id="stat-dates">날짜 0</span>
+          <span class="badge" id="stat-currency">통화 0</span>
+        </div>
+        <div class="toolbar">
+          <button class="btn btn-primary" id="cleaner-copy-tsv" type="button" data-i18n="copyTsv">시트용 TSV 복사</button>
+          <button class="btn" id="cleaner-download-bom" type="button" data-i18n="downloadBom">Excel용 UTF-8 BOM CSV 받기</button>
+          <span class="ok hidden" id="cleaner-copy-status"></span>
+        </div>
+        <h3 data-i18n="cleanedPreview">정리된 표</h3>
+        <div class="table-wrap" id="cleaner-table"></div>
+        <p class="error hidden" id="cleaner-error"></p>
+      </section>
+
+      <section class="panel" id="panel-converter" role="tabpanel" aria-labelledby="tab-converter">
+        <h2 data-i18n="tabConverter">CSV ↔ JSON 변환기</h2>
+        <p class="lead" data-i18n="converterLead">CSV, JSON, TSV를 서로 변환합니다. 구분자는 자동으로 찾고, 오류가 있으면 위치를 표시합니다</p>
+        <div class="grid-2">
+          <div class="field">
+            <label for="converter-input-format" data-i18n="inputFormat">입력 형식</label>
+            <select id="converter-input-format">
+              <option value="auto" data-i18n="autoDetect">자동 감지</option>
+              <option value="csv">CSV</option>
+              <option value="json">JSON</option>
+              <option value="tsv">TSV</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="converter-output-format" data-i18n="outputFormat">출력 형식</label>
+            <select id="converter-output-format">
+              <option value="json">JSON</option>
+              <option value="csv">CSV</option>
+              <option value="tsv">TSV</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="converter-delimiter" data-i18n="delimiter">구분자</label>
+            <select id="converter-delimiter">
+              <option value="auto" data-i18n="autoDetect">자동 감지</option>
+              <option value="," data-i18n="comma">쉼표 (,)</option>
+              <option value=";" data-i18n="semicolon">세미콜론 (;)</option>
+              <option value="tab" data-i18n="tab">탭</option>
+            </select>
+          </div>
+          <div class="field">
+            <span class="stat-label" data-i18n="detectedDelim">감지된 구분자</span>
+            <div class="row">
+              <span class="badge" id="converter-detected">CSV</span>
+              <label class="check"><input id="converter-header" type="checkbox" checked /><span data-i18n="headerToggle">첫 행을 헤더로 사용</span></label>
+              <label class="check"><input id="converter-pretty" type="checkbox" checked /><span data-i18n="prettyJson">JSON 보기 좋게 정렬</span></label>
+            </div>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button class="btn btn-primary" id="load-sample-converter" type="button" data-i18n="loadConvertSample">변환 샘플 불러오기</button>
+          <button class="btn" id="converter-copy" type="button" data-i18n="copyOutput">출력 복사</button>
+          <button class="btn" id="converter-download" type="button" data-i18n="downloadOutput">출력 받기</button>
+          <span class="ok hidden" id="converter-copy-status"></span>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="converter-input" data-i18n="inputLabel">입력</label>
+            <textarea id="converter-input"></textarea>
+          </div>
+          <div class="field">
+            <label for="converter-output" data-i18n="outputLabel">출력</label>
+            <textarea id="converter-output" class="output" readonly></textarea>
+          </div>
+        </div>
+        <p class="error hidden" id="converter-error"></p>
+        <div class="table-wrap" id="converter-table" style="margin-top:12px"></div>
+      </section>
+
+      <section class="below" id="tool-docs">
+        <div class="guide" id="guide-ko">
+          <h2>빠른 가이드</h2>
+          <article>
+            <h3>깨진 한글 CSV를 고치는 순서</h3>
+            <p>파일을 올린 뒤 원본 인코딩이 EUC-KR / CP949인지 확인하세요. 표에 한글이 보이면 Excel용 UTF-8 BOM CSV로 저장하면 Windows Excel에서 다시 열 때 덜 깨집니다. Google Sheets에 바로 붙이려면 TSV 복사를 쓰면 됩니다</p>
+          </article>
+          <article>
+            <h3>시트 정리 후 QUERY에 쓰는 방법</h3>
+            <p>날짜를 2026-01-05 형태로 맞춘 다음 Google Sheets에 붙여 넣으면 QUERY()가 날짜 비교를 문자열 대신 날짜로 처리할 수 있습니다. 통화 기호 제거는 숫자 계산이 필요할 때만 켜세요</p>
+          </article>
+        </div>
+        <div class="guide hidden" id="guide-en">
+          <h2>Quick guide</h2>
+          <article>
+            <h3>How to recover a garbled Korean CSV</h3>
+            <p>Load the file and confirm the source encoding is EUC-KR / CP949. When Hangul appears in the table, download Excel-safe UTF-8 BOM CSV so Windows Excel reopens it correctly. Use Copy TSV when you want to paste straight into Google Sheets</p>
+          </article>
+          <article>
+            <h3>How cleaned ISO dates help QUERY</h3>
+            <p>After dates become 2026-01-05, paste the table into Google Sheets so QUERY() can compare real dates instead of mixed text. Turn on currency stripping only when you need numeric calculations</p>
+          </article>
+        </div>
+
+        <div class="faq" id="faq-ko">
+          <h2>자주 묻는 질문</h2>
+          <details open>
+            <summary>Excel에서 UTF-8 한글 CSV가 왜 깨지나요</summary>
+            <p>한국어 Windows의 Excel은 CSV를 열 때 시스템 기본 코드 페이지인 CP949를 먼저 가정하는 경우가 많습니다. BOM이 없는 UTF-8 한글 파일은 그 해석과 맞지 않아 글자가 깨져 보입니다. 반대로 Excel이 CP949로 저장한 CSV를 Mac이나 웹에서 UTF-8로 열면 역시 깨집니다</p>
+          </details>
+          <details>
+            <summary>UTF-8 BOM은 무엇을 하나요</summary>
+            <p>UTF-8 BOM은 파일 맨 앞의 EF BB BF 바이트입니다. Excel은 이 표시를 보고 파일을 UTF-8로 읽습니다. Google Sheets와 대부분의 최신 도구는 BOM을 무시하거나 문제없이 처리합니다. BOM이 없으면 Excel이 인코딩을 잘못 고를 수 있습니다</p>
+          </details>
+          <details>
+            <summary>ISO 날짜가 Google Sheets QUERY()에 왜 필요한가요</summary>
+            <p>2026.01.05, 2026/1/5, 2026년 1월 5일처럼 표기가 섞이면 QUERY()는 값을 날짜가 아니라 텍스트로 扱う 경우가 많습니다. YYYY-MM-DD로 통일하면 비교와 정렬이 안정적입니다</p>
+          </details>
+          <details>
+            <summary>브라우저 로컬 처리가 회사 데이터를 어떻게 지키나요</summary>
+            <p>파일과 붙여 넣은 표는 FileReader, TextDecoder, Blob 같은 브라우저 API로만 처리됩니다. 서버 업로드, 외부 API, LLM 호출이 없어서 급여, 고객, 내부 시트가 네트워크로 나가지 않습니다. 탭을 닫으면 이 페이지의 데이터도 사라집니다</p>
+          </details>
+        </div>
+        <div class="faq hidden" id="faq-en">
+          <h2>FAQ</h2>
+          <details open>
+            <summary>Why does Excel garble UTF-8 Korean CSV files</summary>
+            <p>Excel on Korean Windows often opens CSV with the system ANSI code page, CP949, unless the file starts with a UTF-8 BOM. UTF-8 Hangul bytes then look like mojibake. The reverse also happens: a CP949 CSV saved by Excel looks broken when a Mac or browser reads it as UTF-8</p>
+          </details>
+          <details>
+            <summary>What does a UTF-8 BOM do</summary>
+            <p>The BOM is the EF BB BF byte sequence at the start of the file. Excel uses it as a hint to read the file as UTF-8. Google Sheets and most modern tools ignore the BOM or handle it cleanly. Without it, Excel may guess the wrong encoding</p>
+          </details>
+          <details>
+            <summary>How do ISO dates fix Google Sheets QUERY()</summary>
+            <p>QUERY() date comparisons fail when the same column mixes 2026.01.05, 2026/1/5, and 2026년 1월 5일, because those values stay text. YYYY-MM-DD is unambiguous and Sheets can treat it as a date</p>
+          </details>
+          <details>
+            <summary>Why does client-side processing protect company data</summary>
+            <p>Every file and pasted table stays in the tab and is handled with browser APIs such as FileReader, TextDecoder, and Blob. There is no upload, no external API, and no LLM call, so payroll, customer, and internal sheets never leave the device. Closing the tab discards the data</p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="wrap" data-i18n="footerNote">SheetFix Local은 WorkFlowKR, SheetFixHQ와 함께 쓰는 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다</div>
+    </footer>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

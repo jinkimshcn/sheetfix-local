@@ -1,1 +1,36 @@
-# sheetfix-local
+# SheetFix Local
+
+Bilingual Korean/English CSV utility that runs entirely in the browser. Files and pasted tables are never uploaded.
+
+Live site: https://jinkimshcn.github.io/sheetfix-local/
+
+## Tools
+
+1. **Fix Garbled CSV** — detect UTF-8, UTF-8 BOM, EUC-KR/CP949, Shift-JIS, GBK/GB18030, and Windows-1252, then download Excel-safe UTF-8 with BOM
+2. **Sheet & CSV Cleaner** — trim spaces and NBSP, drop blank and duplicate rows, normalize dates to `YYYY-MM-DD`, optionally strip currency marks
+3. **CSV ↔ JSON Converter** — convert CSV, JSON, and TSV with delimiter detection and validation errors
+
+## Privacy
+
+Processing uses browser APIs only (`FileReader`, `TextDecoder`, `Blob`). There is no backend, no external API, and no LLM call.
+
+## Local development
+
+```bash
+npm install
+npm test
+npm run dev
+```
+
+Open `http://127.0.0.1:4173`.
+
+```bash
+npm run build
+npm run preview
+```
+
+Browser verification expects the app on port 4173:
+
+```bash
+npm run test:browser
+```
