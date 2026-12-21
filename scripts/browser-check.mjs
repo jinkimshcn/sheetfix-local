@@ -1,6 +1,7 @@
 import { chromium } from 'playwright';
 
-const BASE = process.env.SHEETFIX_URL || 'http://127.0.0.1:4173';
+const ORIGIN = process.env.SHEETFIX_ORIGIN || 'http://127.0.0.1:4173';
+const BASE = process.env.SHEETFIX_URL || `${ORIGIN}/sheetfix-local`;
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -15,11 +16,18 @@ async function main() {
 
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const externalRequests = [];
+  const consoleErrors = [];
   page.on('request', (request) => {
     const url = request.url();
-    if (!url.startsWith(BASE) && !url.startsWith('data:') && !url.startsWith('blob:')) {
+    if (!url.startsWith(ORIGIN) && !url.startsWith('data:') && !url.startsWith('blob:')) {
       externalRequests.push(url);
     }
+  });
+  page.on('console', (message) => {
+    if (message.type() === 'error') consoleErrors.push(message.text());
+  });
+  page.on('pageerror', (error) => {
+    consoleErrors.push(error.message);
   });
 
   await page.goto(`${BASE}/?lang=ko`, { waitUntil: 'networkidle' });
@@ -27,6 +35,9 @@ async function main() {
   const badge = await page.locator('#privacy-badge').innerText();
   assert(badge.includes('100% 브라우저 로컬 처리'), `Korean privacy badge missing: ${badge}`);
   assert(await page.locator('h1').innerText() === 'SheetFix Local', 'App title missing');
+  assert(await page.locator('#guide-ko').isVisible(), 'Korean troubleshooting guide should be visible');
+  assert(!(await page.locator('#guide-en').isVisible()), 'English troubleshooting guide should be hidden in Korean');
+  assert((await page.locator('#guide-encoding-ko h3').innerText()) === 'Excel CSV 한글 깨짐 해결', 'Korean encoding guide heading missing');
 
   await page.click('#load-sample-encoding');
   await page.waitForSelector('#encoding-table table');
@@ -81,17 +92,38 @@ async function main() {
   const errorVisible = await page.locator('#converter-error').isVisible();
   assert(errorVisible, 'Invalid JSON should show a validation error');
 
+  await page.locator('#guide-encoding-ko .jump-btn').click();
+  await page.waitForFunction(() => document.getElementById('tab-encoding').getAttribute('aria-selected') === 'true');
+  assert(await page.locator('#panel-encoding').isVisible(), 'Encoding jump button should open the encoding tab');
+
+  await page.locator('#guide-delimiter-ko .jump-btn').click();
+  await page.waitForFunction(() => document.getElementById('tab-converter').getAttribute('aria-selected') === 'true');
+  assert(await page.locator('#panel-converter').isVisible(), 'Delimiter jump button should open the converter tab');
+
+  await page.locator('#guide-privacy-ko .jump-btn').click();
+  assert(await page.locator('#tab-converter').getAttribute('aria-selected') === 'true', 'Privacy jump button should keep the converter tab');
+
   await page.click('#lang-toggle');
   const enBadge = await page.locator('#privacy-badge').innerText();
   assert(enBadge.includes('100% Browser Local'), `English privacy badge missing: ${enBadge}`);
   assert((await page.locator('#tab-encoding').innerText()) === 'Fix Garbled CSV', 'English tab label missing');
   assert(await page.locator('#faq-en').isVisible(), 'English FAQ should be visible');
   assert(!(await page.locator('#faq-ko').isVisible()), 'Korean FAQ should be hidden in English');
+  assert(await page.locator('#guide-en').isVisible(), 'English troubleshooting guide should be visible');
+  assert(!(await page.locator('#guide-ko').isVisible()), 'Korean troubleshooting guide should be hidden in English');
+  assert((await page.locator('#guide-encoding-en h3').innerText()) === 'Fix garbled Excel CSV characters', 'English encoding guide heading missing');
+
+  await page.locator('#guide-zeros-en .jump-btn').click();
+  await page.waitForFunction(() => document.getElementById('tab-encoding').getAttribute('aria-selected') === 'true');
+  assert(await page.locator('#panel-encoding').isVisible(), 'English leading-zero jump button should open the encoding tab');
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.click('#tab-encoding');
   assert(await page.locator('#load-sample-encoding').isVisible(), 'Mobile encoding sample button missing');
+  assert(await page.locator('#guide-en').isVisible(), 'Mobile English guide should stay visible');
+  assert(await page.locator('#guide-delimiter-en .jump-btn').isVisible(), 'Mobile jump button missing');
 
+  assert(consoleErrors.length === 0, `Console errors: ${consoleErrors.join(' | ')}`);
   assert(externalRequests.length === 0, `Unexpected external requests: ${externalRequests.join(', ')}`);
 
   await browser.close();

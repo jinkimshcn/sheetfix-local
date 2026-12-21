@@ -270,6 +270,10 @@ textarea.invalid, .output.invalid {
   font-size: 16px;
 }
 
+#tool {
+  scroll-margin-top: 84px;
+}
+
 .table-wrap {
   overflow: auto;
   border: 1px solid var(--line);
@@ -388,14 +392,59 @@ th {
   font-size: 15px;
 }
 
+.guide h4 {
+  margin: 14px 0 8px;
+  font-size: 13px;
+  color: var(--text);
+}
+
 .faq summary {
   cursor: pointer;
   font-weight: 600;
 }
 
-.guide p, .faq p {
+.guide-lead, .guide p, .faq p {
   margin: 0;
   color: var(--muted);
+}
+
+.guide article p + p {
+  margin-top: 10px;
+}
+
+.guide-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.guide-toc a {
+  border: 1px solid var(--line);
+  background: #10151d;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  text-decoration: none;
+  color: var(--accent);
+}
+
+.guide-toc a:hover {
+  border-color: var(--accent);
+}
+
+.steps {
+  margin: 0;
+  padding-left: 1.2em;
+  color: var(--muted);
+}
+
+.steps li + li {
+  margin-top: 6px;
+}
+
+.jump-btn {
+  margin-top: 14px;
 }
 
 .footer {
@@ -424,11 +473,15 @@ th {
   }
 
   .privacy { white-space: normal; }
+
+  #tool {
+    scroll-margin-top: 154px;
+  }
 }
 
 @media (max-width: 520px) {
   .wrap { width: min(1120px, calc(100% - 20px)); }
   .panel { padding: 14px; }
-  .btn, .file-btn, .tab { width: 100%; }
+  .btn, .file-btn, .tab, .jump-btn { width: 100%; }
   .row, .toolbar, .tabs { width: 100%; }
 }
