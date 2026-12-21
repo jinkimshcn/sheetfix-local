@@ -1,0 +1,461 @@
+import { STRINGS, detectInitialLang } from './i18n.js';
+import { ENCODINGS, countReplacement, decodeBytes, detectEncoding, bytesToCsvBlob } from './lib/encoding.js';
+import { parseCsv, serializeCsv, serializeTsv, detectDelimiter } from './lib/csv.js';
+import { cleanText } from './lib/cleaner.js';
+import { convertText, detectFormat } from './lib/converter.js';
+import { GARBLED_KOREAN_CSV_CP949, getCleanerSample, getConverterSample } from './lib/samples.js';
+
+const MAX_BYTES = 20 * 1024 * 1024;
+const PREVIEW_ROWS = 80;
+
+const state = {
+  lang: 'ko',
+  encoding: {
+    bytes: null,
+    fileName: 'sheetfix.csv',
+    encodingId: 'utf-8',
+    detected: null,
+    text: '',
+    rows: []
+  },
+  cleaner: {
+    text: '',
+    result: null
+  },
+  converter: {
+    text: '',
+    result: null
+  }
+};
+
+const $ = (id) => document.getElementById(id);
+
+function t(key) {
+  return STRINGS[state.lang][key] || key;
+}
+
+function applyI18n() {
+  const dict = STRINGS[state.lang];
+  document.documentElement.lang = dict.htmlLang;
+  document.title = dict.title;
+  setMeta('description', dict.description);
+  setMeta('og:title', dict.title, 'property');
+  setMeta('og:description', dict.description, 'property');
+
+  document.querySelectorAll('[data-i18n]').forEach((node) => {
+    const key = node.getAttribute('data-i18n');
+    if (dict[key]) node.textContent = dict[key];
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((node) => {
+    const key = node.getAttribute('data-i18n-placeholder');
+    if (dict[key]) node.setAttribute('placeholder', dict[key]);
+  });
+
+  $('lang-toggle').setAttribute('aria-label', dict.langSwitchAria);
+  $('guide-ko').classList.toggle('hidden', state.lang !== 'ko');
+  $('guide-en').classList.toggle('hidden', state.lang !== 'en');
+  $('faq-ko').classList.toggle('hidden', state.lang !== 'ko');
+  $('faq-en').classList.toggle('hidden', state.lang !== 'en');
+
+  fillEncodingSelect();
+  refreshEncodingView();
+  refreshCleanerView();
+  refreshConverterView();
+}
+
+function setMeta(name, content, attr = 'name') {
+  const node = document.querySelector(`meta[${attr}="${name}"]`);
+  if (node) node.setAttribute('content', content);
+}
+
+function fillEncodingSelect() {
+  const select = $('encoding-select');
+  const current = state.encoding.encodingId;
+  select.replaceChildren();
+  for (const encoding of ENCODINGS) {
+    const option = document.createElement('option');
+    option.value = encoding.id;
+    option.textContent = encoding.label;
+    select.append(option);
+  }
+  select.value = current;
+}
+
+function setTab(name) {
+  for (const tab of ['encoding', 'cleaner', 'converter']) {
+    const selected = tab === name;
+    $(`tab-${tab}`).setAttribute('aria-selected', selected ? 'true' : 'false');
+    $(`panel-${tab}`).classList.toggle('active', selected);
+  }
+}
+
+function renderTable(container, rows) {
+  container.replaceChildren();
+  if (!rows.length) return;
+  const table = document.createElement('table');
+  const preview = rows.slice(0, PREVIEW_ROWS);
+  preview.forEach((row, rowIndex) => {
+    const tr = document.createElement('tr');
+    row.forEach((cell) => {
+      const el = document.createElement(rowIndex === 0 ? 'th' : 'td');
+      el.textContent = cell;
+      el.title = cell;
+      tr.append(el);
+    });
+    table.append(tr);
+  });
+  container.append(table);
+}
+
+function formatBytes(size) {
+  if (size < 1024) return `${size} B`;
+  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+  return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+async function readFileBytes(file) {
+  if (file.size > MAX_BYTES) {
+    const error = new Error(t('fileTooLarge'));
+    error.code = 'TOO_LARGE';
+    throw error;
+  }
+  const buffer = await file.arrayBuffer();
+  return new Uint8Array(buffer);
+}
+
+function loadEncodingBytes(bytes, fileName) {
+  const detected = detectEncoding(bytes);
+  state.encoding.bytes = bytes;
+  state.encoding.fileName = fileName || 'sheetfix.csv';
+  state.encoding.detected = detected;
+  state.encoding.encodingId = detected.encoding;
+  refreshEncodingView();
+}
+
+function refreshEncodingView() {
+  const { bytes, detected, encodingId } = state.encoding;
+  $('encoding-select').value = encodingId;
+  $('encoding-scores').replaceChildren();
+
+  if (!bytes || !detected) {
+    $('encoding-detected').textContent = '—';
+    $('encoding-size').textContent = '0 B';
+    $('encoding-dims').textContent = '0 × 0';
+    $('encoding-table').replaceChildren();
+    $('encoding-raw').textContent = '';
+    $('encoding-empty').classList.remove('hidden');
+    $('encoding-warn').classList.add('hidden');
+    return;
+  }
+
+  const text = decodeBytes(bytes, encodingId);
+  let rows = [];
+  try {
+    rows = parseCsv(text, detectDelimiter(text));
+  } catch {
+    rows = text.split(/\r?\n/).map((line) => [line]);
+  }
+  state.encoding.text = text;
+  state.encoding.rows = rows;
+
+  const detectedMeta = ENCODINGS.find((item) => item.id === detected.encoding);
+  $('encoding-detected').textContent = `${t('detected')}: ${detectedMeta ? detectedMeta.label : detected.encoding}`;
+  $('encoding-size').textContent = formatBytes(bytes.length);
+  $('encoding-dims').textContent = `${rows.length} ${t('rows')} × ${rows[0] ? rows[0].length : 0} ${t('cols')}`;
+
+  for (const score of detected.scores) {
+    const chip = document.createElement('span');
+    chip.className = `score-chip${score.id === detected.encoding ? ' best' : ''}`;
+    chip.textContent = `${score.label} · ${t('score')} ${score.score}`;
+    $('encoding-scores').append(chip);
+  }
+
+  renderTable($('encoding-table'), rows);
+  $('encoding-raw').textContent = text;
+  $('encoding-empty').classList.toggle('hidden', rows.length > 0);
+  $('encoding-warn').classList.toggle('hidden', countReplacement(text) === 0);
+}
+
+function cleanerOptions() {
+  return {
+    trim: $('toggle-trim').checked,
+    removeBlankRows: $('toggle-blank').checked,
+    dedupe: $('toggle-dedupe').checked,
+    normalizeDates: $('toggle-dates').checked,
+    stripCurrency: $('toggle-currency').checked
+  };
+}
+
+function refreshCleanerView() {
+  const text = $('cleaner-input').value;
+  state.cleaner.text = text;
+  $('cleaner-error').classList.add('hidden');
+
+  if (!text.trim()) {
+    state.cleaner.result = null;
+    $('stat-before').textContent = '0';
+    $('stat-after').textContent = '0';
+    $('stat-rows').textContent = '0';
+    $('stat-cells').textContent = '0';
+    $('stat-blank').textContent = `${t('blankRemoved')} 0`;
+    $('stat-dup').textContent = `${t('dupRemoved')} 0`;
+    $('stat-dates').textContent = `${t('datesFixed')} 0`;
+    $('stat-currency').textContent = `${t('currencyFixed')} 0`;
+    $('cleaner-table').replaceChildren();
+    return;
+  }
+
+  try {
+    const result = cleanText(text, cleanerOptions());
+    state.cleaner.result = result;
+    $('stat-before').textContent = String(result.stats.inputRows);
+    $('stat-after').textContent = String(result.stats.outputRows);
+    $('stat-rows').textContent = String(result.stats.rowsRemoved);
+    $('stat-cells').textContent = String(result.stats.cellsFixed);
+    $('stat-blank').textContent = `${t('blankRemoved')} ${result.stats.blankRowsRemoved}`;
+    $('stat-dup').textContent = `${t('dupRemoved')} ${result.stats.duplicateRowsRemoved}`;
+    $('stat-dates').textContent = `${t('datesFixed')} ${result.stats.datesNormalized}`;
+    $('stat-currency').textContent = `${t('currencyFixed')} ${result.stats.currencyStripped}`;
+    renderTable($('cleaner-table'), result.rows);
+  } catch (error) {
+    state.cleaner.result = null;
+    $('cleaner-error').textContent = error.message;
+    $('cleaner-error').classList.remove('hidden');
+  }
+}
+
+function converterDelimiter() {
+  const value = $('converter-delimiter').value;
+  if (value === 'tab') return '\t';
+  return value;
+}
+
+function refreshConverterView() {
+  const text = $('converter-input').value;
+  state.converter.text = text;
+  const result = convertText(text, {
+    inputFormat: $('converter-input-format').value,
+    outputFormat: $('converter-output-format').value,
+    delimiter: converterDelimiter(),
+    header: $('converter-header').checked,
+    pretty: $('converter-pretty').checked
+  });
+  state.converter.result = result;
+
+  const detected = text.trim() ? detectFormat(text) : 'csv';
+  $('converter-detected').textContent = detected.toUpperCase();
+  $('converter-output').value = result.output;
+  $('converter-input').classList.toggle('invalid', !result.ok);
+  $('converter-output').classList.toggle('invalid', !result.ok);
+
+  if (!result.ok) {
+    const loc = [
+      result.error.line ? `${t('line')} ${result.error.line}` : '',
+      result.error.column ? `${t('column')} ${result.error.column}` : ''
+    ].filter(Boolean).join(', ');
+    $('converter-error').textContent = `${t('convertError')}: ${result.error.message}${loc ? ` (${loc})` : ''}`;
+    $('converter-error').classList.remove('hidden');
+    $('converter-table').replaceChildren();
+    return;
+  }
+
+  $('converter-error').classList.add('hidden');
+  renderTable($('converter-table'), result.table);
+}
+
+async function copyText(text, statusNode) {
+  try {
+    await navigator.clipboard.writeText(text);
+    statusNode.textContent = t('copied');
+    statusNode.classList.remove('hidden');
+  } catch {
+    statusNode.textContent = t('copyFailed');
+    statusNode.classList.remove('hidden');
+  }
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+function downloadText(text, filename, type) {
+  downloadBlob(new Blob([text], { type }), filename);
+}
+
+function bindDropzone(zone, onBytes) {
+  zone.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    zone.classList.add('drag');
+  });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+  zone.addEventListener('drop', async (event) => {
+    event.preventDefault();
+    zone.classList.remove('drag');
+    const file = event.dataTransfer.files && event.dataTransfer.files[0];
+    if (file) await onBytes(file);
+  });
+}
+
+function bindUi() {
+  $('lang-toggle').addEventListener('click', () => {
+    const previous = state.lang;
+    state.lang = state.lang === 'ko' ? 'en' : 'ko';
+    localStorage.setItem('sheetfix-lang', state.lang);
+    const url = new URL(window.location.href);
+    url.searchParams.set('lang', state.lang);
+    history.replaceState({}, '', url);
+    if ($('cleaner-input').value === getCleanerSample(previous)) {
+      $('cleaner-input').value = getCleanerSample(state.lang);
+    }
+    if ($('converter-input').value === getConverterSample(previous)) {
+      $('converter-input').value = getConverterSample(state.lang);
+    }
+    applyI18n();
+  });
+
+  $('tab-encoding').addEventListener('click', () => setTab('encoding'));
+  $('tab-cleaner').addEventListener('click', () => setTab('cleaner'));
+  $('tab-converter').addEventListener('click', () => setTab('converter'));
+
+  $('encoding-file').addEventListener('change', async (event) => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    try {
+      $('encoding-error').classList.add('hidden');
+      loadEncodingBytes(await readFileBytes(file), file.name);
+    } catch (error) {
+      $('encoding-error').textContent = error.message || t('readError');
+      $('encoding-error').classList.remove('hidden');
+    }
+  });
+
+  bindDropzone($('encoding-drop'), async (file) => {
+    try {
+      $('encoding-error').classList.add('hidden');
+      loadEncodingBytes(await readFileBytes(file), file.name);
+    } catch (error) {
+      $('encoding-error').textContent = error.message || t('readError');
+      $('encoding-error').classList.remove('hidden');
+    }
+  });
+
+  $('load-sample-encoding').addEventListener('click', () => {
+    loadEncodingBytes(GARBLED_KOREAN_CSV_CP949, 'garbled-korean-cp949.csv');
+  });
+
+  $('encoding-select').addEventListener('change', () => {
+    state.encoding.encodingId = $('encoding-select').value;
+    refreshEncodingView();
+  });
+
+  $('encoding-download-bom').addEventListener('click', () => {
+    if (!state.encoding.text) return;
+    downloadBlob(bytesToCsvBlob(serializeCsv(state.encoding.rows, ',', { newline: '\r\n' }), { bom: true }), withSuffix(state.encoding.fileName, '-utf8-bom.csv'));
+  });
+
+  $('encoding-download-utf8').addEventListener('click', () => {
+    if (!state.encoding.text) return;
+    downloadBlob(bytesToCsvBlob(serializeCsv(state.encoding.rows, ',', { newline: '\r\n' }), { bom: false }), withSuffix(state.encoding.fileName, '-utf8.csv'));
+  });
+
+  $('encoding-copy-tsv').addEventListener('click', () => {
+    if (!state.encoding.rows.length) return;
+    copyText(serializeTsv(state.encoding.rows), $('encoding-copy-status'));
+  });
+
+  $('cleaner-input').addEventListener('input', refreshCleanerView);
+  for (const id of ['toggle-trim', 'toggle-blank', 'toggle-dedupe', 'toggle-dates', 'toggle-currency']) {
+    $(id).addEventListener('change', refreshCleanerView);
+  }
+
+  $('load-sample-cleaner').addEventListener('click', () => {
+    $('cleaner-input').value = getCleanerSample(state.lang);
+    refreshCleanerView();
+  });
+
+  $('cleaner-file').addEventListener('change', async (event) => {
+    const file = event.target.files && event.target.files[0];
+    if (file) await loadDecodedFileInto(file, $('cleaner-input'), refreshCleanerView, $('cleaner-error'));
+  });
+
+  bindDropzone($('cleaner-drop'), async (file) => {
+    await loadDecodedFileInto(file, $('cleaner-input'), refreshCleanerView, $('cleaner-error'));
+  });
+
+  $('cleaner-copy-tsv').addEventListener('click', () => {
+    if (!state.cleaner.result) return;
+    copyText(state.cleaner.result.tsv, $('cleaner-copy-status'));
+  });
+
+  $('cleaner-download-bom').addEventListener('click', () => {
+    if (!state.cleaner.result) return;
+    downloadBlob(bytesToCsvBlob(state.cleaner.result.csv, { bom: true }), 'sheetfix-cleaned-utf8-bom.csv');
+  });
+
+  for (const id of [
+    'converter-input',
+    'converter-input-format',
+    'converter-output-format',
+    'converter-delimiter',
+    'converter-header',
+    'converter-pretty'
+  ]) {
+    $(id).addEventListener(id === 'converter-input' ? 'input' : 'change', refreshConverterView);
+  }
+
+  $('load-sample-converter').addEventListener('click', () => {
+    $('converter-input').value = getConverterSample(state.lang);
+    $('converter-input-format').value = 'csv';
+    $('converter-output-format').value = 'json';
+    refreshConverterView();
+  });
+
+  $('converter-copy').addEventListener('click', () => {
+    if (!state.converter.result || !state.converter.result.ok) return;
+    copyText(state.converter.result.output, $('converter-copy-status'));
+  });
+
+  $('converter-download').addEventListener('click', () => {
+    if (!state.converter.result || !state.converter.result.ok) return;
+    const format = $('converter-output-format').value;
+    const ext = format === 'json' ? 'json' : format === 'tsv' ? 'tsv' : 'csv';
+    const type = format === 'json' ? 'application/json;charset=utf-8' : 'text/plain;charset=utf-8';
+    if (format === 'csv') {
+      downloadBlob(bytesToCsvBlob(state.converter.result.output, { bom: true }), `sheetfix-converted.${ext}`);
+    } else {
+      downloadText(state.converter.result.output, `sheetfix-converted.${ext}`, type);
+    }
+  });
+}
+
+async function loadDecodedFileInto(file, textarea, refresh, errorNode) {
+  try {
+    errorNode.classList.add('hidden');
+    const bytes = await readFileBytes(file);
+    const detected = detectEncoding(bytes);
+    textarea.value = detected.text;
+    refresh();
+  } catch (error) {
+    errorNode.textContent = error.message || t('readError');
+    errorNode.classList.remove('hidden');
+  }
+}
+
+function withSuffix(fileName, suffix) {
+  return fileName.replace(/\.(csv|txt)$/i, '') + suffix;
+}
+
+function init() {
+  state.lang = detectInitialLang();
+  bindUi();
+  applyI18n();
+}
+
+init();
