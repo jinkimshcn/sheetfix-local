@@ -50,6 +50,9 @@ function applyI18n() {
     const key = node.getAttribute('data-i18n-placeholder');
     if (dict[key]) node.setAttribute('placeholder', dict[key]);
   });
+  document.querySelectorAll('.kit-cta-btn').forEach((node) => {
+    if (dict.kitHref) node.setAttribute('href', dict.kitHref);
+  });
 
   $('lang-toggle').setAttribute('aria-label', dict.langSwitchAria);
   $('guide-ko').classList.toggle('hidden', state.lang !== 'ko');

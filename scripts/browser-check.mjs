@@ -57,11 +57,11 @@ async function main() {
   const encodingCta = page.locator('#kit-cta-encoding');
   assert(await encodingCta.isVisible(), 'Encoding diagnosis CTA should be visible');
   const encodingKitLink = encodingCta.locator('a.kit-cta-btn');
-  assert(await encodingKitLink.getAttribute('href') === 'https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit', 'Encoding CTA should point at the Gumroad kit');
+  assert(await encodingKitLink.getAttribute('href') === 'https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack', 'Korean encoding CTA should point at the WorkFlowKR Gumroad pack');
   assert(await encodingKitLink.getAttribute('target') === '_blank', 'Encoding CTA should open in a new tab');
   assert(await encodingKitLink.getAttribute('rel') === 'noopener noreferrer', 'Encoding CTA should set noopener noreferrer');
-  assert((await encodingCta.locator('h3').innerText()) === 'Sheets Error & QUERY Fix Kit ($12)', 'Korean kit title missing');
-  assert((await encodingKitLink.innerText()) === '전체 수정 키트 받기 ($12)', 'Korean kit button missing');
+  assert((await encodingCta.locator('h3').innerText()) === 'WorkFlowKR 시트 오류 해결 + 업무 자동화 팩 ($9.90)', 'Korean kit title missing');
+  assert((await encodingKitLink.innerText()) === '전체 자동화 팩 받기 ($9.90)', 'Korean kit button missing');
 
   await page.click('#tab-cleaner');
   await page.click('#load-sample-cleaner');
@@ -126,6 +126,7 @@ async function main() {
   assert((await page.locator('#guide-encoding-en h3').innerText()) === 'Fix garbled Excel CSV characters', 'English encoding guide heading missing');
   assert((await page.locator('#kit-cta-converter h3').innerText()) === 'Sheets Error & QUERY Fix Kit ($12)', 'English kit title missing');
   assert((await page.locator('#kit-cta-converter a.kit-cta-btn').innerText()) === 'Get the Full Fix Kit ($12)', 'English kit button missing');
+  assert(await page.locator('#kit-cta-converter a.kit-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit', 'English CTA should point at the English Gumroad kit');
   assert((await page.locator('#kit-cta-converter .kit-cta-copy p').nth(1).innerText()).includes('252 verified live formulas'), 'English kit description missing');
 
   await page.locator('#guide-zeros-en .jump-btn').click();
@@ -139,6 +140,7 @@ async function main() {
   assert(await page.locator('#guide-delimiter-en .jump-btn').isVisible(), 'Mobile jump button missing');
   assert(await page.locator('#kit-cta-encoding').isVisible(), 'Mobile encoding CTA should stay visible');
   assert(await page.locator('#kit-cta-encoding a.kit-cta-btn').isVisible(), 'Mobile kit button missing');
+  assert(await page.locator('#kit-cta-encoding a.kit-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit', 'Mobile English CTA should keep the English Gumroad kit URL');
 
   assert(consoleErrors.length === 0, `Console errors: ${consoleErrors.join(' | ')}`);
   assert(externalRequests.length === 0, `Unexpected external requests: ${externalRequests.join(', ')}`);

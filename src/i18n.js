@@ -77,9 +77,10 @@ export const STRINGS = {
     noNetwork: '네트워크 요청 없음',
     localOnly: '로컬 처리',
     kitKicker: '유료 디지털 키트',
-    kitTitle: 'Sheets Error & QUERY Fix Kit ($12)',
+    kitTitle: 'WorkFlowKR 시트 오류 해결 + 업무 자동화 팩 ($9.90)',
     kitBody: '6탭 Excel·Google Sheets 문제 해결과 자동화 팩 (검증된 라이브 수식 252개, 유료 애드온 없음)',
-    kitCta: '전체 수정 키트 받기 ($12)'
+    kitCta: '전체 자동화 팩 받기 ($9.90)',
+    kitHref: 'https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack'
   },
   en: {
     htmlLang: 'en',
@@ -161,7 +162,8 @@ export const STRINGS = {
     kitKicker: 'Paid digital kit',
     kitTitle: 'Sheets Error & QUERY Fix Kit ($12)',
     kitBody: '6-tab Excel & Google Sheets troubleshooting + automation pack (252 verified live formulas, zero paid add-ons)',
-    kitCta: 'Get the Full Fix Kit ($12)'
+    kitCta: 'Get the Full Fix Kit ($12)',
+    kitHref: 'https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit'
   }
 };
 
