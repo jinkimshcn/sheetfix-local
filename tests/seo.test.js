@@ -89,9 +89,31 @@ describe('SEO markup and bilingual guides', () => {
       assert.equal(text.endsWith('.'), false, `Heading has a trailing period: ${text}`);
     }
     for (const lang of ['ko', 'en']) {
-      for (const key of ['guideTitle', 'faqTitle', 'jumpToTool', 'tabEncoding', 'tabCleaner', 'tabConverter']) {
+      for (const key of ['guideTitle', 'faqTitle', 'jumpToTool', 'tabEncoding', 'tabCleaner', 'tabConverter', 'kitKicker', 'kitTitle', 'kitCta']) {
         assert.equal(STRINGS[lang][key].endsWith('.'), false, `${lang}.${key} has a trailing period`);
       }
     }
+  });
+
+  it('keeps a bilingual Gumroad kit CTA below each tool result', () => {
+    const koHref = 'https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack';
+    const enHref = 'https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit';
+    assert.equal((html.match(new RegExp(koHref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length, 3);
+    assert.equal(html.includes(enHref), false);
+    assert.equal((html.match(/target="_blank"/g) || []).length, 3);
+    assert.equal((html.match(/rel="noopener noreferrer"/g) || []).length, 3);
+    assert.match(html, /id="kit-cta-encoding"/);
+    assert.match(html, /id="kit-cta-cleaner"/);
+    assert.match(html, /id="kit-cta-converter"/);
+    assert.ok(html.includes('WorkFlowKR 시트 오류 해결 + 업무 자동화 팩 ($9.90)'));
+    assert.ok(html.includes('전체 자동화 팩 받기 ($9.90)'));
+    assert.equal(STRINGS.en.kitTitle, 'Sheets Error & QUERY Fix Kit ($12)');
+    assert.equal(STRINGS.en.kitCta, 'Get the Full Fix Kit ($12)');
+    assert.equal(STRINGS.en.kitHref, enHref);
+    assert.equal(STRINGS.en.kitBody.includes('252 verified live formulas'), true);
+    assert.equal(STRINGS.ko.kitTitle, 'WorkFlowKR 시트 오류 해결 + 업무 자동화 팩 ($9.90)');
+    assert.equal(STRINGS.ko.kitCta, '전체 자동화 팩 받기 ($9.90)');
+    assert.equal(STRINGS.ko.kitHref, koHref);
+    assert.equal(STRINGS.ko.kitBody.includes('252'), true);
   });
 });
