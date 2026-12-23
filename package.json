@@ -2,7 +2,7 @@
   "name": "sheetfix-local",
   "private": true,
   "version": "1.0.0",
-  "description": "SheetFix Local — 100% browser-local CSV encoding fixer, cleaner, and converter",
+  "description": "SheetFix Local — 100% browser-local CSV encoding fixer, cleaner, converter, and formula QUERY fixer",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 4173",

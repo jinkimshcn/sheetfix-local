@@ -3,6 +3,7 @@ import { ENCODINGS, countReplacement, decodeBytes, detectEncoding, bytesToCsvBlo
 import { parseCsv, serializeCsv, serializeTsv, detectDelimiter } from './lib/csv.js';
 import { cleanText } from './lib/cleaner.js';
 import { convertText, detectFormat } from './lib/converter.js';
+import { analyzeFormula, getFormulaPreset, getFormulaPresets } from './lib/formula.js';
 import { GARBLED_KOREAN_CSV_CP949, getCleanerSample, getConverterSample } from './lib/samples.js';
 
 const MAX_BYTES = 20 * 1024 * 1024;
@@ -24,6 +25,10 @@ const state = {
   },
   converter: {
     text: '',
+    result: null
+  },
+  formula: {
+    presetId: null,
     result: null
   }
 };
@@ -61,9 +66,11 @@ function applyI18n() {
   $('faq-en').classList.toggle('hidden', state.lang !== 'en');
 
   fillEncodingSelect();
+  fillFormulaPresets();
   refreshEncodingView();
   refreshCleanerView();
   refreshConverterView();
+  refreshFormulaView();
 }
 
 function setMeta(name, content, attr = 'name') {
@@ -84,8 +91,10 @@ function fillEncodingSelect() {
   select.value = current;
 }
 
+const TOOL_TABS = ['encoding', 'cleaner', 'converter', 'formula'];
+
 function setTab(name) {
-  for (const tab of ['encoding', 'cleaner', 'converter']) {
+  for (const tab of TOOL_TABS) {
     const selected = tab === name;
     $(`tab-${tab}`).setAttribute('aria-selected', selected ? 'true' : 'false');
     $(`panel-${tab}`).classList.toggle('active', selected);
@@ -93,7 +102,7 @@ function setTab(name) {
 }
 
 function jumpToTool(tab) {
-  if (!['encoding', 'cleaner', 'converter'].includes(tab)) return;
+  if (!TOOL_TABS.includes(tab)) return;
   setTab(tab);
   const tool = $('tool');
   if (tool) tool.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -275,6 +284,79 @@ function refreshConverterView() {
   renderTable($('converter-table'), result.table);
 }
 
+function fillFormulaPresets() {
+  const container = $('formula-presets');
+  if (!container) return;
+  container.replaceChildren();
+  for (const preset of getFormulaPresets(state.lang)) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'preset-btn';
+    button.dataset.presetId = preset.id;
+    button.textContent = preset.label;
+    button.setAttribute('aria-pressed', state.formula.presetId === preset.id ? 'true' : 'false');
+    button.addEventListener('click', () => loadFormulaPreset(preset.id));
+    container.append(button);
+  }
+}
+
+function loadFormulaPreset(id) {
+  const preset = getFormulaPresets(state.lang).find((item) => item.id === id);
+  if (!preset) return;
+  state.formula.presetId = id;
+  $('formula-input').value = preset.formula;
+  $('formula-error-type').value = preset.errorType;
+  fillFormulaPresets();
+  refreshFormulaView();
+}
+
+function refreshFormulaView() {
+  const input = $('formula-input');
+  if (!input) return;
+  const result = analyzeFormula(input.value, {
+    errorType: $('formula-error-type').value,
+    lang: state.lang
+  });
+  state.formula.result = result;
+  $('formula-detected').textContent = result.empty ? '—' : result.detectedType;
+  $('formula-empty').classList.toggle('hidden', !result.empty);
+  $('formula-result').classList.toggle('hidden', result.empty);
+
+  if (result.empty) {
+    $('formula-causes').replaceChildren();
+    $('formula-fixes').replaceChildren();
+    $('formula-checklist').replaceChildren();
+    return;
+  }
+
+  $('formula-causes').replaceChildren();
+  for (const cause of result.causes) {
+    const item = document.createElement('li');
+    item.textContent = cause.text;
+    $('formula-causes').append(item);
+  }
+
+  $('formula-fixes').replaceChildren();
+  for (const fix of result.fixes) {
+    const card = document.createElement('div');
+    card.className = 'fix-card';
+    const label = document.createElement('span');
+    label.className = 'stat-label';
+    label.textContent = fix.label;
+    const pre = document.createElement('pre');
+    pre.textContent = fix.formula;
+    card.append(label, pre);
+    $('formula-fixes').append(card);
+  }
+
+  $('formula-checklist').replaceChildren();
+  for (const step of result.checklist) {
+    const item = document.createElement('li');
+    item.textContent = step;
+    $('formula-checklist').append(item);
+  }
+}
+
 async function copyText(text, statusNode) {
   try {
     await navigator.clipboard.writeText(text);
@@ -329,12 +411,16 @@ function bindUi() {
     if ($('converter-input').value === getConverterSample(previous)) {
       $('converter-input').value = getConverterSample(state.lang);
     }
+    if (state.formula.presetId && $('formula-input').value === getFormulaPreset(previous, state.formula.presetId)) {
+      $('formula-input').value = getFormulaPreset(state.lang, state.formula.presetId);
+    }
     applyI18n();
   });
 
   $('tab-encoding').addEventListener('click', () => setTab('encoding'));
   $('tab-cleaner').addEventListener('click', () => setTab('cleaner'));
   $('tab-converter').addEventListener('click', () => setTab('converter'));
+  $('tab-formula').addEventListener('click', () => setTab('formula'));
 
   document.querySelectorAll('[data-jump-tab]').forEach((button) => {
     button.addEventListener('click', () => jumpToTool(button.getAttribute('data-jump-tab')));
@@ -436,6 +522,18 @@ function bindUi() {
   $('converter-copy').addEventListener('click', () => {
     if (!state.converter.result || !state.converter.result.ok) return;
     copyText(state.converter.result.output, $('converter-copy-status'));
+  });
+
+  $('formula-input').addEventListener('input', () => {
+    state.formula.presetId = null;
+    fillFormulaPresets();
+    refreshFormulaView();
+  });
+  $('formula-error-type').addEventListener('change', refreshFormulaView);
+  $('formula-copy').addEventListener('click', () => {
+    const formula = state.formula.result && state.formula.result.fixes[0] && state.formula.result.fixes[0].formula;
+    if (!formula) return;
+    copyText(formula, $('formula-copy-status'));
   });
 
   $('converter-download').addEventListener('click', () => {

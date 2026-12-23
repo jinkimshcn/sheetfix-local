@@ -4,8 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="google-site-verification" content="mxK98tR5WlJCBDQMYTrxXlJ8VPRVt_---oWSYVXvLMU" />
-    <title>SheetFix Local · CSV 한글 깨짐 복구, 앞자리 0, 시트 클리너, CSV JSON 변환 | Fix garbled CSV, leading zeros, convert CSV JSON</title>
-    <meta name="description" content="브라우저에서만 처리하는 CSV 도구. Excel 한글 깨짐, 앞자리 0 사라짐, 쉼표·세미콜론 구분자 오류, CSV JSON TSV 변환. Browser-only CSV encoding fixer, sheet cleaner, and converter. Files never leave your device." />
+    <title>SheetFix Local · CSV 한글 깨짐 복구, 시트 클리너, CSV JSON 변환, 수식 QUERY 오류 진단 | Fix garbled CSV, convert CSV JSON, fix formula QUERY errors</title>
+    <meta name="description" content="브라우저에서만 처리하는 CSV·수식 도구. Excel 한글 깨짐, 앞자리 0, 구분자 오류, CSV JSON 변환, VLOOKUP #N/A, Google Sheets QUERY 오류 진단. Browser-only CSV encoding fixer, sheet cleaner, converter, and formula QUERY fixer. Files never leave your device." />
+    <meta name="keywords" content="CSV, Excel, Google Sheets, QUERY, VLOOKUP, #N/A, #VALUE!, #REF!, #DIV/0!, #NAME?, formula fixer, 수식 오류, QUERY 오류, CSV 한글 깨짐" />
     <meta name="robots" content="index,follow" />
     <meta name="theme-color" content="#0b0d11" />
     <link rel="canonical" href="https://jinkimshcn.github.io/sheetfix-local/" />
@@ -14,13 +15,13 @@
     <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/sheetfix-local/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://jinkimshcn.github.io/sheetfix-local/" />
-    <meta property="og:title" content="SheetFix Local · CSV 한글 깨짐 복구와 시트 정리 | Fix garbled CSV and clean sheets" />
-    <meta property="og:description" content="파일을 서버에 올리지 않고 브라우저에서 CSV 인코딩, 시트 정리, CSV JSON 변환을 처리합니다. Fix encodings, clean sheets, and convert CSV JSON entirely in the browser." />
+    <meta property="og:title" content="SheetFix Local · CSV 복구, 시트 정리, 수식 QUERY 오류 진단 | Fix CSV issues and formula QUERY errors" />
+    <meta property="og:description" content="파일을 서버에 올리지 않고 브라우저에서 CSV 인코딩, 시트 정리, CSV JSON 변환, 수식·QUERY 오류 진단을 처리합니다. Fix encodings, clean sheets, convert CSV JSON, and diagnose formula errors entirely in the browser." />
     <meta property="og:locale" content="ko_KR" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="SheetFix Local · Fix garbled CSV, clean sheets, convert CSV JSON" />
-    <meta name="twitter:description" content="100% browser-local CSV encoding fixer, sheet cleaner, and CSV JSON converter. 파일이 서버로 전송되지 않습니다." />
+    <meta name="twitter:title" content="SheetFix Local · Fix garbled CSV, clean sheets, convert CSV JSON, diagnose QUERY errors" />
+    <meta name="twitter:description" content="100% browser-local CSV encoding fixer, sheet cleaner, CSV JSON converter, and formula QUERY fixer. 파일이 서버로 전송되지 않습니다." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles.css" />
     <noscript>
@@ -42,13 +43,14 @@
             "operatingSystem": "Any",
             "browserRequirements": "Requires JavaScript",
             "inLanguage": ["ko", "en"],
-            "description": "Browser-local CSV encoding fixer, sheet cleaner, and CSV JSON TSV converter. Recover garbled Excel CSV, keep identifier text, fix delimiters, and convert files without uploading them.",
+            "description": "Browser-local CSV encoding fixer, sheet cleaner, CSV JSON TSV converter, and formula QUERY fixer. Recover garbled Excel CSV, keep identifier text, fix delimiters, diagnose VLOOKUP and QUERY errors, and convert files without uploading them.",
             "url": "https://jinkimshcn.github.io/sheetfix-local/",
             "featureList": [
               "CSV encoding recovery for UTF-8, EUC-KR/CP949, Shift-JIS, GBK/GB18030, and Windows-1252",
               "Excel-safe UTF-8 BOM CSV download",
               "Sheet cleaner for hidden whitespace, blank rows, and duplicate rows",
               "CSV JSON TSV conversion with comma, semicolon, and tab delimiter detection",
+              "Formula and QUERY error diagnosis for #N/A, #VALUE!, #REF!, #DIV/0!, #NAME?, and Google Sheets QUERY syntax",
               "100% client-side processing with no file upload"
             ],
             "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
@@ -107,6 +109,24 @@
               },
               {
                 "@type": "Question",
+                "name": "VLOOKUP이 #N/A를 반환하는 이유는 무엇인가요",
+                "inLanguage": "ko",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "조회 키나 대상 열에 앞뒤 공백, CHAR(160) NBSP, 대소문자 차이, 또는 원본에 없는 키가 있으면 값이 같아 보여도 #N/A가 납니다. SheetFix Local 수식·QUERY 오류 진단기는 TRIM과 SUBSTITUTE로 숨은 문자를 정리한 INDEX MATCH 수식을 만들어 줍니다"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Google Sheets QUERY가 실패하는 이유는 무엇인가요",
+                "inLanguage": "ko",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "시트 범위에서는 Col1 대신 A, B, C 열 문자를 써야 하고, 문자열은 작은따옴표로 감싸며, 날짜는 date 'YYYY-MM-DD' 형식을 씁니다. SUM 같은 집계와 일반 열을 함께 쓰면 GROUP BY가 필요합니다"
+                }
+              },
+              {
+                "@type": "Question",
                 "name": "Why does Excel garble UTF-8 CSV files",
                 "inLanguage": "en",
                 "acceptedAnswer": {
@@ -149,6 +169,24 @@
                   "@type": "Answer",
                   "text": "The BOM is the EF BB BF byte sequence at the start of the file. Excel uses it as a hint to read the file as UTF-8. Google Sheets and most modern tools ignore the BOM or handle it cleanly. Without it, Excel may guess the wrong encoding"
                 }
+              },
+              {
+                "@type": "Question",
+                "name": "Why does VLOOKUP return #N/A",
+                "inLanguage": "en",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Lookup keys fail when the source cells contain leading spaces, CHAR(160) NBSP, a letter-case mismatch, or a missing key. SheetFix Local Formula and QUERY Fixer builds an INDEX MATCH formula that trims those hidden characters with TRIM and SUBSTITUTE"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why does a Google Sheets QUERY fail",
+                "inLanguage": "en",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "QUERY on a sheet range uses column letters A, B, C rather than Col1. String filters need single quotes, dates need the date 'YYYY-MM-DD' literal, and mixing SUM with a plain column requires GROUP BY"
+                }
               }
             ]
           }
@@ -174,7 +212,7 @@
     <main class="wrap">
       <section class="hero">
         <h1 data-i18n="brand">SheetFix Local</h1>
-        <p data-i18n="tagline">Excel과 시트에서 깨지거나 지저분한 CSV를 브라우저에서 바로 고칩니다</p>
+        <p data-i18n="tagline">Excel과 시트에서 깨진 CSV와 수식 오류를 브라우저에서 바로 고칩니다</p>
       </section>
 
       <div id="tool">
@@ -182,6 +220,7 @@
         <button class="tab" id="tab-encoding" role="tab" aria-selected="true" aria-controls="panel-encoding" data-i18n="tabEncoding">CSV 한글·문자 깨짐 복구</button>
         <button class="tab" id="tab-cleaner" role="tab" aria-selected="false" aria-controls="panel-cleaner" data-i18n="tabCleaner">시트·CSV 클리너</button>
         <button class="tab" id="tab-converter" role="tab" aria-selected="false" aria-controls="panel-converter" data-i18n="tabConverter">CSV ↔ JSON 변환기</button>
+        <button class="tab" id="tab-formula" role="tab" aria-selected="false" aria-controls="panel-formula" data-i18n="tabFormula">수식·QUERY 오류 진단기</button>
       </div>
 
       <section class="panel active" id="panel-encoding" role="tabpanel" aria-labelledby="tab-encoding">
@@ -362,17 +401,69 @@
           <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack" target="_blank" rel="noopener noreferrer" data-i18n="kitCta">전체 자동화 팩 받기 ($9.90)</a>
         </aside>
       </section>
+
+      <section class="panel" id="panel-formula" role="tabpanel" aria-labelledby="tab-formula">
+        <h2 data-i18n="tabFormula">수식·QUERY 오류 진단기</h2>
+        <p class="lead" data-i18n="formulaLead">깨진 Excel·Google Sheets 수식과 QUERY를 붙여 넣으면 원인과 고친 수식을 바로 보여 줍니다</p>
+        <div class="field">
+          <span class="stat-label" data-i18n="formulaPresets">빠른 예시</span>
+          <div class="preset-row" id="formula-presets"></div>
+        </div>
+        <div class="grid-2" style="margin-top:14px">
+          <div class="field">
+            <label for="formula-input" data-i18n="formulaInput">수식 또는 오류</label>
+            <textarea id="formula-input" data-i18n-placeholder="formulaPlaceholder" placeholder="깨진 수식, #N/A 같은 오류, QUERY 문을 붙여 넣으세요"></textarea>
+          </div>
+          <div class="field">
+            <label for="formula-error-type" data-i18n="errorType">오류 유형</label>
+            <select id="formula-error-type">
+              <option value="auto" data-i18n="errorAuto">자동 감지</option>
+              <option value="#N/A">#N/A</option>
+              <option value="#VALUE!">#VALUE!</option>
+              <option value="#REF!">#REF!</option>
+              <option value="#DIV/0!">#DIV/0!</option>
+              <option value="#NAME?">#NAME?</option>
+              <option value="QUERY" data-i18n="querySyntax">QUERY 문법</option>
+            </select>
+            <div class="row">
+              <span class="badge" id="formula-detected">—</span>
+            </div>
+          </div>
+        </div>
+        <div id="formula-result" class="formula-result hidden">
+          <h3 data-i18n="detectedCause">감지된 원인</h3>
+          <ul class="cause-list" id="formula-causes"></ul>
+          <h3 data-i18n="fixedFormula">고친 수식</h3>
+          <div id="formula-fixes"></div>
+          <div class="toolbar">
+            <button class="btn btn-primary" id="formula-copy" type="button" data-i18n="copyFix">수식 복사</button>
+            <span class="ok hidden" id="formula-copy-status"></span>
+          </div>
+          <h3 data-i18n="verifyChecklist">확인 순서</h3>
+          <ol class="steps" id="formula-checklist"></ol>
+        </div>
+        <p class="empty" id="formula-empty" data-i18n="emptyFormula">수식을 붙여 넣거나 예시를 불러오면 원인과 수정안이 나타납니다</p>
+        <aside class="kit-cta" id="kit-cta-formula" aria-labelledby="kit-cta-formula-title">
+          <div class="kit-cta-copy">
+            <p class="kit-cta-kicker" data-i18n="kitKicker">유료 디지털 키트</p>
+            <h3 id="kit-cta-formula-title" data-i18n="kitTitle">WorkFlowKR 시트 오류 해결 + 업무 자동화 팩 ($9.90)</h3>
+            <p data-i18n="kitBody">6탭 Excel·Google Sheets 문제 해결과 자동화 팩 (검증된 라이브 수식 252개, 유료 애드온 없음)</p>
+          </div>
+          <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack" target="_blank" rel="noopener noreferrer" data-i18n="kitCta">전체 자동화 팩 받기 ($9.90)</a>
+        </aside>
+      </section>
       </div>
 
       <section class="below" id="guides">
         <div class="guide" id="guide-ko" lang="ko">
-          <h2>CSV 문제 해결 가이드</h2>
-          <p class="guide-lead">Excel과 시트에서 자주 깨지는 CSV 문제를 원인부터 정리했습니다. 각 항목의 버튼은 위 도구의 해당 탭으로 이동합니다</p>
+          <h2>CSV와 수식 문제 해결 가이드</h2>
+          <p class="guide-lead">Excel과 시트에서 자주 깨지는 CSV와 수식 문제를 원인부터 정리했습니다. 각 항목의 버튼은 위 도구의 해당 탭으로 이동합니다</p>
           <nav class="guide-toc" aria-label="가이드 바로가기">
             <a href="#guide-encoding-ko">한글 깨짐</a>
             <a href="#guide-zeros-ko">앞자리 0·지수 표기</a>
             <a href="#guide-delimiter-ko">구분자 깨짐</a>
             <a href="#guide-privacy-ko">로컬 변환</a>
+            <a href="#guide-formula-ko">수식·QUERY 오류</a>
           </nav>
 
           <article id="guide-encoding-ko">
@@ -425,16 +516,29 @@
             </ol>
             <button class="btn btn-primary jump-btn" type="button" data-jump-tab="converter">위 도구에서 바로 해결하기</button>
           </article>
+
+          <article id="guide-formula-ko">
+            <h3>VLOOKUP #N/A와 Google Sheets QUERY 오류</h3>
+            <p>VLOOKUP과 MATCH는 조회 키에 공백, CHAR(160) NBSP, 대소문자 차이, 또는 원본에 없는 값이 있으면 #N/A를 반환합니다. 통화 기호가 남은 텍스트를 더하면 #VALUE!가 나고, 함수 이름 오타는 #NAME?가 됩니다. Google Sheets QUERY는 시트 범위에서 Col1 대신 A열 문자를 쓰고, 문자열은 작은따옴표, 날짜는 date 'YYYY-MM-DD', 집계에는 GROUP BY가 필요합니다</p>
+            <h4>수식·QUERY 오류 진단기로 고치는 순서</h4>
+            <ol class="steps">
+              <li>수식·QUERY 오류 진단기 탭에서 빠른 예시를 누르거나 깨진 수식을 붙여 넣습니다</li>
+              <li>오류 유형을 자동 감지로 두거나 #N/A, #VALUE!, QUERY 문법 중에서 고릅니다</li>
+              <li>고친 수식을 복사해 Excel 또는 Google Sheets에 붙여 넣고 확인 순서대로 결과를 점검합니다</li>
+            </ol>
+            <button class="btn btn-primary jump-btn" type="button" data-jump-tab="formula">위 도구에서 바로 해결하기</button>
+          </article>
         </div>
 
         <div class="guide hidden" id="guide-en" lang="en">
-          <h2>CSV troubleshooting guides</h2>
-          <p class="guide-lead">These guides cover the CSV problems people search for before they open a spreadsheet tool. Each button jumps to the matching tab above</p>
+          <h2>CSV and formula troubleshooting guides</h2>
+          <p class="guide-lead">These guides cover the CSV and formula problems people search for before they open a spreadsheet tool. Each button jumps to the matching tab above</p>
           <nav class="guide-toc" aria-label="Guide shortcuts">
             <a href="#guide-encoding-en">Garbled characters</a>
             <a href="#guide-zeros-en">Leading zeros</a>
             <a href="#guide-delimiter-en">Broken columns</a>
             <a href="#guide-privacy-en">Local conversion</a>
+            <a href="#guide-formula-en">Formula and QUERY errors</a>
           </nav>
 
           <article id="guide-encoding-en">
@@ -487,6 +591,18 @@
             </ol>
             <button class="btn btn-primary jump-btn" type="button" data-jump-tab="converter">Try this in the tool above</button>
           </article>
+
+          <article id="guide-formula-en">
+            <h3>Fix VLOOKUP #N/A and Google Sheets QUERY errors</h3>
+            <p>VLOOKUP and MATCH return #N/A when the lookup key has spaces, CHAR(160) NBSP, a letter-case mismatch, or a missing value. Adding currency text returns #VALUE!, and a misspelled function name returns #NAME?. Google Sheets QUERY on a sheet range uses column letters rather than Col1, wraps strings in single quotes, compares dates with date 'YYYY-MM-DD', and needs GROUP BY when SUM sits next to a plain column</p>
+            <h4>How to diagnose the formula locally</h4>
+            <ol class="steps">
+              <li>Open the Formula & QUERY Fixer tab, then load a quick example or paste the broken formula</li>
+              <li>Leave the error type on Auto-detect, or choose #N/A, #VALUE!, or QUERY syntax</li>
+              <li>Copy the fixed formula into Excel or Google Sheets and follow the verification checklist</li>
+            </ol>
+            <button class="btn btn-primary jump-btn" type="button" data-jump-tab="formula">Try this in the tool above</button>
+          </article>
         </div>
 
         <div class="faq" id="faq-ko" lang="ko">
@@ -515,6 +631,14 @@
             <summary>ISO 날짜가 Google Sheets QUERY()에 왜 필요한가요</summary>
             <p>2026.01.05, 2026/1/5, 2026년 1월 5일처럼 표기가 섞이면 QUERY()는 값을 날짜가 아니라 텍스트로 다루는 경우가 많습니다. YYYY-MM-DD로 통일하면 비교와 정렬이 안정적입니다</p>
           </details>
+          <details>
+            <summary>VLOOKUP이 #N/A를 반환하는 이유는 무엇인가요</summary>
+            <p>조회 키나 대상 열에 앞뒤 공백, CHAR(160) NBSP, 대소문자 차이, 또는 원본에 없는 키가 있으면 값이 같아 보여도 #N/A가 납니다. SheetFix Local 수식·QUERY 오류 진단기는 TRIM과 SUBSTITUTE로 숨은 문자를 정리한 INDEX MATCH 수식을 만들어 줍니다</p>
+          </details>
+          <details>
+            <summary>Google Sheets QUERY가 실패하는 이유는 무엇인가요</summary>
+            <p>시트 범위에서는 Col1 대신 A, B, C 열 문자를 써야 하고, 문자열은 작은따옴표로 감싸며, 날짜는 date 'YYYY-MM-DD' 형식을 씁니다. SUM 같은 집계와 일반 열을 함께 쓰면 GROUP BY가 필요합니다</p>
+          </details>
         </div>
         <div class="faq hidden" id="faq-en" lang="en">
           <h2>FAQ</h2>
@@ -541,6 +665,14 @@
           <details>
             <summary>How do ISO dates fix Google Sheets QUERY()</summary>
             <p>QUERY() date comparisons fail when the same column mixes 2026.01.05, 2026/1/5, and 2026년 1월 5일, because those values stay text. YYYY-MM-DD is unambiguous and Sheets can treat it as a date</p>
+          </details>
+          <details>
+            <summary>Why does VLOOKUP return #N/A</summary>
+            <p>Lookup keys fail when the source cells contain leading spaces, CHAR(160) NBSP, a letter-case mismatch, or a missing key. SheetFix Local Formula and QUERY Fixer builds an INDEX MATCH formula that trims those hidden characters with TRIM and SUBSTITUTE</p>
+          </details>
+          <details>
+            <summary>Why does a Google Sheets QUERY fail</summary>
+            <p>QUERY on a sheet range uses column letters A, B, C rather than Col1. String filters need single quotes, dates need the date 'YYYY-MM-DD' literal, and mixing SUM with a plain column requires GROUP BY</p>
           </details>
         </div>
       </section>
