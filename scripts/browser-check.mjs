@@ -128,6 +128,48 @@ async function main() {
     return node && !node.classList.contains('hidden') && node.textContent.trim().length > 0;
   });
 
+  await page.click('#tab-apps-script');
+  assert((await page.locator('#tab-apps-script').innerText()) === 'Apps Script 코드 생성기', 'Korean Apps Script tab label missing');
+  assert(await page.locator('#panel-apps-script').isVisible(), 'Korean Apps Script panel should be visible');
+  assert((await page.locator('#apps-script-templates .preset-btn').count()) === 5, 'Korean Apps Script tab should show 5 templates');
+  assert((await page.locator('[data-script-template="form-email"]').innerText()) === '구글폼 응답 즉시 이메일 알림', 'Korean form email template missing');
+  const koFormCode = await page.locator('#apps-script-code').innerText();
+  assert(koFormCode.includes('onFormSubmitAlert') && koFormCode.includes('MailApp.sendEmail'), `Korean form email script missing: ${koFormCode}`);
+  assert(koFormCode.includes("'시트1'"), 'Korean default sheet name missing from generated code');
+  await page.fill('#apps-script-sheet-name', `팀 "Q1" O'Brien`);
+  const koEscaped = await page.locator('#apps-script-code').innerText();
+  assert(koEscaped.includes(`팀 \\"Q1\\" O\\'Brien`), `Korean sheet name was not escaped: ${koEscaped}`);
+  await page.click('[data-script-template="status-webhook"]');
+  assert(await page.locator('#apps-script-status-column').isVisible(), 'Korean webhook status column field missing');
+  assert(await page.locator('#apps-script-webhook-key').isVisible(), 'Korean webhook property key field missing');
+  await page.fill('#apps-script-trigger-value', '완료');
+  const koWebhook = await page.locator('#apps-script-code').innerText();
+  assert(koWebhook.includes('onStatusChangeAlert') && koWebhook.includes('UrlFetchApp.fetch'), `Korean webhook script missing: ${koWebhook}`);
+  await page.click('[data-script-template="kpi-digest"]');
+  assert((await page.locator('#apps-script-code').innerText()).includes('sendDailyKpiDigest'), 'Korean KPI digest script missing');
+  await page.click('[data-script-template="overdue-reminder"]');
+  assert((await page.locator('#apps-script-code').innerText()).includes('sendOverdueTaskReminders'), 'Korean overdue reminder script missing');
+  await page.click('[data-script-template="weekly-backup"]');
+  assert((await page.locator('#apps-script-code').innerText()).includes('weeklyTimestampedBackup'), 'Korean weekly backup script missing');
+  assert((await page.locator('#apps-script-checklist li').count()) === 3, 'Korean Apps Script checklist should have 3 steps');
+  await page.click('[data-script-template="form-email"]');
+  await page.click('#apps-script-copy');
+  await page.waitForFunction(() => {
+    const node = document.getElementById('apps-script-copy-status');
+    return node && !node.classList.contains('hidden') && node.textContent.trim().length > 0;
+  });
+  const downloadPromise = page.waitForEvent('download');
+  await page.click('#apps-script-download');
+  const download = await downloadPromise;
+  assert(download.suggestedFilename() === 'form-email-alert.gs', `Expected .gs download, got ${download.suggestedFilename()}`);
+  const appsScriptCta = page.locator('#kit-cta-apps-script');
+  assert(await appsScriptCta.isVisible(), 'Korean Apps Script CTA should be visible');
+  assert((await appsScriptCta.locator('h3').innerText()) === '구글시트 Apps Script 0원 업무 자동화 팩 ($11.90)', 'Korean Apps Script kit title missing');
+  assert((await appsScriptCta.locator('a.script-cta-btn').innerText()) === '완성 코드 10종 받기 ($11.90)', 'Korean Apps Script kit button missing');
+  assert(await appsScriptCta.locator('a.script-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/workflowkr-apps-script-automation-pack', 'Korean Apps Script CTA should point at the WorkFlowKR Apps Script pack');
+  assert(await appsScriptCta.locator('a.script-cta-btn').getAttribute('target') === '_blank', 'Apps Script CTA should open in a new tab');
+  assert(await appsScriptCta.locator('a.script-cta-btn').getAttribute('rel') === 'noopener noreferrer', 'Apps Script CTA should set noopener noreferrer');
+
   await page.locator('#guide-encoding-ko .jump-btn').click();
   await page.waitForFunction(() => document.getElementById('tab-encoding').getAttribute('aria-selected') === 'true');
   assert(await page.locator('#panel-encoding').isVisible(), 'Encoding jump button should open the encoding tab');
@@ -139,11 +181,17 @@ async function main() {
   await page.locator('#guide-privacy-ko .jump-btn').click();
   assert(await page.locator('#tab-converter').getAttribute('aria-selected') === 'true', 'Privacy jump button should keep the converter tab');
 
+  await page.locator('#guide-apps-script-ko .jump-btn').click();
+  await page.waitForFunction(() => document.getElementById('tab-apps-script').getAttribute('aria-selected') === 'true');
+  assert(await page.locator('#panel-apps-script').isVisible(), 'Korean Apps Script jump button should open the Apps Script tab');
+  await page.click('#tab-converter');
+
   await page.click('#lang-toggle');
   const enBadge = await page.locator('#privacy-badge').innerText();
   assert(enBadge.includes('100% Browser Local'), `English privacy badge missing: ${enBadge}`);
   assert((await page.locator('#tab-encoding').innerText()) === 'Fix Garbled CSV', 'English tab label missing');
   assert((await page.locator('#tab-formula').innerText()) === 'Formula & QUERY Fixer', 'English formula tab label missing');
+  assert((await page.locator('#tab-apps-script').innerText()) === 'Apps Script Generator', 'English Apps Script tab label missing');
   assert(await page.locator('#faq-en').isVisible(), 'English FAQ should be visible');
   assert(!(await page.locator('#faq-ko').isVisible()), 'Korean FAQ should be hidden in English');
   assert(await page.locator('#guide-en').isVisible(), 'English troubleshooting guide should be visible');
@@ -174,6 +222,36 @@ async function main() {
   assert(await page.locator('#kit-cta-formula a.kit-cta-btn').getAttribute('target') === '_blank', 'Formula CTA should open in a new tab');
   assert(await page.locator('#kit-cta-formula a.kit-cta-btn').getAttribute('rel') === 'noopener noreferrer', 'Formula CTA should set noopener noreferrer');
 
+  await page.locator('#guide-apps-script-en .jump-btn').click();
+  await page.waitForFunction(() => document.getElementById('tab-apps-script').getAttribute('aria-selected') === 'true');
+  assert(await page.locator('#panel-apps-script').isVisible(), 'English Apps Script jump button should open the Apps Script tab');
+  assert((await page.locator('[data-script-template="form-email"]').innerText()) === 'Google Form → Instant Email Alert', 'English form email template missing');
+  assert((await page.locator('[data-script-template="status-webhook"]').innerText()) === 'Row Status Change → Slack / Discord Webhook', 'English webhook template missing');
+  assert((await page.locator('[data-script-template="kpi-digest"]').innerText()) === 'Daily KPI Summary Email Digest', 'English KPI template missing');
+  assert((await page.locator('[data-script-template="overdue-reminder"]').innerText()) === 'Overdue Task Reminder Email', 'English overdue template missing');
+  assert((await page.locator('[data-script-template="weekly-backup"]').innerText()) === 'Weekly Timestamped Sheet Backup', 'English backup template missing');
+  await page.click('[data-script-template="form-email"]');
+  await page.fill('#apps-script-sheet-name', 'Sheet1');
+  await page.fill('#apps-script-recipient-email', 'alerts@example.com');
+  const enFormCode = await page.locator('#apps-script-code').innerText();
+  assert(enFormCode.includes("'Sheet1'") && enFormCode.includes("'alerts@example.com'"), `English form email script missing live values: ${enFormCode}`);
+  await page.fill('#apps-script-sheet-name', `Ops "Night" \\ board`);
+  const enEscaped = await page.locator('#apps-script-code').innerText();
+  assert(enEscaped.includes(`Ops \\"Night\\" \\\\ board`), `English sheet name was not escaped: ${enEscaped}`);
+  await page.click('[data-script-template="status-webhook"]');
+  await page.fill('#apps-script-status-column', 'Status');
+  await page.fill('#apps-script-trigger-value', 'Done');
+  await page.fill('#apps-script-webhook-key', 'SLACK_WEBHOOK');
+  const enWebhook = await page.locator('#apps-script-code').innerText();
+  assert(enWebhook.includes("'SLACK_WEBHOOK'") && enWebhook.includes("'Done'"), `English webhook fields did not live-update: ${enWebhook}`);
+  assert((await page.locator('#kit-cta-apps-script h3').innerText()) === 'Google Sheets Apps Script Zero-Cost Automation Pack ($14)', 'English Apps Script kit title missing');
+  assert((await page.locator('#kit-cta-apps-script a.script-cta-btn').innerText()) === 'Get All 10 Scripts ($14)', 'English Apps Script kit button missing');
+  assert(await page.locator('#kit-cta-apps-script a.script-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/apps-script-zero-cost-automation-pack', 'English Apps Script CTA should point at the English Apps Script pack');
+  assert(await page.locator('#kit-cta-apps-script a.script-cta-btn').getAttribute('target') === '_blank', 'English Apps Script CTA should open in a new tab');
+  assert(await page.locator('#kit-cta-apps-script a.script-cta-btn').getAttribute('rel') === 'noopener noreferrer', 'English Apps Script CTA should set noopener noreferrer');
+  assert((await page.locator('#apps-script-copy').innerText()) === 'Copy Code', 'English Copy Code button missing');
+  assert((await page.locator('#apps-script-download').innerText()) === 'Download .gs', 'English Download .gs button missing');
+
   await page.setViewportSize({ width: 390, height: 844 });
   await page.click('#tab-encoding');
   assert(await page.locator('#load-sample-encoding').isVisible(), 'Mobile encoding sample button missing');
@@ -187,6 +265,13 @@ async function main() {
   assert(await page.locator('#kit-cta-formula').isVisible(), 'Mobile formula CTA should stay visible');
   assert(await page.locator('#kit-cta-formula a.kit-cta-btn').isVisible(), 'Mobile kit button missing');
   assert(await page.locator('#kit-cta-formula a.kit-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit', 'Mobile English CTA should keep the English Gumroad kit URL');
+  await page.click('#tab-apps-script');
+  assert(await page.locator('#apps-script-code').isVisible(), 'Mobile Apps Script code preview missing');
+  assert(await page.locator('[data-script-template="weekly-backup"]').isVisible(), 'Mobile Apps Script template missing');
+  assert(await page.locator('#apps-script-copy').isVisible(), 'Mobile Copy Code button missing');
+  assert(await page.locator('#kit-cta-apps-script').isVisible(), 'Mobile Apps Script CTA should stay visible');
+  assert(await page.locator('#kit-cta-apps-script a.script-cta-btn').isVisible(), 'Mobile Apps Script kit button missing');
+  assert(await page.locator('#kit-cta-apps-script a.script-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/apps-script-zero-cost-automation-pack', 'Mobile English Apps Script CTA should keep the English pack URL');
 
   assert(consoleErrors.length === 0, `Console errors: ${consoleErrors.join(' | ')}`);
   assert(externalRequests.length === 0, `Unexpected external requests: ${externalRequests.join(', ')}`);

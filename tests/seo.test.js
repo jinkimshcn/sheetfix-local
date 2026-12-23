@@ -59,11 +59,13 @@ describe('SEO markup and bilingual guides', () => {
       '쉼표·세미콜론·탭 구분자 깨짐',
       '서버 업로드 없는 CSV ↔ JSON / TSV 변환',
       'VLOOKUP #N/A와 Google Sheets QUERY 오류',
+      '구글시트 Apps Script 코드 생성',
       'Fix garbled Excel CSV characters',
       'Keep leading zeros and stop scientific notation',
       'Fix delimiter mismatch and broken columns',
       'Convert CSV, JSON, and TSV with zero upload',
       'Fix VLOOKUP #N/A and Google Sheets QUERY errors',
+      'Generate Google Sheets Apps Script locally',
       '위 도구에서 바로 해결하기',
       'Try this in the tool above'
     ];
@@ -77,6 +79,7 @@ describe('SEO markup and bilingual guides', () => {
     assert.equal((html.match(/data-jump-tab="encoding"/g) || []).length, 4);
     assert.equal((html.match(/data-jump-tab="converter"/g) || []).length, 4);
     assert.equal((html.match(/data-jump-tab="formula"/g) || []).length, 2);
+    assert.equal((html.match(/data-jump-tab="apps-script"/g) || []).length, 2);
   });
 
   it('does not add external fonts, trackers, or remote scripts', () => {
@@ -92,7 +95,7 @@ describe('SEO markup and bilingual guides', () => {
       assert.equal(text.endsWith('.'), false, `Heading has a trailing period: ${text}`);
     }
     for (const lang of ['ko', 'en']) {
-      for (const key of ['guideTitle', 'faqTitle', 'jumpToTool', 'tabEncoding', 'tabCleaner', 'tabConverter', 'tabFormula', 'formulaPresets', 'formulaInput', 'errorType', 'detectedCause', 'fixedFormula', 'copyFix', 'verifyChecklist', 'kitKicker', 'kitTitle', 'kitCta']) {
+      for (const key of ['guideTitle', 'faqTitle', 'jumpToTool', 'tabEncoding', 'tabCleaner', 'tabConverter', 'tabFormula', 'tabAppsScript', 'formulaPresets', 'formulaInput', 'errorType', 'detectedCause', 'fixedFormula', 'copyFix', 'verifyChecklist', 'appsScriptTemplates', 'sheetName', 'recipientEmail', 'statusColumn', 'triggerValue', 'webhookPropertyKey', 'generatedCode', 'copyCode', 'downloadGs', 'setupChecklist', 'kitKicker', 'kitTitle', 'kitCta', 'scriptKitTitle', 'scriptKitCta']) {
         assert.equal(STRINGS[lang][key].endsWith('.'), false, `${lang}.${key} has a trailing period`);
       }
     }
@@ -103,14 +106,17 @@ describe('SEO markup and bilingual guides', () => {
     const enHref = 'https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit';
     assert.equal((html.match(new RegExp(koHref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length, 4);
     assert.equal(html.includes(enHref), false);
-    assert.equal((html.match(/target="_blank"/g) || []).length, 4);
-    assert.equal((html.match(/rel="noopener noreferrer"/g) || []).length, 4);
+    assert.equal((html.match(/target="_blank"/g) || []).length, 5);
+    assert.equal((html.match(/rel="noopener noreferrer"/g) || []).length, 5);
     assert.match(html, /id="kit-cta-encoding"/);
     assert.match(html, /id="kit-cta-cleaner"/);
     assert.match(html, /id="kit-cta-converter"/);
     assert.match(html, /id="kit-cta-formula"/);
+    assert.match(html, /id="kit-cta-apps-script"/);
     assert.match(html, /id="tab-formula"/);
     assert.match(html, /id="panel-formula"/);
+    assert.match(html, /id="tab-apps-script"/);
+    assert.match(html, /id="panel-apps-script"/);
     assert.ok(html.includes('WorkFlowKR 시트 오류 해결 + 업무 자동화 팩 ($9.90)'));
     assert.ok(html.includes('전체 자동화 팩 받기 ($9.90)'));
     assert.equal(STRINGS.en.kitTitle, 'Sheets Error & QUERY Fix Kit ($12)');
@@ -121,5 +127,23 @@ describe('SEO markup and bilingual guides', () => {
     assert.equal(STRINGS.ko.kitCta, '전체 자동화 팩 받기 ($9.90)');
     assert.equal(STRINGS.ko.kitHref, koHref);
     assert.equal(STRINGS.ko.kitBody.includes('252'), true);
+  });
+
+  it('keeps a bilingual Apps Script Gumroad CTA below the generated code', () => {
+    const koHref = 'https://jinkim6.gumroad.com/l/workflowkr-apps-script-automation-pack';
+    const enHref = 'https://jinkim6.gumroad.com/l/apps-script-zero-cost-automation-pack';
+    assert.equal((html.match(new RegExp(koHref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length, 1);
+    assert.equal(html.includes(enHref), false);
+    assert.ok(html.includes('구글시트 Apps Script 0원 업무 자동화 팩 ($11.90)'));
+    assert.ok(html.includes('완성 코드 10종 받기 ($11.90)'));
+    assert.equal(STRINGS.en.scriptKitTitle, 'Google Sheets Apps Script Zero-Cost Automation Pack ($14)');
+    assert.equal(STRINGS.en.scriptKitCta, 'Get All 10 Scripts ($14)');
+    assert.equal(STRINGS.en.scriptKitHref, enHref);
+    assert.equal(STRINGS.ko.scriptKitTitle, '구글시트 Apps Script 0원 업무 자동화 팩 ($11.90)');
+    assert.equal(STRINGS.ko.scriptKitCta, '완성 코드 10종 받기 ($11.90)');
+    assert.equal(STRINGS.ko.scriptKitHref, koHref);
+    assert.match(html, /id="apps-script-copy"/);
+    assert.match(html, /id="apps-script-download"/);
+    assert.match(html, /id="apps-script-code"/);
   });
 });
