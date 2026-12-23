@@ -1,6 +1,6 @@
 # SheetFix Local
 
-Bilingual Korean/English CSV utility that runs entirely in the browser. Files and pasted tables are never uploaded.
+Bilingual Korean/English CSV and formula utility that runs entirely in the browser. Files, pasted tables, and formulas are never uploaded.
 
 Live site: https://jinkimshcn.github.io/sheetfix-local/
 
@@ -9,10 +9,11 @@ Live site: https://jinkimshcn.github.io/sheetfix-local/
 1. **Fix Garbled CSV** — detect UTF-8, UTF-8 BOM, EUC-KR/CP949, Shift-JIS, GBK/GB18030, and Windows-1252, then download Excel-safe UTF-8 with BOM
 2. **Sheet & CSV Cleaner** — trim spaces and NBSP, drop blank and duplicate rows, normalize dates to `YYYY-MM-DD`, optionally strip currency marks
 3. **CSV ↔ JSON Converter** — convert CSV, JSON, and TSV with delimiter detection and validation errors
+4. **Formula & QUERY Fixer** — diagnose `#N/A`, `#VALUE!`, `#REF!`, `#DIV/0!`, `#NAME?`, and Google Sheets `QUERY` syntax errors, then copy a client-side fix
 
 ## Troubleshooting guides
 
-The page includes bilingual Korean/English guides for garbled Excel CSV characters, stripped leading zeros, delimiter mismatch, and local CSV JSON TSV conversion. Each guide can jump back to the matching tool tab.
+The page includes bilingual Korean/English guides for garbled Excel CSV characters, stripped leading zeros, delimiter mismatch, local CSV JSON TSV conversion, and formula or QUERY errors. Each guide can jump back to the matching tool tab.
 
 ## Privacy
 

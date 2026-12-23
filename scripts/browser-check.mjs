@@ -104,6 +104,30 @@ async function main() {
   const errorVisible = await page.locator('#converter-error').isVisible();
   assert(errorVisible, 'Invalid JSON should show a validation error');
 
+  await page.click('#tab-formula');
+  assert((await page.locator('#tab-formula').innerText()) === '수식·QUERY 오류 진단기', 'Korean formula tab label missing');
+  await page.click('[data-preset-id="vlookup-nbsp"]');
+  await page.waitForSelector('#formula-result:not(.hidden)');
+  const koCause = await page.locator('#formula-causes').innerText();
+  assert(koCause.includes('CHAR(160)') || koCause.includes('공백'), `Korean VLOOKUP cause missing: ${koCause}`);
+  const koFix = await page.locator('#formula-fixes').innerText();
+  assert(koFix.includes('TRIM(SUBSTITUTE(') && koFix.includes('CHAR(160)'), `Korean VLOOKUP fix missing: ${koFix}`);
+  assert((await page.locator('#formula-checklist li').count()) === 3, 'Korean formula checklist should have 3 steps');
+  assert(await page.locator('#kit-cta-formula').isVisible(), 'Formula result CTA should be visible');
+  assert(await page.locator('#kit-cta-formula a.kit-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack', 'Korean formula CTA should point at the WorkFlowKR Gumroad pack');
+
+  await page.click('[data-preset-id="query-col1"]');
+  const koQueryFix = await page.locator('#formula-fixes').innerText();
+  assert(koQueryFix.includes(`WHERE A = '영업'`), `Korean QUERY Col1 fix missing: ${koQueryFix}`);
+  await page.click('[data-preset-id="query-groupby"]');
+  const koGroupFix = await page.locator('#formula-fixes').innerText();
+  assert(koGroupFix.includes('group by A'), `Korean QUERY GROUP BY fix missing: ${koGroupFix}`);
+  await page.click('#formula-copy');
+  await page.waitForFunction(() => {
+    const node = document.getElementById('formula-copy-status');
+    return node && !node.classList.contains('hidden') && node.textContent.trim().length > 0;
+  });
+
   await page.locator('#guide-encoding-ko .jump-btn').click();
   await page.waitForFunction(() => document.getElementById('tab-encoding').getAttribute('aria-selected') === 'true');
   assert(await page.locator('#panel-encoding').isVisible(), 'Encoding jump button should open the encoding tab');
@@ -119,6 +143,7 @@ async function main() {
   const enBadge = await page.locator('#privacy-badge').innerText();
   assert(enBadge.includes('100% Browser Local'), `English privacy badge missing: ${enBadge}`);
   assert((await page.locator('#tab-encoding').innerText()) === 'Fix Garbled CSV', 'English tab label missing');
+  assert((await page.locator('#tab-formula').innerText()) === 'Formula & QUERY Fixer', 'English formula tab label missing');
   assert(await page.locator('#faq-en').isVisible(), 'English FAQ should be visible');
   assert(!(await page.locator('#faq-ko').isVisible()), 'Korean FAQ should be hidden in English');
   assert(await page.locator('#guide-en').isVisible(), 'English troubleshooting guide should be visible');
@@ -133,14 +158,35 @@ async function main() {
   await page.waitForFunction(() => document.getElementById('tab-encoding').getAttribute('aria-selected') === 'true');
   assert(await page.locator('#panel-encoding').isVisible(), 'English leading-zero jump button should open the encoding tab');
 
+  await page.locator('#guide-formula-en .jump-btn').click();
+  await page.waitForFunction(() => document.getElementById('tab-formula').getAttribute('aria-selected') === 'true');
+  assert(await page.locator('#panel-formula').isVisible(), 'English formula jump button should open the formula tab');
+  await page.click('[data-preset-id="query-date"]');
+  const enDateFix = await page.locator('#formula-fixes').innerText();
+  assert(enDateFix.includes(`date '2026-01-05'`), `English QUERY DATE fix missing: ${enDateFix}`);
+  const enCause = await page.locator('#formula-causes').innerText();
+  assert(enCause.includes('YYYY-MM-DD'), `English QUERY cause missing: ${enCause}`);
+  await page.click('[data-preset-id="value-currency"]');
+  const enValueFix = await page.locator('#formula-fixes').innerText();
+  assert(enValueFix.includes('VALUE(SUBSTITUTE'), `English #VALUE! fix missing: ${enValueFix}`);
+  assert((await page.locator('#kit-cta-formula h3').innerText()) === 'Sheets Error & QUERY Fix Kit ($12)', 'English formula kit title missing');
+  assert(await page.locator('#kit-cta-formula a.kit-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit', 'English formula CTA should point at the English Gumroad kit');
+  assert(await page.locator('#kit-cta-formula a.kit-cta-btn').getAttribute('target') === '_blank', 'Formula CTA should open in a new tab');
+  assert(await page.locator('#kit-cta-formula a.kit-cta-btn').getAttribute('rel') === 'noopener noreferrer', 'Formula CTA should set noopener noreferrer');
+
   await page.setViewportSize({ width: 390, height: 844 });
   await page.click('#tab-encoding');
   assert(await page.locator('#load-sample-encoding').isVisible(), 'Mobile encoding sample button missing');
   assert(await page.locator('#guide-en').isVisible(), 'Mobile English guide should stay visible');
   assert(await page.locator('#guide-delimiter-en .jump-btn').isVisible(), 'Mobile jump button missing');
   assert(await page.locator('#kit-cta-encoding').isVisible(), 'Mobile encoding CTA should stay visible');
-  assert(await page.locator('#kit-cta-encoding a.kit-cta-btn').isVisible(), 'Mobile kit button missing');
-  assert(await page.locator('#kit-cta-encoding a.kit-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit', 'Mobile English CTA should keep the English Gumroad kit URL');
+  assert(await page.locator('#kit-cta-encoding a.kit-cta-btn').isVisible(), 'Mobile encoding kit button missing');
+  await page.click('#tab-formula');
+  assert(await page.locator('#formula-input').isVisible(), 'Mobile formula input missing');
+  assert(await page.locator('[data-preset-id="query-unquoted"]').isVisible(), 'Mobile QUERY preset missing');
+  assert(await page.locator('#kit-cta-formula').isVisible(), 'Mobile formula CTA should stay visible');
+  assert(await page.locator('#kit-cta-formula a.kit-cta-btn').isVisible(), 'Mobile kit button missing');
+  assert(await page.locator('#kit-cta-formula a.kit-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit', 'Mobile English CTA should keep the English Gumroad kit URL');
 
   assert(consoleErrors.length === 0, `Console errors: ${consoleErrors.join(' | ')}`);
   assert(externalRequests.length === 0, `Unexpected external requests: ${externalRequests.join(', ')}`);
