@@ -24,7 +24,8 @@ describe('SEO markup and bilingual guides', () => {
     assert.match(html, /<link rel="canonical" href="https:\/\/jinkimshcn\.github\.io\/sheetfix-local\/" \/>/);
     assert.match(viteConfig, /base:\s*'\/sheetfix-local\/'/);
     assert.match(robots, /Sitemap: https:\/\/jinkimshcn\.github\.io\/sheetfix-local\/sitemap\.xml/);
-    assert.match(sitemap, /<lastmod>2026-12-23<\/lastmod>/);
+    assert.match(sitemap, /<lastmod>2026-12-24<\/lastmod>/);
+    assert.equal((sitemap.match(/<lastmod>2026-12-24<\/lastmod>/g) || []).length, 13);
   });
 
   it('embeds valid WebApplication and FAQPage JSON-LD without fake ratings', () => {
@@ -95,7 +96,7 @@ describe('SEO markup and bilingual guides', () => {
       assert.equal(text.endsWith('.'), false, `Heading has a trailing period: ${text}`);
     }
     for (const lang of ['ko', 'en']) {
-      for (const key of ['guideTitle', 'faqTitle', 'jumpToTool', 'tabEncoding', 'tabCleaner', 'tabConverter', 'tabFormula', 'tabAppsScript', 'formulaPresets', 'formulaInput', 'errorType', 'detectedCause', 'fixedFormula', 'copyFix', 'verifyChecklist', 'appsScriptTemplates', 'sheetName', 'recipientEmail', 'statusColumn', 'triggerValue', 'webhookPropertyKey', 'generatedCode', 'copyCode', 'downloadGs', 'setupChecklist', 'kitKicker', 'kitTitle', 'kitCta', 'scriptKitTitle', 'scriptKitCta']) {
+      for (const key of ['guideTitle', 'faqTitle', 'jumpToTool', 'tabEncoding', 'tabCleaner', 'tabConverter', 'tabFormula', 'tabAppsScript', 'formulaPresets', 'formulaInput', 'errorType', 'detectedCause', 'fixedFormula', 'copyFix', 'verifyChecklist', 'appsScriptTemplates', 'sheetName', 'recipientEmail', 'statusColumn', 'triggerValue', 'webhookPropertyKey', 'generatedCode', 'copyCode', 'downloadGs', 'setupChecklist', 'kitKicker', 'kitTitle', 'kitCta', 'scriptKitTitle', 'scriptKitCta', 'freeKitCta', 'seoGuidesTitle']) {
         assert.equal(STRINGS[lang][key].endsWith('.'), false, `${lang}.${key} has a trailing period`);
       }
     }
@@ -106,8 +107,16 @@ describe('SEO markup and bilingual guides', () => {
     const enHref = 'https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit';
     assert.equal((html.match(new RegExp(koHref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length, 4);
     assert.equal(html.includes(enHref), false);
-    assert.equal((html.match(/target="_blank"/g) || []).length, 5);
-    assert.equal((html.match(/rel="noopener noreferrer"/g) || []).length, 5);
+    assert.equal((html.match(/target="_blank"/g) || []).length, 10);
+    assert.equal((html.match(/rel="noopener noreferrer"/g) || []).length, 10);
+    assert.equal((html.match(/https:\/\/jinkim6\.gumroad\.com\/l\/workflowkr-na-cheatsheet-free/g) || []).length, 5);
+    assert.equal(html.includes('https://jinkim6.gumroad.com/l/sheets-na-query-cheatsheet-free'), false);
+    assert.equal(STRINGS.en.freeKitHref, 'https://jinkim6.gumroad.com/l/sheets-na-query-cheatsheet-free');
+    assert.equal(STRINGS.ko.freeKitHref, 'https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free');
+    assert.match(html, /id="seo-guides-ko"/);
+    assert.match(html, /id="seo-guides-en"/);
+    assert.match(html, /href="\.\/guides\/kr-sheets-na-error\/"/);
+    assert.match(html, /href="\.\/guides\/google-sheets-na-error-fix\/"/);
     assert.match(html, /id="kit-cta-encoding"/);
     assert.match(html, /id="kit-cta-cleaner"/);
     assert.match(html, /id="kit-cta-converter"/);

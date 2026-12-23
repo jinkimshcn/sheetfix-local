@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Clean Duplicate Rows &amp; Blank Lines in CSV Locally · SheetFix Local</title>
+    <meta name="description" content="Remove duplicate rows and blank lines from a CSV without uploading the file. Trim hidden spaces, drop exact duplicates, and download a cleaned UTF-8 BOM CSV locally" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0b0d11" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-remove-duplicates-csv/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-remove-duplicates-csv/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/sheetfix-local/guides/kr-csv-duplicate-cleaner/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-remove-duplicates-csv/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-remove-duplicates-csv/" />
+    <meta property="og:title" content="Clean Duplicate Rows &amp; Blank Lines in CSV Locally" />
+    <meta property="og:description" content="Remove duplicate rows and blank lines from a CSV without uploading the file. Trim hidden spaces, drop exact duplicates, and download a cleaned UTF-8 BOM CSV locally" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Clean Duplicate Rows &amp; Blank Lines in CSV Locally" />
+    <meta name="twitter:description" content="Remove duplicate rows and blank lines from a CSV without uploading the file. Trim hidden spaces, drop exact duplicates, and download a cleaned UTF-8 BOM CSV locally" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-remove-duplicates-csv/","mainEntity":[{"@type":"Question","name":"Does the cleaner upload my CSV to a server","acceptedAnswer":{"@type":"Answer","text":"The Sheet & CSV Cleaner reads the pasted table or file in the browser. There is no upload, account, or external API"}},{"@type":"Question","name":"Why did duplicate rows survive the first pass","acceptedAnswer":{"@type":"Answer","text":"A trailing space or CHAR(160) makes two rows different. Trim hidden whitespace first, then remove exact duplicate rows"}},{"@type":"Question","name":"Will blank-line removal delete a row that has one filled cell","acceptedAnswer":{"@type":"Answer","text":"A blank row means every cell is empty after trim. A row with any remaining value stays in the cleaned table"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"How to clean duplicates and blank lines locally","inLanguage":"en","url":"https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-remove-duplicates-csv/","description":"Remove duplicate rows and blank lines from a CSV without uploading the file. Trim hidden spaces, drop exact duplicates, and download a cleaned UTF-8 BOM CSV locally","step":[{"@type":"HowToStep","position":1,"name":"Step 1","text":"Paste the CSV or sheet table into the Sheet & CSV Cleaner, or drop the file"},{"@type":"HowToStep","position":2,"name":"Step 2","text":"Leave trim, blank-row removal, and exact dedupe turned on, then check the removed-row counts"},{"@type":"HowToStep","position":3,"name":"Step 3","text":"Copy TSV for Google Sheets or download Excel-safe UTF-8 BOM CSV"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">Skip to guide</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../../?lang=en">SheetFix Local</a>
+          <div class="privacy">100% Browser Local · Files Never Leave Your Device</div>
+        </div>
+        <div class="top-actions">
+          <span class="badge">No network requests</span>
+          <a class="lang-btn" href="../kr-csv-duplicate-cleaner/">한국어</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">Troubleshooting guide</p>
+        <h1>Clean Duplicate Rows &amp; Blank Lines in CSV Locally</h1>
+        <p class="landing-lead">Duplicate rows and blank lines usually come from exports, copy-paste, or trailing spaces that make two identical records look different. Clean the file on this device before it goes back into Sheets or Excel</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../../?tab=cleaner&lang=en">Open Sheet &amp; CSV Cleaner</a>
+          <a class="btn" href="../../?lang=en">SheetFix Local home</a>
+        </p>
+        <section>
+          <h2>Top 3 root causes</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>The same export was appended twice</h3>
+              <p>Weekly CRM or form dumps often get pasted under last week's rows. Exact duplicate rows then inflate counts, QUERY totals, and mail-merge lists</p>
+              <p class="cause-index">Cause 1</p>
+            </article>
+<article class="cause-card">
+              <h3>Blank lines from Excel or a text editor</h3>
+              <p>Saving or copying a sheet can leave empty rows between records. Those blanks break charts, ARRAYFORMULA ranges, and CSV imports that expect one record per line</p>
+              <p class="cause-index">Cause 2</p>
+            </article>
+<article class="cause-card">
+              <h3>Trailing spaces hide a duplicate</h3>
+              <p>Two rows can look identical while one key ends with a space or CHAR(160). Deduping before trim leaves both rows in place, so trim first and then drop exact duplicates</p>
+              <p class="cause-index">Cause 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>Before and after cleaning</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>Before</th><th>What changed</th><th>After</th></tr></thead>
+              <tbody>
+                <tr><td>Kim, Sales&lt;space&gt;</td><td><div class="copy-block"><pre>Trim hidden trailing space</pre><button class="btn copy-btn" type="button" data-copy="Trim hidden trailing space">Copy</button></div></td><td><div class="copy-block"><pre>Kim, Sales</pre><button class="btn copy-btn" type="button" data-copy="Kim, Sales">Copy</button></div></td></tr>
+<tr><td>Kim, Sales / Kim, Sales</td><td><div class="copy-block"><pre>Drop the exact duplicate row</pre><button class="btn copy-btn" type="button" data-copy="Drop the exact duplicate row">Copy</button></div></td><td><div class="copy-block"><pre>Kim, Sales</pre><button class="btn copy-btn" type="button" data-copy="Kim, Sales">Copy</button></div></td></tr>
+<tr><td>A blank line between records</td><td><div class="copy-block"><pre>Remove the empty row</pre><button class="btn copy-btn" type="button" data-copy="Remove the empty row">Copy</button></div></td><td><div class="copy-block"><pre>The next real record moves up</pre><button class="btn copy-btn" type="button" data-copy="The next real record moves up">Copy</button></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>How to clean duplicates and blank lines locally</h2>
+          <ol class="steps"><li>Paste the CSV or sheet table into the Sheet &amp; CSV Cleaner, or drop the file</li>
+<li>Leave trim, blank-row removal, and exact dedupe turned on, then check the removed-row counts</li>
+<li>Copy TSV for Google Sheets or download Excel-safe UTF-8 BOM CSV</li></ol>
+        </section>
+        <section class="faq">
+          <h2>FAQ</h2>
+          <details>
+              <summary>Does the cleaner upload my CSV to a server</summary>
+              <p>The Sheet &amp; CSV Cleaner reads the pasted table or file in the browser. There is no upload, account, or external API</p>
+            </details>
+<details>
+              <summary>Why did duplicate rows survive the first pass</summary>
+              <p>A trailing space or CHAR(160) makes two rows different. Trim hidden whitespace first, then remove exact duplicate rows</p>
+            </details>
+<details>
+              <summary>Will blank-line removal delete a row that has one filled cell</summary>
+              <p>A blank row means every cell is empty after trim. A row with any remaining value stays in the cleaned table</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>Related guides</h2>
+          <ul>
+            <li><a href="../excel-csv-utf8-garbled-fix/">Fix Garbled UTF-8 Characters in Excel CSV Files</a></li>
+<li><a href="../google-sheets-na-error-fix/">Fix #N/A Error in Google Sheets VLOOKUP &amp; XLOOKUP</a></li>
+<li><a href="../google-sheets-query-parse-error/">Fix Google Sheets QUERY Formula Parse Error</a></li>
+            <li><a href="../../?lang=en">Back to SheetFix Local home</a></li>
+          </ul>
+        </section>
+        <section class="guide-offer" id="guide-offer">
+          <h2>Free starter pack and paid kit</h2>
+          <div class="offer-grid">
+            <aside class="kit-cta">
+              <div class="kit-cta-copy">
+                <p class="kit-cta-kicker">Free starter pack</p>
+                <h3>Sheets #N/A & QUERY Cheat Sheet ($0+)</h3>
+                <p>Get a free copy-ready #N/A and QUERY checklist before you buy the full kit</p>
+              </div>
+              <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/sheets-na-query-cheatsheet-free?utm_source=sheetfix_local&utm_medium=seo_guide&utm_campaign=google-sheets-remove-duplicates-csv" target="_blank" rel="noopener noreferrer">Get the free starter pack ($0+)</a>
+            </aside>
+            <aside class="kit-cta">
+              <div class="kit-cta-copy">
+                <p class="kit-cta-kicker">Paid digital kit</p>
+                <h3>Sheets Error &amp; QUERY Fix Kit ($12)</h3>
+                <p>6-tab Excel &amp; Google Sheets troubleshooting + automation pack (252 verified live formulas, zero paid add-ons)</p>
+              </div>
+              <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit?utm_source=sheetfix_local&utm_medium=seo_guide&utm_campaign=google-sheets-remove-duplicates-csv" target="_blank" rel="noopener noreferrer">Get the Full Fix Kit ($12)</a>
+            </aside>
+          </div>
+        </section>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">SheetFix Local is a browser-only utility. No uploads, accounts, or external APIs</div>
+    </footer>
+    <script>
+      document.querySelectorAll('[data-copy]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const text = button.getAttribute('data-copy') || '';
+          try {
+            await navigator.clipboard.writeText(text);
+            button.textContent = "Copied";
+          } catch {
+            button.textContent = "Copy failed";
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

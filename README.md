@@ -16,6 +16,8 @@ Live site: https://jinkimshcn.github.io/sheetfix-local/
 
 The page includes bilingual Korean/English guides for garbled Excel CSV characters, stripped leading zeros, delimiter mismatch, local CSV JSON TSV conversion, formula or QUERY errors, and Apps Script generation. Each guide can jump back to the matching tool tab.
 
+Twelve static SEO landing pages live under `guides/<slug>/index.html` (6 English + 6 Korean). Each page is a real GitHub Pages HTML file with canonical tags, Open Graph, and FAQ/HowTo JSON-LD. The homepage **Guides / 오류 해결 가이드** index links to the matching-language pages. Deep links such as `?tab=formula&lang=en` open the matching tool and language.
+
 ## Privacy
 
 Processing uses browser APIs only (`FileReader`, `TextDecoder`, `Blob`). There is no backend, no external API, and no LLM call.

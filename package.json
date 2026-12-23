@@ -5,10 +5,10 @@
   "description": "SheetFix Local — 100% browser-local CSV encoding fixer, cleaner, converter, formula QUERY fixer, and Apps Script generator",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1 --port 4173",
-    "build": "vite build",
+    "dev": "node scripts/generate-guides.mjs && vite --host 127.0.0.1 --port 4173",
+    "build": "node scripts/generate-guides.mjs && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
-    "test": "node --test tests/*.test.js",
+    "test": "node scripts/generate-guides.mjs && node --test tests/*.test.js",
     "test:browser": "node scripts/browser-check.mjs"
   },
   "devDependencies": {

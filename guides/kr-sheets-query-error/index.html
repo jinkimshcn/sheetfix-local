@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>구글시트 QUERY 함수 구문 오류 해결 가이드 · SheetFix Local</title>
+    <meta name="description" content="구글시트 QUERY 구문 오류의 대표 원인인 Col1 참조, 따옴표, 날짜 리터럴, GROUP BY 누락을 정리했습니다. 고친 QUERY를 복사하고 로컬에서 진단합니다" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0b0d11" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/sheetfix-local/guides/kr-sheets-query-error/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/sheetfix-local/guides/kr-sheets-query-error/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-query-parse-error/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-query-parse-error/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/sheetfix-local/guides/kr-sheets-query-error/" />
+    <meta property="og:title" content="구글시트 QUERY 함수 구문 오류 해결 가이드" />
+    <meta property="og:description" content="구글시트 QUERY 구문 오류의 대표 원인인 Col1 참조, 따옴표, 날짜 리터럴, GROUP BY 누락을 정리했습니다. 고친 QUERY를 복사하고 로컬에서 진단합니다" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="구글시트 QUERY 함수 구문 오류 해결 가이드" />
+    <meta name="twitter:description" content="구글시트 QUERY 구문 오류의 대표 원인인 Col1 참조, 따옴표, 날짜 리터럴, GROUP BY 누락을 정리했습니다. 고친 QUERY를 복사하고 로컬에서 진단합니다" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/sheetfix-local/guides/kr-sheets-query-error/","mainEntity":[{"@type":"Question","name":"시트에서 QUERY가 Col1을 거부하는 이유는 무엇인가요","acceptedAnswer":{"@type":"Answer","text":"Col1 문법은 배열과 일부 가져온 원본에 해당합니다. 시트 범위는 A, B, C 열 문자를 쓰므로 Col1은 A, Col2는 B로 바꾸세요"}},{"@type":"Question","name":"QUERY 날짜 조건은 어떻게 쓰나요","acceptedAnswer":{"@type":"Answer","text":"QUERY 문자열 안에 date 'YYYY-MM-DD'를 씁니다. 2026.01.05처럼 표기가 섞이면 값이 텍스트로 남아 날짜 비교가 되지 않는 경우가 많습니다"}},{"@type":"Question","name":"QUERY에 GROUP BY가 필요한 때는 언제인가요","acceptedAnswer":{"@type":"Answer","text":"SELECT에 SUM, COUNT 같은 집계와 일반 열이 함께 있으면 GROUP BY가 필요합니다. 집계하지 않은 선택 열은 모두 GROUP BY에 넣어야 합니다"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"QUERY 구문 오류를 고치는 순서","inLanguage":"ko","url":"https://jinkimshcn.github.io/sheetfix-local/guides/kr-sheets-query-error/","description":"구글시트 QUERY 구문 오류의 대표 원인인 Col1 참조, 따옴표, 날짜 리터럴, GROUP BY 누락을 정리했습니다. 고친 QUERY를 복사하고 로컬에서 진단합니다","step":[{"@type":"HowToStep","position":1,"name":"단계 1","text":"깨진 QUERY를 수식·QUERY 오류 진단기에 붙여 넣고, 자동 감지가 놓치면 QUERY 문법을 고릅니다"},{"@type":"HowToStep","position":2,"name":"단계 2","text":"열 문자, 작은따옴표, 날짜 리터럴, GROUP BY를 진단된 원인과 맞춰 확인합니다"},{"@type":"HowToStep","position":3,"name":"단계 3","text":"고친 QUERY를 구글시트에 붙여 넣고 마지막 인자의 헤더 행 수가 맞는지 확인합니다"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">본문으로 건너뛰기</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../../?lang=ko">SheetFix Local</a>
+          <div class="privacy">100% 브라우저 로컬 처리 · 파일이 서버로 전송되지 않습니다</div>
+        </div>
+        <div class="top-actions">
+          <span class="badge">네트워크 요청 없음</span>
+          <a class="lang-btn" href="../google-sheets-query-parse-error/">EN</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">오류 해결 가이드</p>
+        <h1>구글시트 QUERY 함수 구문 오류 해결 가이드</h1>
+        <p class="landing-lead">QUERY 구문 오류는 따옴표 안의 문장이 시트 범위를 읽는 방식과 다를 때 납니다. 열 문자, 따옴표, 날짜, GROUP BY가 가장 자주 깨지는 지점입니다</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../../?tab=formula&lang=ko">수식·QUERY 오류 진단기 열기</a>
+          <a class="btn" href="../../?lang=ko">SheetFix Local 홈</a>
+        </p>
+        <section>
+          <h2>대표 원인 3가지</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>시트 범위에 Col1을 쓴 경우</h3>
+              <p>배열이나 일부 가져온 데이터는 Col1, Col2, Col3을 쓸 수 있습니다. A1:D 같은 일반 시트 범위는 A, B, C, D 열 문자를 써야 하며, 두 방식을 섞으면 구문 오류가 납니다</p>
+              <p class="cause-index">원인 1</p>
+            </article>
+<article class="cause-card">
+              <h3>문자열과 날짜 따옴표가 잘못된 경우</h3>
+              <p>QUERY 문자열은 수식의 큰따옴표 안에서 작은따옴표로 감싸야 합니다. 날짜는 date 'YYYY-MM-DD' 리터럴이 필요하고, 2026/1/5나 따옴표 없는 영업 값은 파싱되지 않습니다</p>
+              <p class="cause-index">원인 2</p>
+            </article>
+<article class="cause-card">
+              <h3>SUM과 일반 열을 GROUP BY 없이 함께 쓴 경우</h3>
+              <p>SELECT에 A, SUM(C)가 있으면 집계하지 않은 열은 모두 GROUP BY에 있어야 합니다. GROUP BY가 없으면 QUERY가 행을 어떻게 묶을지 결정하지 못합니다</p>
+              <p class="cause-index">원인 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>복사 가능한 QUERY 수정 전후</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>문제</th><th>수정 전</th><th>수정 후</th></tr></thead>
+              <tbody>
+                <tr><td>시트 범위의 Col1</td><td><div class="copy-block"><pre>=QUERY(A1:D,&quot;select Col1, Col3 where Col2 = 영업&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(A1:D,&quot;select Col1, Col3 where Col2 = 영업&quot;,1)">복사</button></div></td><td><div class="copy-block"><pre>=QUERY(A1:D,&quot;select A, C where B = '영업'&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(A1:D,&quot;select A, C where B = '영업'&quot;,1)">복사</button></div></td></tr>
+<tr><td>날짜 리터럴</td><td><div class="copy-block"><pre>=QUERY(A1:D,&quot;select A, D where D &gt;= 2026-01-05&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(A1:D,&quot;select A, D where D &gt;= 2026-01-05&quot;,1)">복사</button></div></td><td><div class="copy-block"><pre>=QUERY(A1:D,&quot;select A, D where D &gt;= date '2026-01-05'&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(A1:D,&quot;select A, D where D &gt;= date '2026-01-05'&quot;,1)">복사</button></div></td></tr>
+<tr><td>GROUP BY 없는 SUM</td><td><div class="copy-block"><pre>=QUERY(A1:D,&quot;select A, SUM(C)&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(A1:D,&quot;select A, SUM(C)&quot;,1)">복사</button></div></td><td><div class="copy-block"><pre>=QUERY(A1:D,&quot;select A, SUM(C) group by A&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(A1:D,&quot;select A, SUM(C) group by A&quot;,1)">복사</button></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>QUERY 구문 오류를 고치는 순서</h2>
+          <ol class="steps"><li>깨진 QUERY를 수식·QUERY 오류 진단기에 붙여 넣고, 자동 감지가 놓치면 QUERY 문법을 고릅니다</li>
+<li>열 문자, 작은따옴표, 날짜 리터럴, GROUP BY를 진단된 원인과 맞춰 확인합니다</li>
+<li>고친 QUERY를 구글시트에 붙여 넣고 마지막 인자의 헤더 행 수가 맞는지 확인합니다</li></ol>
+        </section>
+        <section class="faq">
+          <h2>자주 묻는 질문</h2>
+          <details>
+              <summary>시트에서 QUERY가 Col1을 거부하는 이유는 무엇인가요</summary>
+              <p>Col1 문법은 배열과 일부 가져온 원본에 해당합니다. 시트 범위는 A, B, C 열 문자를 쓰므로 Col1은 A, Col2는 B로 바꾸세요</p>
+            </details>
+<details>
+              <summary>QUERY 날짜 조건은 어떻게 쓰나요</summary>
+              <p>QUERY 문자열 안에 date 'YYYY-MM-DD'를 씁니다. 2026.01.05처럼 표기가 섞이면 값이 텍스트로 남아 날짜 비교가 되지 않는 경우가 많습니다</p>
+            </details>
+<details>
+              <summary>QUERY에 GROUP BY가 필요한 때는 언제인가요</summary>
+              <p>SELECT에 SUM, COUNT 같은 집계와 일반 열이 함께 있으면 GROUP BY가 필요합니다. 집계하지 않은 선택 열은 모두 GROUP BY에 넣어야 합니다</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>관련 가이드</h2>
+          <ul>
+            <li><a href="../kr-sheets-na-error/">구글시트·엑셀 #N/A VLOOKUP 오류 10초 해결 가이드</a></li>
+<li><a href="../kr-sheets-value-ref-error/">구글시트 #VALUE!·#REF!·#DIV/0! 오류 해결 가이드</a></li>
+<li><a href="../kr-apps-script-auto-email/">구독료 0원 구글시트 Apps Script 이메일·웹훅 자동화</a></li>
+            <li><a href="../../?lang=ko">SheetFix Local 홈으로 돌아가기</a></li>
+          </ul>
+        </section>
+        <section class="guide-offer" id="guide-offer">
+          <h2>무료 스타터 팩과 유료 팩</h2>
+          <div class="offer-grid">
+            <aside class="kit-cta">
+              <div class="kit-cta-copy">
+                <p class="kit-cta-kicker">무료 스타터 팩</p>
+                <h3>WorkFlowKR #N/A 치트시트 ($0+)</h3>
+                <p>바로 복사할 수 있는 #N/A와 QUERY 점검 항목을 무료로 받습니다</p>
+              </div>
+              <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&utm_medium=seo_guide&utm_campaign=kr-sheets-query-error" target="_blank" rel="noopener noreferrer">무료 스타터 팩 받기 ($0+)</a>
+            </aside>
+            <aside class="kit-cta">
+              <div class="kit-cta-copy">
+                <p class="kit-cta-kicker">유료 디지털 키트</p>
+                <h3>WorkFlowKR 시트 오류 해결 + 업무 자동화 팩 ($9.90)</h3>
+                <p>6탭 Excel·Google Sheets 문제 해결과 자동화 팩 (검증된 라이브 수식 252개, 유료 애드온 없음)</p>
+              </div>
+              <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix_local&utm_medium=seo_guide&utm_campaign=kr-sheets-query-error" target="_blank" rel="noopener noreferrer">전체 자동화 팩 받기 ($9.90)</a>
+            </aside>
+          </div>
+        </section>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">SheetFix Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다</div>
+    </footer>
+    <script>
+      document.querySelectorAll('[data-copy]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const text = button.getAttribute('data-copy') || '';
+          try {
+            await navigator.clipboard.writeText(text);
+            button.textContent = "복사했습니다";
+          } catch {
+            button.textContent = "복사 실패";
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

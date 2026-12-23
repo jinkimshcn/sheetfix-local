@@ -62,6 +62,13 @@ async function main() {
   assert(await encodingKitLink.getAttribute('rel') === 'noopener noreferrer', 'Encoding CTA should set noopener noreferrer');
   assert((await encodingCta.locator('h3').innerText()) === 'WorkFlowKR 시트 오류 해결 + 업무 자동화 팩 ($9.90)', 'Korean kit title missing');
   assert((await encodingKitLink.innerText()) === '전체 자동화 팩 받기 ($9.90)', 'Korean kit button missing');
+  const encodingFreeLink = encodingCta.locator('a.kit-cta-free');
+  assert(await encodingFreeLink.getAttribute('href') === 'https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free', 'Korean encoding free starter CTA missing');
+  assert((await encodingFreeLink.innerText()) === '무료 스타터 팩 받기 ($0+)', 'Korean free starter button missing');
+  assert(await page.locator('#seo-guides-ko').isVisible(), 'Korean SEO guides index should be visible');
+  assert(!(await page.locator('#seo-guides-en').isVisible()), 'English SEO guides index should be hidden in Korean');
+  await page.locator('#seo-guides-ko summary').click();
+  assert(await page.locator('#seo-guides-ko a[href="./guides/kr-sheets-na-error/"]').isVisible(), 'Korean NA guide link missing');
 
   await page.click('#tab-cleaner');
   await page.click('#load-sample-cleaner');
@@ -201,6 +208,12 @@ async function main() {
   assert((await page.locator('#kit-cta-converter a.kit-cta-btn').innerText()) === 'Get the Full Fix Kit ($12)', 'English kit button missing');
   assert(await page.locator('#kit-cta-converter a.kit-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit', 'English CTA should point at the English Gumroad kit');
   assert((await page.locator('#kit-cta-converter .kit-cta-copy p').nth(1).innerText()).includes('252 verified live formulas'), 'English kit description missing');
+  assert(await page.locator('#kit-cta-converter a.kit-cta-free').getAttribute('href') === 'https://jinkim6.gumroad.com/l/sheets-na-query-cheatsheet-free', 'English free starter CTA missing');
+  assert((await page.locator('#kit-cta-converter a.kit-cta-free').innerText()) === 'Get the free starter pack ($0+)', 'English free starter button missing');
+  assert(await page.locator('#seo-guides-en').isVisible(), 'English SEO guides index should be visible');
+  assert(!(await page.locator('#seo-guides-ko').isVisible()), 'Korean SEO guides index should be hidden in English');
+  await page.locator('#seo-guides-en summary').click();
+  assert(await page.locator('#seo-guides-en a[href="./guides/google-sheets-na-error-fix/"]').isVisible(), 'English NA guide link missing');
 
   await page.locator('#guide-zeros-en .jump-btn').click();
   await page.waitForFunction(() => document.getElementById('tab-encoding').getAttribute('aria-selected') === 'true');
@@ -272,6 +285,64 @@ async function main() {
   assert(await page.locator('#kit-cta-apps-script').isVisible(), 'Mobile Apps Script CTA should stay visible');
   assert(await page.locator('#kit-cta-apps-script a.script-cta-btn').isVisible(), 'Mobile Apps Script kit button missing');
   assert(await page.locator('#kit-cta-apps-script a.script-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/apps-script-zero-cost-automation-pack', 'Mobile English Apps Script CTA should keep the English pack URL');
+  assert(await page.locator('#kit-cta-apps-script a.kit-cta-free').isVisible(), 'Mobile free starter CTA should stay visible');
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`${BASE}/?tab=formula&lang=en`, { waitUntil: 'networkidle' });
+  assert(await page.locator('#tab-formula').getAttribute('aria-selected') === 'true', 'Deep link should open the formula tab');
+  assert(await page.locator('#panel-formula').isVisible(), 'Formula panel should be visible from ?tab=formula');
+  assert((await page.locator('#privacy-badge').innerText()).includes('100% Browser Local'), 'Deep link lang=en should switch the app to English');
+
+  await page.goto(`${BASE}/?tab=encoding&lang=ko`, { waitUntil: 'networkidle' });
+  assert(await page.locator('#tab-encoding').getAttribute('aria-selected') === 'true', 'Deep link should open the encoding tab');
+  assert((await page.locator('#privacy-badge').innerText()).includes('100% 브라우저 로컬 처리'), 'Deep link lang=ko should switch the app to Korean');
+
+  await page.goto(`${BASE}/?tab=cleaner&lang=en`, { waitUntil: 'networkidle' });
+  assert(await page.locator('#tab-cleaner').getAttribute('aria-selected') === 'true', 'Deep link should open the cleaner tab');
+
+  await page.goto(`${BASE}/?tab=apps-script&lang=ko`, { waitUntil: 'networkidle' });
+  assert(await page.locator('#tab-apps-script').getAttribute('aria-selected') === 'true', 'Deep link should open the Apps Script tab');
+  assert(await page.locator('#panel-apps-script').isVisible(), 'Apps Script panel should be visible from ?tab=apps-script');
+
+  const guideSlugs = [
+    'google-sheets-na-error-fix',
+    'google-sheets-query-parse-error',
+    'excel-csv-utf8-garbled-fix',
+    'google-sheets-value-ref-error-fix',
+    'google-sheets-remove-duplicates-csv',
+    'google-sheets-apps-script-email-alert',
+    'kr-sheets-na-error',
+    'kr-sheets-query-error',
+    'kr-csv-utf8-encoding-fix',
+    'kr-sheets-value-ref-error',
+    'kr-csv-duplicate-cleaner',
+    'kr-apps-script-auto-email'
+  ];
+  for (const slug of guideSlugs) {
+    const response = await page.goto(`${BASE}/guides/${slug}/`, { waitUntil: 'networkidle' });
+    assert(response && response.ok(), `Guide page failed to load: ${slug}`);
+    assert((await page.locator('h1').innerText()).length > 0, `Guide h1 missing: ${slug}`);
+    assert(await page.locator('link[rel="canonical"]').getAttribute('href') === `https://jinkimshcn.github.io/sheetfix-local/guides/${slug}/`, `Canonical missing: ${slug}`);
+    assert(await page.locator('#guide-offer a[target="_blank"]').count() === 2, `Guide offer should have 2 Gumroad links: ${slug}`);
+  }
+
+  await page.goto(`${BASE}/guides/google-sheets-na-error-fix/`, { waitUntil: 'networkidle' });
+  await page.locator('a.jump-btn').click();
+  await page.waitForFunction(() => document.getElementById('tab-formula') && document.getElementById('tab-formula').getAttribute('aria-selected') === 'true');
+  assert(page.url().includes('tab=formula') && page.url().includes('lang=en'), `NA guide CTA should deep-link to the English formula tab: ${page.url()}`);
+
+  await page.goto(`${BASE}/guides/kr-csv-utf8-encoding-fix/`, { waitUntil: 'networkidle' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert(await page.locator('h1').isVisible(), 'Korean encoding guide should stay readable on mobile');
+  assert(await page.locator('a.jump-btn').isVisible(), 'Korean encoding guide tool button missing on mobile');
+  await page.locator('a.jump-btn').click();
+  await page.waitForFunction(() => document.getElementById('tab-encoding') && document.getElementById('tab-encoding').getAttribute('aria-selected') === 'true');
+  assert(page.url().includes('tab=encoding') && page.url().includes('lang=ko'), `Korean encoding guide CTA should deep-link to the Korean encoding tab: ${page.url()}`);
+
+  await page.goto(`${BASE}/guides/google-sheets-apps-script-email-alert/`, { waitUntil: 'networkidle' });
+  await page.locator('a.jump-btn').click();
+  await page.waitForFunction(() => document.getElementById('tab-apps-script') && document.getElementById('tab-apps-script').getAttribute('aria-selected') === 'true');
+  assert(page.url().includes('tab=apps-script') && page.url().includes('lang=en'), `Apps Script guide CTA should deep-link to the English Apps Script tab: ${page.url()}`);
 
   assert(consoleErrors.length === 0, `Console errors: ${consoleErrors.join(' | ')}`);
   assert(externalRequests.length === 0, `Unexpected external requests: ${externalRequests.join(', ')}`);

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>구글시트·엑셀 #N/A VLOOKUP 오류 10초 해결 가이드 · SheetFix Local</title>
+    <meta name="description" content="구글시트와 엑셀 VLOOKUP·XLOOKUP #N/A 오류의 대표 원인 3가지와 복사 가능한 수정 수식을 정리했습니다. SheetFix Local에서 조회 키를 로컬로 진단합니다" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0b0d11" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/sheetfix-local/guides/kr-sheets-na-error/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/sheetfix-local/guides/kr-sheets-na-error/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-na-error-fix/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-na-error-fix/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/sheetfix-local/guides/kr-sheets-na-error/" />
+    <meta property="og:title" content="구글시트·엑셀 #N/A VLOOKUP 오류 10초 해결 가이드" />
+    <meta property="og:description" content="구글시트와 엑셀 VLOOKUP·XLOOKUP #N/A 오류의 대표 원인 3가지와 복사 가능한 수정 수식을 정리했습니다. SheetFix Local에서 조회 키를 로컬로 진단합니다" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="구글시트·엑셀 #N/A VLOOKUP 오류 10초 해결 가이드" />
+    <meta name="twitter:description" content="구글시트와 엑셀 VLOOKUP·XLOOKUP #N/A 오류의 대표 원인 3가지와 복사 가능한 수정 수식을 정리했습니다. SheetFix Local에서 조회 키를 로컬로 진단합니다" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/sheetfix-local/guides/kr-sheets-na-error/","mainEntity":[{"@type":"Question","name":"값이 같아 보이는데 VLOOKUP이 #N/A를 내는 이유는 무엇인가요","acceptedAnswer":{"@type":"Answer","text":"화면 글자 뒤에 공백, CHAR(160), 텍스트와 숫자 형식 차이가 숨어 있을 수 있습니다. 조회 키와 원본 열을 같이 정리한 뒤 정확히 일치로 다시 찾으세요"}},{"@type":"Question","name":"TRIM만으로 CHAR(160)이 지워지나요","acceptedAnswer":{"@type":"Answer","text":"TRIM은 일반 앞뒤 공백만 지웁니다. CHAR(160)은 SUBSTITUTE로 먼저 바꿔야 해서, 웹에서 복사한 키는 TRIM 뒤에도 실패할 수 있습니다"}},{"@type":"Question","name":"모든 조회를 IFNA로 감싸면 해결되나요","acceptedAnswer":{"@type":"Answer","text":"IFNA는 키를 정리한 뒤 정말 없는 값을 빈칸으로 보여 줄 때 유용합니다. 더러운 키 자체를 고쳐 주지는 않습니다"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"#N/A 조회 오류를 고치는 순서","inLanguage":"ko","url":"https://jinkimshcn.github.io/sheetfix-local/guides/kr-sheets-na-error/","description":"구글시트와 엑셀 VLOOKUP·XLOOKUP #N/A 오류의 대표 원인 3가지와 복사 가능한 수정 수식을 정리했습니다. SheetFix Local에서 조회 키를 로컬로 진단합니다","step":[{"@type":"HowToStep","position":1,"name":"단계 1","text":"깨진 VLOOKUP 또는 XLOOKUP을 수식·QUERY 오류 진단기에 붙여 넣고 오류 유형을 자동 감지 또는 #N/A로 둡니다"},{"@type":"HowToStep","position":2,"name":"단계 2","text":"원인이 숨은 공백인지, 형식 차이인지, 없는 키인지 확인합니다"},{"@type":"HowToStep","position":3,"name":"단계 3","text":"정리된 INDEX MATCH 또는 XLOOKUP 수식을 구글시트나 엑셀에 붙여 넣고 알고 있는 키 하나로 결과를 확인합니다"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">본문으로 건너뛰기</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../../?lang=ko">SheetFix Local</a>
+          <div class="privacy">100% 브라우저 로컬 처리 · 파일이 서버로 전송되지 않습니다</div>
+        </div>
+        <div class="top-actions">
+          <span class="badge">네트워크 요청 없음</span>
+          <a class="lang-btn" href="../google-sheets-na-error-fix/">EN</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">오류 해결 가이드</p>
+        <h1>구글시트·엑셀 #N/A VLOOKUP 오류 10초 해결 가이드</h1>
+        <p class="landing-lead">#N/A는 조회 키가 원본 열과 맞지 않을 때 납니다. 화면에는 같아 보여도 숨은 공백, 텍스트와 숫자 형식 차이, 없는 키 때문에 실패하는 경우가 많습니다</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../../?tab=formula&lang=ko">수식·QUERY 오류 진단기 열기</a>
+          <a class="btn" href="../../?lang=ko">SheetFix Local 홈</a>
+        </p>
+        <section>
+          <h2>대표 원인 3가지</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>숨은 공백 또는 CHAR(160) NBSP</h3>
+              <p>웹, PDF, 다른 시트에서 복사한 키에는 끝 공백이나 줄바꿈 없는 공백이 붙는 경우가 많습니다. TRIM만으로는 CHAR(160)이 남아 VLOOKUP과 XLOOKUP이 계속 #N/A를 반환합니다</p>
+              <p class="cause-index">원인 1</p>
+            </article>
+<article class="cause-card">
+              <h3>텍스트와 숫자가 같아 보이는 경우</h3>
+              <p>텍스트 1042와 숫자 1042는 조회에서 서로 다른 값입니다. CSV에서 가져온 SKU, 우편번호, 사번은 화면은 그대로인데 형식만 바뀌는 일이 흔합니다</p>
+              <p class="cause-index">원인 2</p>
+            </article>
+<article class="cause-card">
+              <h3>없는 키, 잘못된 범위, 유사 일치</h3>
+              <p>키가 첫 열에 없거나 범위가 다른 시트를 가리키거나 VLOOKUP이 TRUE 유사 일치를 쓰면 #N/A가 납니다. XLOOKUP은 조회 배열과 반환 배열 길이가 달라도 실패합니다</p>
+              <p class="cause-index">원인 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>복사 가능한 수정 전후 수식</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>문제</th><th>수정 전</th><th>수정 후</th></tr></thead>
+              <tbody>
+                <tr><td>숨은 공백 또는 NBSP</td><td><div class="copy-block"><pre>=VLOOKUP(A2,Employees!A:C,2,FALSE)</pre><button class="btn copy-btn" type="button" data-copy="=VLOOKUP(A2,Employees!A:C,2,FALSE)">복사</button></div></td><td><div class="copy-block"><pre>=IFNA(INDEX(Employees!B:B,MATCH(TRIM(SUBSTITUTE(A2,CHAR(160),&quot;&quot;)),INDEX(TRIM(SUBSTITUTE(Employees!A:A,CHAR(160),&quot;&quot;)),0),0)),&quot;&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IFNA(INDEX(Employees!B:B,MATCH(TRIM(SUBSTITUTE(A2,CHAR(160),&quot;&quot;)),INDEX(TRIM(SUBSTITUTE(Employees!A:A,CHAR(160),&quot;&quot;)),0),0)),&quot;&quot;)">복사</button></div></td></tr>
+<tr><td>같은 정리를 적용한 XLOOKUP</td><td><div class="copy-block"><pre>=XLOOKUP(A2,Employees!A:A,Employees!B:B)</pre><button class="btn copy-btn" type="button" data-copy="=XLOOKUP(A2,Employees!A:A,Employees!B:B)">복사</button></div></td><td><div class="copy-block"><pre>=XLOOKUP(TRIM(SUBSTITUTE(A2,CHAR(160),&quot;&quot;)),INDEX(TRIM(SUBSTITUTE(Employees!A:A,CHAR(160),&quot;&quot;)),0),Employees!B:B,&quot;&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=XLOOKUP(TRIM(SUBSTITUTE(A2,CHAR(160),&quot;&quot;)),INDEX(TRIM(SUBSTITUTE(Employees!A:A,CHAR(160),&quot;&quot;)),0),Employees!B:B,&quot;&quot;)">복사</button></div></td></tr>
+<tr><td>텍스트와 숫자 불일치</td><td><div class="copy-block"><pre>=VLOOKUP(A2,Products!A:C,2,FALSE)</pre><button class="btn copy-btn" type="button" data-copy="=VLOOKUP(A2,Products!A:C,2,FALSE)">복사</button></div></td><td><div class="copy-block"><pre>=IFNA(XLOOKUP(TEXT(A2,&quot;0&quot;),TEXT(Products!A:A,&quot;0&quot;),Products!B:B),&quot;&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IFNA(XLOOKUP(TEXT(A2,&quot;0&quot;),TEXT(Products!A:A,&quot;0&quot;),Products!B:B),&quot;&quot;)">복사</button></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>#N/A 조회 오류를 고치는 순서</h2>
+          <ol class="steps"><li>깨진 VLOOKUP 또는 XLOOKUP을 수식·QUERY 오류 진단기에 붙여 넣고 오류 유형을 자동 감지 또는 #N/A로 둡니다</li>
+<li>원인이 숨은 공백인지, 형식 차이인지, 없는 키인지 확인합니다</li>
+<li>정리된 INDEX MATCH 또는 XLOOKUP 수식을 구글시트나 엑셀에 붙여 넣고 알고 있는 키 하나로 결과를 확인합니다</li></ol>
+        </section>
+        <section class="faq">
+          <h2>자주 묻는 질문</h2>
+          <details>
+              <summary>값이 같아 보이는데 VLOOKUP이 #N/A를 내는 이유는 무엇인가요</summary>
+              <p>화면 글자 뒤에 공백, CHAR(160), 텍스트와 숫자 형식 차이가 숨어 있을 수 있습니다. 조회 키와 원본 열을 같이 정리한 뒤 정확히 일치로 다시 찾으세요</p>
+            </details>
+<details>
+              <summary>TRIM만으로 CHAR(160)이 지워지나요</summary>
+              <p>TRIM은 일반 앞뒤 공백만 지웁니다. CHAR(160)은 SUBSTITUTE로 먼저 바꿔야 해서, 웹에서 복사한 키는 TRIM 뒤에도 실패할 수 있습니다</p>
+            </details>
+<details>
+              <summary>모든 조회를 IFNA로 감싸면 해결되나요</summary>
+              <p>IFNA는 키를 정리한 뒤 정말 없는 값을 빈칸으로 보여 줄 때 유용합니다. 더러운 키 자체를 고쳐 주지는 않습니다</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>관련 가이드</h2>
+          <ul>
+            <li><a href="../kr-sheets-query-error/">구글시트 QUERY 함수 구문 오류 해결 가이드</a></li>
+<li><a href="../kr-sheets-value-ref-error/">구글시트 #VALUE!·#REF!·#DIV/0! 오류 해결 가이드</a></li>
+<li><a href="../kr-csv-duplicate-cleaner/">CSV 중복 행·빈 줄 서버 업로드 없이 로컬 정리</a></li>
+            <li><a href="../../?lang=ko">SheetFix Local 홈으로 돌아가기</a></li>
+          </ul>
+        </section>
+        <section class="guide-offer" id="guide-offer">
+          <h2>무료 스타터 팩과 유료 팩</h2>
+          <div class="offer-grid">
+            <aside class="kit-cta">
+              <div class="kit-cta-copy">
+                <p class="kit-cta-kicker">무료 스타터 팩</p>
+                <h3>WorkFlowKR #N/A 치트시트 ($0+)</h3>
+                <p>바로 복사할 수 있는 #N/A와 QUERY 점검 항목을 무료로 받습니다</p>
+              </div>
+              <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&utm_medium=seo_guide&utm_campaign=kr-sheets-na-error" target="_blank" rel="noopener noreferrer">무료 스타터 팩 받기 ($0+)</a>
+            </aside>
+            <aside class="kit-cta">
+              <div class="kit-cta-copy">
+                <p class="kit-cta-kicker">유료 디지털 키트</p>
+                <h3>WorkFlowKR 시트 오류 해결 + 업무 자동화 팩 ($9.90)</h3>
+                <p>6탭 Excel·Google Sheets 문제 해결과 자동화 팩 (검증된 라이브 수식 252개, 유료 애드온 없음)</p>
+              </div>
+              <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix_local&utm_medium=seo_guide&utm_campaign=kr-sheets-na-error" target="_blank" rel="noopener noreferrer">전체 자동화 팩 받기 ($9.90)</a>
+            </aside>
+          </div>
+        </section>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">SheetFix Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다</div>
+    </footer>
+    <script>
+      document.querySelectorAll('[data-copy]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const text = button.getAttribute('data-copy') || '';
+          try {
+            await navigator.clipboard.writeText(text);
+            button.textContent = "복사했습니다";
+          } catch {
+            button.textContent = "복사 실패";
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
