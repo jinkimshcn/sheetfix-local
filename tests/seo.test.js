@@ -89,9 +89,26 @@ describe('SEO markup and bilingual guides', () => {
       assert.equal(text.endsWith('.'), false, `Heading has a trailing period: ${text}`);
     }
     for (const lang of ['ko', 'en']) {
-      for (const key of ['guideTitle', 'faqTitle', 'jumpToTool', 'tabEncoding', 'tabCleaner', 'tabConverter']) {
+      for (const key of ['guideTitle', 'faqTitle', 'jumpToTool', 'tabEncoding', 'tabCleaner', 'tabConverter', 'kitKicker', 'kitTitle', 'kitCta']) {
         assert.equal(STRINGS[lang][key].endsWith('.'), false, `${lang}.${key} has a trailing period`);
       }
     }
+  });
+
+  it('keeps a bilingual Gumroad kit CTA below each tool result', () => {
+    const href = 'https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit';
+    assert.equal((html.match(new RegExp(href.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length, 3);
+    assert.equal((html.match(/target="_blank"/g) || []).length, 3);
+    assert.equal((html.match(/rel="noopener noreferrer"/g) || []).length, 3);
+    assert.match(html, /id="kit-cta-encoding"/);
+    assert.match(html, /id="kit-cta-cleaner"/);
+    assert.match(html, /id="kit-cta-converter"/);
+    assert.ok(html.includes('Sheets Error &amp; QUERY Fix Kit ($12)'));
+    assert.ok(html.includes('전체 수정 키트 받기 ($12)'));
+    assert.equal(STRINGS.en.kitTitle, 'Sheets Error & QUERY Fix Kit ($12)');
+    assert.equal(STRINGS.en.kitCta, 'Get the Full Fix Kit ($12)');
+    assert.equal(STRINGS.en.kitBody.includes('252 verified live formulas'), true);
+    assert.equal(STRINGS.ko.kitCta, '전체 수정 키트 받기 ($12)');
+    assert.equal(STRINGS.ko.kitBody.includes('252'), true);
   });
 });

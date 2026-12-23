@@ -54,6 +54,15 @@ async function main() {
   const recoveredAgain = await page.locator('#encoding-table').innerText();
   assert(recoveredAgain.includes('박서준'), 'Switching back to CP949 should restore Hangul');
 
+  const encodingCta = page.locator('#kit-cta-encoding');
+  assert(await encodingCta.isVisible(), 'Encoding diagnosis CTA should be visible');
+  const encodingKitLink = encodingCta.locator('a.kit-cta-btn');
+  assert(await encodingKitLink.getAttribute('href') === 'https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit', 'Encoding CTA should point at the Gumroad kit');
+  assert(await encodingKitLink.getAttribute('target') === '_blank', 'Encoding CTA should open in a new tab');
+  assert(await encodingKitLink.getAttribute('rel') === 'noopener noreferrer', 'Encoding CTA should set noopener noreferrer');
+  assert((await encodingCta.locator('h3').innerText()) === 'Sheets Error & QUERY Fix Kit ($12)', 'Korean kit title missing');
+  assert((await encodingKitLink.innerText()) === '전체 수정 키트 받기 ($12)', 'Korean kit button missing');
+
   await page.click('#tab-cleaner');
   await page.click('#load-sample-cleaner');
   await page.waitForSelector('#cleaner-table table');
@@ -74,6 +83,8 @@ async function main() {
   const datesOff = await page.locator('#cleaner-table').innerText();
   assert(datesOff.includes('2026.01.05') || datesOff.includes('2026/1/5'), 'Turning dates off should keep original dates');
   await page.check('#toggle-dates');
+  assert(await page.locator('#kit-cta-cleaner').isVisible(), 'Cleaner result CTA should be visible');
+  assert(!(await page.locator('#kit-cta-encoding').isVisible()), 'Encoding CTA should hide with the encoding panel');
 
   await page.click('#tab-converter');
   await page.click('#load-sample-converter');
@@ -86,6 +97,7 @@ async function main() {
   await page.selectOption('#converter-input-format', 'json');
   const csvOut = await page.locator('#converter-output').inputValue();
   assert(csvOut.includes('김하늘') && csvOut.includes('이름'), `JSON to CSV round-trip failed: ${csvOut}`);
+  assert(await page.locator('#kit-cta-converter').isVisible(), 'Converter result CTA should be visible');
 
   await page.fill('#converter-input', '{"name": }');
   await page.selectOption('#converter-input-format', 'json');
@@ -112,6 +124,9 @@ async function main() {
   assert(await page.locator('#guide-en').isVisible(), 'English troubleshooting guide should be visible');
   assert(!(await page.locator('#guide-ko').isVisible()), 'Korean troubleshooting guide should be hidden in English');
   assert((await page.locator('#guide-encoding-en h3').innerText()) === 'Fix garbled Excel CSV characters', 'English encoding guide heading missing');
+  assert((await page.locator('#kit-cta-converter h3').innerText()) === 'Sheets Error & QUERY Fix Kit ($12)', 'English kit title missing');
+  assert((await page.locator('#kit-cta-converter a.kit-cta-btn').innerText()) === 'Get the Full Fix Kit ($12)', 'English kit button missing');
+  assert((await page.locator('#kit-cta-converter .kit-cta-copy p').nth(1).innerText()).includes('252 verified live formulas'), 'English kit description missing');
 
   await page.locator('#guide-zeros-en .jump-btn').click();
   await page.waitForFunction(() => document.getElementById('tab-encoding').getAttribute('aria-selected') === 'true');
@@ -122,6 +137,8 @@ async function main() {
   assert(await page.locator('#load-sample-encoding').isVisible(), 'Mobile encoding sample button missing');
   assert(await page.locator('#guide-en').isVisible(), 'Mobile English guide should stay visible');
   assert(await page.locator('#guide-delimiter-en .jump-btn').isVisible(), 'Mobile jump button missing');
+  assert(await page.locator('#kit-cta-encoding').isVisible(), 'Mobile encoding CTA should stay visible');
+  assert(await page.locator('#kit-cta-encoding a.kit-cta-btn').isVisible(), 'Mobile kit button missing');
 
   assert(consoleErrors.length === 0, `Console errors: ${consoleErrors.join(' | ')}`);
   assert(externalRequests.length === 0, `Unexpected external requests: ${externalRequests.join(', ')}`);

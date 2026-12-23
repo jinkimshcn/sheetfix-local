@@ -75,7 +75,11 @@ export const STRINGS = {
     jumpToTool: '위 도구에서 바로 해결하기',
     footerNote: 'SheetFix Local은 WorkFlowKR, SheetFixHQ와 함께 쓰는 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다',
     noNetwork: '네트워크 요청 없음',
-    localOnly: '로컬 처리'
+    localOnly: '로컬 처리',
+    kitKicker: '유료 디지털 키트',
+    kitTitle: 'Sheets Error & QUERY Fix Kit ($12)',
+    kitBody: '6탭 Excel·Google Sheets 문제 해결과 자동화 팩 (검증된 라이브 수식 252개, 유료 애드온 없음)',
+    kitCta: '전체 수정 키트 받기 ($12)'
   },
   en: {
     htmlLang: 'en',
@@ -153,7 +157,11 @@ export const STRINGS = {
     jumpToTool: 'Try this in the tool above',
     footerNote: 'SheetFix Local is a browser-only utility meant to sit alongside WorkFlowKR and SheetFixHQ. No uploads, accounts, or external APIs',
     noNetwork: 'No network requests',
-    localOnly: 'Local processing'
+    localOnly: 'Local processing',
+    kitKicker: 'Paid digital kit',
+    kitTitle: 'Sheets Error & QUERY Fix Kit ($12)',
+    kitBody: '6-tab Excel & Google Sheets troubleshooting + automation pack (252 verified live formulas, zero paid add-ons)',
+    kitCta: 'Get the Full Fix Kit ($12)'
   }
 };
 
