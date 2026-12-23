@@ -72,12 +72,17 @@ function applyI18n() {
   document.querySelectorAll('.script-cta-btn').forEach((node) => {
     if (dict.scriptKitHref) node.setAttribute('href', dict.scriptKitHref);
   });
+  document.querySelectorAll('.kit-cta-free').forEach((node) => {
+    if (dict.freeKitHref) node.setAttribute('href', dict.freeKitHref);
+  });
 
   $('lang-toggle').setAttribute('aria-label', dict.langSwitchAria);
   $('guide-ko').classList.toggle('hidden', state.lang !== 'ko');
   $('guide-en').classList.toggle('hidden', state.lang !== 'en');
   $('faq-ko').classList.toggle('hidden', state.lang !== 'ko');
   $('faq-en').classList.toggle('hidden', state.lang !== 'en');
+  $('seo-guides-ko').classList.toggle('hidden', state.lang !== 'ko');
+  $('seo-guides-en').classList.toggle('hidden', state.lang !== 'en');
 
   fillEncodingSelect();
   fillFormulaPresets();
@@ -108,6 +113,11 @@ function fillEncodingSelect() {
 }
 
 const TOOL_TABS = ['encoding', 'cleaner', 'converter', 'formula', 'apps-script'];
+
+function detectInitialTab() {
+  const tab = new URLSearchParams(window.location.search).get('tab');
+  return TOOL_TABS.includes(tab) ? tab : null;
+}
 
 function setTab(name) {
   for (const tab of TOOL_TABS) {
@@ -681,6 +691,8 @@ function init() {
   bindUi();
   applyAppsScriptDefaults(state.lang, { overwrite: true });
   applyI18n();
+  const initialTab = detectInitialTab();
+  if (initialTab) jumpToTool(initialTab);
 }
 
 init();

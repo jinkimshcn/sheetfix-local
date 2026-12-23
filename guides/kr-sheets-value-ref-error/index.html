@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>구글시트 #VALUE!·#REF!·#DIV/0! 오류 해결 가이드 · SheetFix Local</title>
+    <meta name="description" content="구글시트와 엑셀 #VALUE!, #REF!, #DIV/0! 오류의 대표 원인 3가지와 복사 가능한 수정 수식을 정리했습니다. 깨진 수식을 브라우저에서 로컬로 진단합니다" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0b0d11" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/sheetfix-local/guides/kr-sheets-value-ref-error/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/sheetfix-local/guides/kr-sheets-value-ref-error/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-value-ref-error-fix/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-value-ref-error-fix/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/sheetfix-local/guides/kr-sheets-value-ref-error/" />
+    <meta property="og:title" content="구글시트 #VALUE!·#REF!·#DIV/0! 오류 해결 가이드" />
+    <meta property="og:description" content="구글시트와 엑셀 #VALUE!, #REF!, #DIV/0! 오류의 대표 원인 3가지와 복사 가능한 수정 수식을 정리했습니다. 깨진 수식을 브라우저에서 로컬로 진단합니다" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="구글시트 #VALUE!·#REF!·#DIV/0! 오류 해결 가이드" />
+    <meta name="twitter:description" content="구글시트와 엑셀 #VALUE!, #REF!, #DIV/0! 오류의 대표 원인 3가지와 복사 가능한 수정 수식을 정리했습니다. 깨진 수식을 브라우저에서 로컬로 진단합니다" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/sheetfix-local/guides/kr-sheets-value-ref-error/","mainEntity":[{"@type":"Question","name":"통화 칸이 #VALUE!를 내는 이유는 무엇인가요","acceptedAnswer":{"@type":"Answer","text":"\"$1,200\"은 진짜 숫자가 아니면 텍스트로 저장됩니다. VALUE와 SUBSTITUTE로 기호와 천 단위 쉼표를 지우기 전에는 계산이 #VALUE!가 됩니다"}},{"@type":"Question","name":"열을 지운 뒤 난 #REF!는 어떻게 고치나요","acceptedAnswer":{"@type":"Answer","text":"가능하면 삭제를 취소하세요. 아니면 남아 있는 열에 맞춰 수식을 다시 쓰고, VLOOKUP 열 번호가 범위 안에 있는지 확인합니다"}},{"@type":"Question","name":"#DIV/0!는 항상 IFERROR로 숨기면 되나요","acceptedAnswer":{"@type":"Answer","text":"IFERROR는 진짜 수식 버그까지 가립니다. 분모가 0이거나 빈 경우만 IF로 처리하면 다른 오류는 그대로 보입니다"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"#VALUE!, #REF!, #DIV/0!를 고치는 순서","inLanguage":"ko","url":"https://jinkimshcn.github.io/sheetfix-local/guides/kr-sheets-value-ref-error/","description":"구글시트와 엑셀 #VALUE!, #REF!, #DIV/0! 오류의 대표 원인 3가지와 복사 가능한 수정 수식을 정리했습니다. 깨진 수식을 브라우저에서 로컬로 진단합니다","step":[{"@type":"HowToStep","position":1,"name":"단계 1","text":"깨진 수식이나 오류 표시를 수식·QUERY 오류 진단기에 붙여 넣습니다"},{"@type":"HowToStep","position":2,"name":"단계 2","text":"감지된 원인을 읽고 형식, 참조, 나누는 값 중 어디가 깨졌는지 확인합니다"},{"@type":"HowToStep","position":3,"name":"단계 3","text":"고친 수식을 복사하고, 삭제된 범위가 있으면 되돌린 뒤 샘플 행 하나를 다시 확인합니다"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">본문으로 건너뛰기</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../../?lang=ko">SheetFix Local</a>
+          <div class="privacy">100% 브라우저 로컬 처리 · 파일이 서버로 전송되지 않습니다</div>
+        </div>
+        <div class="top-actions">
+          <span class="badge">네트워크 요청 없음</span>
+          <a class="lang-btn" href="../google-sheets-value-ref-error-fix/">EN</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">오류 해결 가이드</p>
+        <h1>구글시트 #VALUE!·#REF!·#DIV/0! 오류 해결 가이드</h1>
+        <p class="landing-lead">#VALUE!, #REF!, #DIV/0!는 각각 형식, 참조, 0으로 나누기 문제입니다. 수식을 고치려면 먼저 셋 중 어떤 오류인지부터 가려야 합니다</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../../?tab=formula&lang=ko">수식·QUERY 오류 진단기 열기</a>
+          <a class="btn" href="../../?lang=ko">SheetFix Local 홈</a>
+        </p>
+        <section>
+          <h2>대표 원인 3가지</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>텍스트가 계산에 들어가 #VALUE!가 난 경우</h3>
+              <p>통화 기호, 단위, 빈칸처럼 보이는 공백이 남은 칸을 더하거나 곱하면 #VALUE!가 납니다. VALUE와 SUBSTITUTE로 &quot;$1,200&quot;을 숫자로 되돌린 뒤 계산해야 합니다</p>
+              <p class="cause-index">원인 1</p>
+            </article>
+<article class="cause-card">
+              <h3>열, 행, 시트가 사라져 #REF!가 난 경우</h3>
+              <p>누군가 열을 지우거나 시트 이름을 바꾸면 수식은 없어진 범위를 계속 가리킵니다. ARRAYFORMULA 결과가 막힌 칸으로 펼쳐져도 #REF!가 날 수 있습니다</p>
+              <p class="cause-index">원인 2</p>
+            </article>
+<article class="cause-card">
+              <h3>나누는 값이 0이거나 비어 #DIV/0!가 난 경우</h3>
+              <p>비율, 평균, 퍼센트 수식이 0 또는 빈 칸으로 나눕니다. 분모가 비어 있어도 되는 값인지 확인한 뒤 IF나 IFERROR로 보호합니다</p>
+              <p class="cause-index">원인 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>복사 가능한 수정 전후 수식</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>오류</th><th>수정 전</th><th>수정 후</th></tr></thead>
+              <tbody>
+                <tr><td>#VALUE!</td><td><div class="copy-block"><pre>=A2+B2</pre><button class="btn copy-btn" type="button" data-copy="=A2+B2">복사</button></div></td><td><div class="copy-block"><pre>=VALUE(SUBSTITUTE(SUBSTITUTE(A2,&quot;$&quot;,&quot;&quot;),&quot;,&quot;,&quot;&quot;))+VALUE(SUBSTITUTE(SUBSTITUTE(B2,&quot;$&quot;,&quot;&quot;),&quot;,&quot;,&quot;&quot;))</pre><button class="btn copy-btn" type="button" data-copy="=VALUE(SUBSTITUTE(SUBSTITUTE(A2,&quot;$&quot;,&quot;&quot;),&quot;,&quot;,&quot;&quot;))+VALUE(SUBSTITUTE(SUBSTITUTE(B2,&quot;$&quot;,&quot;&quot;),&quot;,&quot;,&quot;&quot;))">복사</button></div></td></tr>
+<tr><td>#REF!</td><td><div class="copy-block"><pre>=VLOOKUP(A2,Sheet2!A:C,4,FALSE)</pre><button class="btn copy-btn" type="button" data-copy="=VLOOKUP(A2,Sheet2!A:C,4,FALSE)">복사</button></div></td><td><div class="copy-block"><pre>=VLOOKUP(A2,Sheet2!A:C,3,FALSE)</pre><button class="btn copy-btn" type="button" data-copy="=VLOOKUP(A2,Sheet2!A:C,3,FALSE)">복사</button></div></td></tr>
+<tr><td>#DIV/0!</td><td><div class="copy-block"><pre>=C2/B2</pre><button class="btn copy-btn" type="button" data-copy="=C2/B2">복사</button></div></td><td><div class="copy-block"><pre>=IF(B2=0,&quot;&quot;,C2/B2)</pre><button class="btn copy-btn" type="button" data-copy="=IF(B2=0,&quot;&quot;,C2/B2)">복사</button></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>#VALUE!, #REF!, #DIV/0!를 고치는 순서</h2>
+          <ol class="steps"><li>깨진 수식이나 오류 표시를 수식·QUERY 오류 진단기에 붙여 넣습니다</li>
+<li>감지된 원인을 읽고 형식, 참조, 나누는 값 중 어디가 깨졌는지 확인합니다</li>
+<li>고친 수식을 복사하고, 삭제된 범위가 있으면 되돌린 뒤 샘플 행 하나를 다시 확인합니다</li></ol>
+        </section>
+        <section class="faq">
+          <h2>자주 묻는 질문</h2>
+          <details>
+              <summary>통화 칸이 #VALUE!를 내는 이유는 무엇인가요</summary>
+              <p>&quot;$1,200&quot;은 진짜 숫자가 아니면 텍스트로 저장됩니다. VALUE와 SUBSTITUTE로 기호와 천 단위 쉼표를 지우기 전에는 계산이 #VALUE!가 됩니다</p>
+            </details>
+<details>
+              <summary>열을 지운 뒤 난 #REF!는 어떻게 고치나요</summary>
+              <p>가능하면 삭제를 취소하세요. 아니면 남아 있는 열에 맞춰 수식을 다시 쓰고, VLOOKUP 열 번호가 범위 안에 있는지 확인합니다</p>
+            </details>
+<details>
+              <summary>#DIV/0!는 항상 IFERROR로 숨기면 되나요</summary>
+              <p>IFERROR는 진짜 수식 버그까지 가립니다. 분모가 0이거나 빈 경우만 IF로 처리하면 다른 오류는 그대로 보입니다</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>관련 가이드</h2>
+          <ul>
+            <li><a href="../kr-sheets-na-error/">구글시트·엑셀 #N/A VLOOKUP 오류 10초 해결 가이드</a></li>
+<li><a href="../kr-sheets-query-error/">구글시트 QUERY 함수 구문 오류 해결 가이드</a></li>
+<li><a href="../kr-csv-duplicate-cleaner/">CSV 중복 행·빈 줄 서버 업로드 없이 로컬 정리</a></li>
+            <li><a href="../../?lang=ko">SheetFix Local 홈으로 돌아가기</a></li>
+          </ul>
+        </section>
+        <section class="guide-offer" id="guide-offer">
+          <h2>무료 스타터 팩과 유료 팩</h2>
+          <div class="offer-grid">
+            <aside class="kit-cta">
+              <div class="kit-cta-copy">
+                <p class="kit-cta-kicker">무료 스타터 팩</p>
+                <h3>WorkFlowKR #N/A 치트시트 ($0+)</h3>
+                <p>바로 복사할 수 있는 #N/A와 QUERY 점검 항목을 무료로 받습니다</p>
+              </div>
+              <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&utm_medium=seo_guide&utm_campaign=kr-sheets-value-ref-error" target="_blank" rel="noopener noreferrer">무료 스타터 팩 받기 ($0+)</a>
+            </aside>
+            <aside class="kit-cta">
+              <div class="kit-cta-copy">
+                <p class="kit-cta-kicker">유료 디지털 키트</p>
+                <h3>WorkFlowKR 시트 오류 해결 + 업무 자동화 팩 ($9.90)</h3>
+                <p>6탭 Excel·Google Sheets 문제 해결과 자동화 팩 (검증된 라이브 수식 252개, 유료 애드온 없음)</p>
+              </div>
+              <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix_local&utm_medium=seo_guide&utm_campaign=kr-sheets-value-ref-error" target="_blank" rel="noopener noreferrer">전체 자동화 팩 받기 ($9.90)</a>
+            </aside>
+          </div>
+        </section>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">SheetFix Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다</div>
+    </footer>
+    <script>
+      document.querySelectorAll('[data-copy]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const text = button.getAttribute('data-copy') || '';
+          try {
+            await navigator.clipboard.writeText(text);
+            button.textContent = "복사했습니다";
+          } catch {
+            button.textContent = "복사 실패";
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

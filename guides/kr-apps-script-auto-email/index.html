@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>구독료 0원 구글시트 Apps Script 이메일·웹훅 자동화 · SheetFix Local</title>
+    <meta name="description" content="구독료 없이 구글시트 Apps Script로 이메일과 슬랙 웹훅 알림을 만듭니다. 이스케이프된 V8 코드를 로컬에서 생성하고 복사하거나 .gs 파일로 받습니다" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0b0d11" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/sheetfix-local/guides/kr-apps-script-auto-email/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/sheetfix-local/guides/kr-apps-script-auto-email/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-apps-script-email-alert/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-apps-script-email-alert/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/sheetfix-local/guides/kr-apps-script-auto-email/" />
+    <meta property="og:title" content="구독료 0원 구글시트 Apps Script 이메일·웹훅 자동화" />
+    <meta property="og:description" content="구독료 없이 구글시트 Apps Script로 이메일과 슬랙 웹훅 알림을 만듭니다. 이스케이프된 V8 코드를 로컬에서 생성하고 복사하거나 .gs 파일로 받습니다" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="구독료 0원 구글시트 Apps Script 이메일·웹훅 자동화" />
+    <meta name="twitter:description" content="구독료 없이 구글시트 Apps Script로 이메일과 슬랙 웹훅 알림을 만듭니다. 이스케이프된 V8 코드를 로컬에서 생성하고 복사하거나 .gs 파일로 받습니다" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/sheetfix-local/guides/kr-apps-script-auto-email/","mainEntity":[{"@type":"Question","name":"구글시트에서 메일을 보내려면 유료 애드온이 필요한가요","acceptedAnswer":{"@type":"Answer","text":"연결된 프로젝트의 Apps Script MailApp 또는 GmailApp으로 알림을 보낼 수 있습니다. SheetFix Local은 브라우저에서 코드만 만들며 메일을 직접 보내지는 않습니다"}},{"@type":"Question","name":"슬랙 웹훅 URL은 어디에 두어야 하나요","acceptedAnswer":{"@type":"Answer","text":"SLACK_WEBHOOK 같은 키로 스크립트 속성에 저장하세요. 생성된 스크립트는 그 키를 읽고, 공유 시트 파일에는 원문 URL을 남기지 않습니다"}},{"@type":"Question","name":"설문 메일 스크립트가 실행되지 않는 이유는 무엇인가요","acceptedAnswer":{"@type":"Answer","text":"스크립트 권한을 승인한 뒤 onFormSubmit 트리거를 설치하세요. 함수만 저장해서는 설문 제출 때 실행되지 않습니다"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"무료 이메일·슬랙 알림을 만드는 순서","inLanguage":"ko","url":"https://jinkimshcn.github.io/sheetfix-local/guides/kr-apps-script-auto-email/","description":"구독료 없이 구글시트 Apps Script로 이메일과 슬랙 웹훅 알림을 만듭니다. 이스케이프된 V8 코드를 로컬에서 생성하고 복사하거나 .gs 파일로 받습니다","step":[{"@type":"HowToStep","position":1,"name":"단계 1","text":"Apps Script 코드 생성기에서 구글폼 즉시 이메일 알림 또는 행 상태 변경 슬랙 웹훅을 고릅니다"},{"@type":"HowToStep","position":2,"name":"단계 2","text":"시트 이름, 받는 사람, 상태 열, 속성 키를 넣고 생성된 코드를 복사합니다"},{"@type":"HowToStep","position":3,"name":"단계 3","text":"확장 프로그램 → Apps Script에 붙여 넣고, 웹훅은 스크립트 속성에 저장한 뒤 설치형 트리거를 추가합니다"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">본문으로 건너뛰기</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../../?lang=ko">SheetFix Local</a>
+          <div class="privacy">100% 브라우저 로컬 처리 · 파일이 서버로 전송되지 않습니다</div>
+        </div>
+        <div class="top-actions">
+          <span class="badge">네트워크 요청 없음</span>
+          <a class="lang-btn" href="../google-sheets-apps-script-email-alert/">EN</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">오류 해결 가이드</p>
+        <h1>구독료 0원 구글시트 Apps Script 이메일·웹훅 자동화</h1>
+        <p class="landing-lead">유료 애드온 없이 구글시트에서 설문 알림이나 슬랙 웹훅을 보낼 수 있습니다. Apps Script를 로컬에서 생성한 뒤 연결된 프로젝트에 붙여 넣고 트리거를 직접 설치하면 됩니다</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../../?tab=apps-script&lang=ko">Apps Script 코드 생성기 열기</a>
+          <a class="btn" href="../../?lang=ko">SheetFix Local 홈</a>
+        </p>
+        <section>
+          <h2>자주 막히는 설정 3가지</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>코드만 저장하고 트리거를 설치하지 않은 경우</h3>
+              <p>onFormSubmit과 onEdit는 설치형 트리거를 추가한 뒤에만 실행됩니다. 편집기에 코드를 붙여 넣는 것만으로는 설문 메일이나 상태 웹훅이 동작하지 않습니다</p>
+              <p class="cause-index">원인 1</p>
+            </article>
+<article class="cause-card">
+              <h3>웹훅 URL을 파일에 직접 적은 경우</h3>
+              <p>슬랙이나 디스코드 URL을 스크립트에 넣으면 시트를 공유할 때 새기 쉽습니다. URL은 스크립트 속성에 저장하고 실행 때 키로 읽어야 합니다</p>
+              <p class="cause-index">원인 2</p>
+            </article>
+<article class="cause-card">
+              <h3>MailApp 한도 또는 권한 승인을 건너뛴 경우</h3>
+              <p>첫 실행은 시트 소유자가 권한을 승인해야 합니다. 개인 Gmail 계정은 MailApp 하루 한도가 있어, 트리거가 너무 자주 돌면 다음 날까지 발송이 멈출 수 있습니다</p>
+              <p class="cause-index">원인 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>Apps Script 설정 전후</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>단계</th><th>불안정한 설정</th><th>더 안전한 설정</th></tr></thead>
+              <tbody>
+                <tr><td>알림 대상</td><td><div class="copy-block"><pre>.gs 파일에 웹훅 URL을 직접 붙여 넣음</pre><button class="btn copy-btn" type="button" data-copy=".gs 파일에 웹훅 URL을 직접 붙여 넣음">복사</button></div></td><td><div class="copy-block"><pre>PropertiesService.getScriptProperties().getProperty('SLACK_WEBHOOK')</pre><button class="btn copy-btn" type="button" data-copy="PropertiesService.getScriptProperties().getProperty('SLACK_WEBHOOK')">복사</button></div></td></tr>
+<tr><td>실행 시점</td><td><div class="copy-block"><pre>편집기에서 수동 실행만 함</pre><button class="btn copy-btn" type="button" data-copy="편집기에서 수동 실행만 함">복사</button></div></td><td><div class="copy-block"><pre>설문 제출 또는 수정 설치형 트리거</pre><button class="btn copy-btn" type="button" data-copy="설문 제출 또는 수정 설치형 트리거">복사</button></div></td></tr>
+<tr><td>코드 속 시트 값</td><td><div class="copy-block"><pre>시트 이름의 따옴표를 이스케이프하지 않음</pre><button class="btn copy-btn" type="button" data-copy="시트 이름의 따옴표를 이스케이프하지 않음">복사</button></div></td><td><div class="copy-block"><pre>'Ops \&quot;Night\&quot; board'처럼 생성기가 이스케이프한 문자열</pre><button class="btn copy-btn" type="button" data-copy="'Ops \&quot;Night\&quot; board'처럼 생성기가 이스케이프한 문자열">복사</button></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>무료 이메일·슬랙 알림을 만드는 순서</h2>
+          <ol class="steps"><li>Apps Script 코드 생성기에서 구글폼 즉시 이메일 알림 또는 행 상태 변경 슬랙 웹훅을 고릅니다</li>
+<li>시트 이름, 받는 사람, 상태 열, 속성 키를 넣고 생성된 코드를 복사합니다</li>
+<li>확장 프로그램 → Apps Script에 붙여 넣고, 웹훅은 스크립트 속성에 저장한 뒤 설치형 트리거를 추가합니다</li></ol>
+        </section>
+        <section class="faq">
+          <h2>자주 묻는 질문</h2>
+          <details>
+              <summary>구글시트에서 메일을 보내려면 유료 애드온이 필요한가요</summary>
+              <p>연결된 프로젝트의 Apps Script MailApp 또는 GmailApp으로 알림을 보낼 수 있습니다. SheetFix Local은 브라우저에서 코드만 만들며 메일을 직접 보내지는 않습니다</p>
+            </details>
+<details>
+              <summary>슬랙 웹훅 URL은 어디에 두어야 하나요</summary>
+              <p>SLACK_WEBHOOK 같은 키로 스크립트 속성에 저장하세요. 생성된 스크립트는 그 키를 읽고, 공유 시트 파일에는 원문 URL을 남기지 않습니다</p>
+            </details>
+<details>
+              <summary>설문 메일 스크립트가 실행되지 않는 이유는 무엇인가요</summary>
+              <p>스크립트 권한을 승인한 뒤 onFormSubmit 트리거를 설치하세요. 함수만 저장해서는 설문 제출 때 실행되지 않습니다</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>관련 가이드</h2>
+          <ul>
+            <li><a href="../kr-sheets-query-error/">구글시트 QUERY 함수 구문 오류 해결 가이드</a></li>
+<li><a href="../kr-sheets-na-error/">구글시트·엑셀 #N/A VLOOKUP 오류 10초 해결 가이드</a></li>
+<li><a href="../kr-csv-duplicate-cleaner/">CSV 중복 행·빈 줄 서버 업로드 없이 로컬 정리</a></li>
+            <li><a href="../../?lang=ko">SheetFix Local 홈으로 돌아가기</a></li>
+          </ul>
+        </section>
+        <section class="guide-offer" id="guide-offer">
+          <h2>무료 스타터 팩과 유료 팩</h2>
+          <div class="offer-grid">
+            <aside class="kit-cta">
+              <div class="kit-cta-copy">
+                <p class="kit-cta-kicker">무료 스타터 팩</p>
+                <h3>WorkFlowKR #N/A 치트시트 ($0+)</h3>
+                <p>바로 복사할 수 있는 #N/A와 QUERY 점검 항목을 무료로 받습니다</p>
+              </div>
+              <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&utm_medium=seo_guide&utm_campaign=kr-apps-script-auto-email" target="_blank" rel="noopener noreferrer">무료 스타터 팩 받기 ($0+)</a>
+            </aside>
+            <aside class="kit-cta">
+              <div class="kit-cta-copy">
+                <p class="kit-cta-kicker">유료 디지털 키트</p>
+                <h3>구글시트 Apps Script 0원 업무 자동화 팩 ($11.90)</h3>
+                <p>구글폼 알림, 웹훅, KPI 리포트, 독촉 메일, 주간 백업을 포함한 완성 코드 10종</p>
+              </div>
+              <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-apps-script-automation-pack?utm_source=sheetfix_local&utm_medium=seo_guide&utm_campaign=kr-apps-script-auto-email" target="_blank" rel="noopener noreferrer">완성 코드 10종 받기 ($11.90)</a>
+            </aside>
+          </div>
+        </section>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">SheetFix Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다</div>
+    </footer>
+    <script>
+      document.querySelectorAll('[data-copy]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const text = button.getAttribute('data-copy') || '';
+          try {
+            await navigator.clipboard.writeText(text);
+            button.textContent = "복사했습니다";
+          } catch {
+            button.textContent = "복사 실패";
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
