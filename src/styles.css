@@ -207,7 +207,7 @@ button, input, select, textarea {
   font-size: 13px;
 }
 
-select, textarea, input[type="text"] {
+select, textarea, input[type="text"], input[type="email"] {
   width: 100%;
   background: #0d1118;
   border: 1px solid var(--line);
@@ -326,6 +326,22 @@ th {
   font-size: 12px;
   white-space: pre-wrap;
   word-break: break-word;
+}
+
+.apps-script-fields {
+  margin-bottom: 16px;
+}
+
+.apps-script-code {
+  min-height: 220px;
+  max-height: 420px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+#panel-apps-script h3 {
+  margin: 16px 0 8px;
+  font-size: 15px;
 }
 
 .empty, .warn, .error, .ok {
@@ -553,7 +569,8 @@ a.btn {
   color: var(--text);
 }
 
-.kit-cta-btn {
+.kit-cta-btn,
+.script-cta-btn {
   flex: 0 0 auto;
   white-space: nowrap;
 }
@@ -582,7 +599,8 @@ a.btn {
     align-items: stretch;
   }
 
-  .kit-cta-btn {
+  .kit-cta-btn,
+  .script-cta-btn {
     width: 100%;
     white-space: normal;
   }

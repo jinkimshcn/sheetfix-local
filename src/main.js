@@ -4,6 +4,13 @@ import { parseCsv, serializeCsv, serializeTsv, detectDelimiter } from './lib/csv
 import { cleanText } from './lib/cleaner.js';
 import { convertText, detectFormat } from './lib/converter.js';
 import { analyzeFormula, getFormulaPreset, getFormulaPresets } from './lib/formula.js';
+import {
+  APPS_SCRIPT_FIELD_IDS,
+  generateAppsScript,
+  getAppsScriptDefaults,
+  getAppsScriptTemplate,
+  getAppsScriptTemplates
+} from './lib/apps-script.js';
 import { GARBLED_KOREAN_CSV_CP949, getCleanerSample, getConverterSample } from './lib/samples.js';
 
 const MAX_BYTES = 20 * 1024 * 1024;
@@ -29,6 +36,10 @@ const state = {
   },
   formula: {
     presetId: null,
+    result: null
+  },
+  appsScript: {
+    templateId: 'form-email',
     result: null
   }
 };
@@ -58,6 +69,9 @@ function applyI18n() {
   document.querySelectorAll('.kit-cta-btn').forEach((node) => {
     if (dict.kitHref) node.setAttribute('href', dict.kitHref);
   });
+  document.querySelectorAll('.script-cta-btn').forEach((node) => {
+    if (dict.scriptKitHref) node.setAttribute('href', dict.scriptKitHref);
+  });
 
   $('lang-toggle').setAttribute('aria-label', dict.langSwitchAria);
   $('guide-ko').classList.toggle('hidden', state.lang !== 'ko');
@@ -67,10 +81,12 @@ function applyI18n() {
 
   fillEncodingSelect();
   fillFormulaPresets();
+  fillAppsScriptTemplates();
   refreshEncodingView();
   refreshCleanerView();
   refreshConverterView();
   refreshFormulaView();
+  refreshAppsScriptView();
 }
 
 function setMeta(name, content, attr = 'name') {
@@ -91,7 +107,7 @@ function fillEncodingSelect() {
   select.value = current;
 }
 
-const TOOL_TABS = ['encoding', 'cleaner', 'converter', 'formula'];
+const TOOL_TABS = ['encoding', 'cleaner', 'converter', 'formula', 'apps-script'];
 
 function setTab(name) {
   for (const tab of TOOL_TABS) {
@@ -357,6 +373,85 @@ function refreshFormulaView() {
   }
 }
 
+const APPS_SCRIPT_FIELD_INPUTS = {
+  sheetName: 'apps-script-sheet-name',
+  recipientEmail: 'apps-script-recipient-email',
+  statusColumn: 'apps-script-status-column',
+  triggerValue: 'apps-script-trigger-value',
+  webhookPropertyKey: 'apps-script-webhook-key',
+  dueDateColumn: 'apps-script-due-date-column',
+  assigneeEmailColumn: 'apps-script-assignee-email-column',
+  doneValue: 'apps-script-done-value',
+  metricColumn: 'apps-script-metric-column',
+  valueColumn: 'apps-script-value-column',
+  backupPrefix: 'apps-script-backup-prefix'
+};
+
+function fillAppsScriptTemplates() {
+  const container = $('apps-script-templates');
+  if (!container) return;
+  container.replaceChildren();
+  for (const template of getAppsScriptTemplates(state.lang)) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'preset-btn';
+    button.dataset.scriptTemplate = template.id;
+    button.textContent = template.label;
+    button.setAttribute('aria-pressed', state.appsScript.templateId === template.id ? 'true' : 'false');
+    button.addEventListener('click', () => selectAppsScriptTemplate(template.id));
+    container.append(button);
+  }
+}
+
+function selectAppsScriptTemplate(id) {
+  state.appsScript.templateId = getAppsScriptTemplate(id).id;
+  fillAppsScriptTemplates();
+  refreshAppsScriptView();
+}
+
+function readAppsScriptInputs() {
+  const inputs = {};
+  for (const field of APPS_SCRIPT_FIELD_IDS) {
+    const node = $(APPS_SCRIPT_FIELD_INPUTS[field]);
+    inputs[field] = node ? node.value : '';
+  }
+  return inputs;
+}
+
+function applyAppsScriptDefaults(lang, { overwrite = false, previousLang = null } = {}) {
+  const nextDefaults = getAppsScriptDefaults(lang);
+  const previousDefaults = previousLang ? getAppsScriptDefaults(previousLang) : null;
+  for (const field of APPS_SCRIPT_FIELD_IDS) {
+    const node = $(APPS_SCRIPT_FIELD_INPUTS[field]);
+    if (!node) continue;
+    if (overwrite || !node.value.trim()) {
+      node.value = nextDefaults[field];
+      continue;
+    }
+    if (previousDefaults && node.value === previousDefaults[field]) {
+      node.value = nextDefaults[field];
+    }
+  }
+}
+
+function refreshAppsScriptView() {
+  if (!$('apps-script-code')) return;
+  const template = getAppsScriptTemplate(state.appsScript.templateId);
+  for (const field of APPS_SCRIPT_FIELD_IDS) {
+    const wrap = $(`apps-script-field-${field}`);
+    if (wrap) wrap.classList.toggle('hidden', !template.fields.includes(field));
+  }
+  const result = generateAppsScript(template.id, readAppsScriptInputs(), state.lang);
+  state.appsScript.result = result;
+  $('apps-script-code').textContent = result.code;
+  $('apps-script-checklist').replaceChildren();
+  for (const step of result.checklist) {
+    const item = document.createElement('li');
+    item.textContent = step;
+    $('apps-script-checklist').append(item);
+  }
+}
+
 async function copyText(text, statusNode) {
   try {
     await navigator.clipboard.writeText(text);
@@ -414,6 +509,7 @@ function bindUi() {
     if (state.formula.presetId && $('formula-input').value === getFormulaPreset(previous, state.formula.presetId)) {
       $('formula-input').value = getFormulaPreset(state.lang, state.formula.presetId);
     }
+    applyAppsScriptDefaults(state.lang, { previousLang: previous });
     applyI18n();
   });
 
@@ -421,6 +517,7 @@ function bindUi() {
   $('tab-cleaner').addEventListener('click', () => setTab('cleaner'));
   $('tab-converter').addEventListener('click', () => setTab('converter'));
   $('tab-formula').addEventListener('click', () => setTab('formula'));
+  $('tab-apps-script').addEventListener('click', () => setTab('apps-script'));
 
   document.querySelectorAll('[data-jump-tab]').forEach((button) => {
     button.addEventListener('click', () => jumpToTool(button.getAttribute('data-jump-tab')));
@@ -536,6 +633,19 @@ function bindUi() {
     copyText(formula, $('formula-copy-status'));
   });
 
+  for (const field of APPS_SCRIPT_FIELD_IDS) {
+    const node = $(APPS_SCRIPT_FIELD_INPUTS[field]);
+    if (node) node.addEventListener('input', refreshAppsScriptView);
+  }
+  $('apps-script-copy').addEventListener('click', () => {
+    if (!state.appsScript.result) return;
+    copyText(state.appsScript.result.code, $('apps-script-copy-status'));
+  });
+  $('apps-script-download').addEventListener('click', () => {
+    if (!state.appsScript.result) return;
+    downloadText(state.appsScript.result.code, state.appsScript.result.filename, 'text/plain;charset=utf-8');
+  });
+
   $('converter-download').addEventListener('click', () => {
     if (!state.converter.result || !state.converter.result.ok) return;
     const format = $('converter-output-format').value;
@@ -569,6 +679,7 @@ function withSuffix(fileName, suffix) {
 function init() {
   state.lang = detectInitialLang();
   bindUi();
+  applyAppsScriptDefaults(state.lang, { overwrite: true });
   applyI18n();
 }
 
