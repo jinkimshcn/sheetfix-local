@@ -69,6 +69,8 @@ async function main() {
   assert(!(await page.locator('#seo-guides-en').isVisible()), 'English SEO guides index should be hidden in Korean');
   await page.locator('#seo-guides-ko summary').click();
   assert(await page.locator('#seo-guides-ko a[href="./guides/kr-sheets-na-error/"]').isVisible(), 'Korean NA guide link missing');
+  assert(await page.locator('#seo-guides-ko a[href="./guides/google-sheets-ref-error-fix-kr/"]').isVisible(), 'Korean REF guide link missing');
+  assert((await page.locator('#seo-guides-ko a[href^="./guides/"]').count()) === 12, 'Korean SEO guides index should list 12 pages');
 
   await page.click('#tab-cleaner');
   await page.click('#load-sample-cleaner');
@@ -214,6 +216,8 @@ async function main() {
   assert(!(await page.locator('#seo-guides-ko').isVisible()), 'Korean SEO guides index should be hidden in English');
   await page.locator('#seo-guides-en summary').click();
   assert(await page.locator('#seo-guides-en a[href="./guides/google-sheets-na-error-fix/"]').isVisible(), 'English NA guide link missing');
+  assert(await page.locator('#seo-guides-en a[href="./guides/google-sheets-xlookup-guide/"]').isVisible(), 'English XLOOKUP guide link missing');
+  assert((await page.locator('#seo-guides-en a[href^="./guides/"]').count()) === 12, 'English SEO guides index should list 12 pages');
 
   await page.locator('#guide-zeros-en .jump-btn').click();
   await page.waitForFunction(() => document.getElementById('tab-encoding').getAttribute('aria-selected') === 'true');
@@ -311,12 +315,24 @@ async function main() {
     'google-sheets-value-ref-error-fix',
     'google-sheets-remove-duplicates-csv',
     'google-sheets-apps-script-email-alert',
+    'google-sheets-ref-error-fix',
+    'google-sheets-value-error-fix',
+    'google-sheets-name-error-fix',
+    'google-sheets-div0-error-fix',
+    'google-sheets-importrange-error-fix',
+    'google-sheets-xlookup-guide',
     'kr-sheets-na-error',
     'kr-sheets-query-error',
     'kr-csv-utf8-encoding-fix',
     'kr-sheets-value-ref-error',
     'kr-csv-duplicate-cleaner',
-    'kr-apps-script-auto-email'
+    'kr-apps-script-auto-email',
+    'google-sheets-ref-error-fix-kr',
+    'google-sheets-value-error-fix-kr',
+    'google-sheets-name-error-fix-kr',
+    'google-sheets-div0-error-fix-kr',
+    'google-sheets-importrange-error-fix-kr',
+    'google-sheets-xlookup-guide-kr'
   ];
   for (const slug of guideSlugs) {
     const response = await page.goto(`${BASE}/guides/${slug}/`, { waitUntil: 'networkidle' });

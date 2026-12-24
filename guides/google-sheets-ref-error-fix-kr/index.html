@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>구글시트 #REF! 오류 원인과 해결 가이드 · SheetFix Local</title>
+    <meta name="description" content="구글시트와 엑셀 #REF! 오류의 대표 원인인 삭제된 열, 바뀐 시트 이름, 잘못된 VLOOKUP 열 번호, 막힌 ARRAYFORMULA를 정리했습니다. 고친 수식을 복사하고 로컬에서 진단합니다" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0b0d11" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-ref-error-fix-kr/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-ref-error-fix-kr/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-ref-error-fix/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-ref-error-fix/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-ref-error-fix-kr/" />
+    <meta property="og:title" content="구글시트 #REF! 오류 원인과 해결 가이드" />
+    <meta property="og:description" content="구글시트와 엑셀 #REF! 오류의 대표 원인인 삭제된 열, 바뀐 시트 이름, 잘못된 VLOOKUP 열 번호, 막힌 ARRAYFORMULA를 정리했습니다. 고친 수식을 복사하고 로컬에서 진단합니다" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="구글시트 #REF! 오류 원인과 해결 가이드" />
+    <meta name="twitter:description" content="구글시트와 엑셀 #REF! 오류의 대표 원인인 삭제된 열, 바뀐 시트 이름, 잘못된 VLOOKUP 열 번호, 막힌 ARRAYFORMULA를 정리했습니다. 고친 수식을 복사하고 로컬에서 진단합니다" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-ref-error-fix-kr/","mainEntity":[{"@type":"Question","name":"잘 되던 수식이 갑자기 #REF!가 된 이유는 무엇인가요","acceptedAnswer":{"@type":"Answer","text":"참조하던 열, 행, 시트가 삭제되거나 옮겨졌을 가능성이 큽니다. 가능하면 삭제를 취소하고, 아니면 데이터가 남아 있는 범위를 다시 가리키세요"}},{"@type":"Question","name":"잘못된 열 번호는 #REF!인가요, #N/A인가요","acceptedAnswer":{"@type":"Answer","text":"범위 너비보다 큰 열 번호는 #REF!입니다. 없는 조회 키는 #N/A입니다. 먼저 열 번호가 범위의 마지막 열 안에 있는지 확인하세요"}},{"@type":"Question","name":"#REF!를 항상 IFERROR로 숨기면 되나요","acceptedAnswer":{"@type":"Answer","text":"IFERROR는 삭제된 범위와 진짜 수식 버그를 같이 가립니다. 참조를 먼저 되돌린 뒤, 없어도 되는 조회에만 IFERROR를 쓰세요"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"#REF! 수식을 고치는 순서","inLanguage":"ko","url":"https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-ref-error-fix-kr/","description":"구글시트와 엑셀 #REF! 오류의 대표 원인인 삭제된 열, 바뀐 시트 이름, 잘못된 VLOOKUP 열 번호, 막힌 ARRAYFORMULA를 정리했습니다. 고친 수식을 복사하고 로컬에서 진단합니다","step":[{"@type":"HowToStep","position":1,"name":"단계 1","text":"깨진 수식이나 #REF! 표시를 수식·QUERY 오류 진단기에 붙여 넣고 오류 유형을 자동 감지 또는 #REF!로 둡니다"},{"@type":"HowToStep","position":2,"name":"단계 2","text":"삭제된 시트, 열, 펼침을 막는 칸을 찾은 뒤 범위를 되돌리거나 남아 있는 열에 맞춰 수식을 다시 씁니다"},{"@type":"HowToStep","position":3,"name":"단계 3","text":"고친 수식을 구글시트나 엑셀에 붙여 넣고 샘플 행 하나에서 #REF!가 사라졌는지 확인합니다"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">본문으로 건너뛰기</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../../?lang=ko">SheetFix Local</a>
+          <div class="privacy">100% 브라우저 로컬 처리 · 파일이 서버로 전송되지 않습니다</div>
+        </div>
+        <div class="top-actions">
+          <span class="badge">네트워크 요청 없음</span>
+          <a class="lang-btn" href="../google-sheets-ref-error-fix/">EN</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">오류 해결 가이드</p>
+        <h1>구글시트 #REF! 오류 원인과 해결 가이드</h1>
+        <p class="landing-lead">#REF!는 수식이 이제 없는 칸, 범위, 시트를 가리킬 때 납니다. 삭제, 이름 변경, 펼쳐질 자리가 없는 배열 결과가 가장 흔한 원인입니다</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../../?tab=formula&lang=ko">수식·QUERY 오류 진단기 열기</a>
+          <a class="btn" href="../../?lang=ko">SheetFix Local 홈</a>
+        </p>
+        <section>
+          <h2>대표 원인 3가지</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>열, 행, 시트가 삭제된 경우</h3>
+              <p>VLOOKUP, INDEX, 일반 칸 참조는 원본 열이나 시트가 지워져도 예전 주소를 유지합니다. 시트는 없어진 부분을 수식 안의 #REF!로 바꿉니다</p>
+              <p class="cause-index">원인 1</p>
+            </article>
+<article class="cause-card">
+              <h3>조회 열 번호가 범위 너비를 넘은 경우</h3>
+              <p>VLOOKUP 열 번호가 범위 너비보다 크면 #REF!가 납니다. A:C 범위는 1, 2, 3열만 있으므로 4는 마지막 열을 벗어납니다</p>
+              <p class="cause-index">원인 2</p>
+            </article>
+<article class="cause-card">
+              <h3>ARRAYFORMULA가 막힌 칸으로 펼쳐지는 경우</h3>
+              <p>ARRAYFORMULA나 FILTER 결과는 아래나 오른쪽의 빈 칸이 필요합니다. 남은 값, 병합 칸, 보호 범위가 있으면 #REF!가 납니다</p>
+              <p class="cause-index">원인 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>복사 가능한 수정 전후 수식</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>문제</th><th>수정 전</th><th>수정 후</th></tr></thead>
+              <tbody>
+                <tr><td>삭제된 조회 범위</td><td><div class="copy-block"><pre>=VLOOKUP(A2,#REF!,2,FALSE)</pre><button class="btn copy-btn" type="button" data-copy="=VLOOKUP(A2,#REF!,2,FALSE)">복사</button></div></td><td><div class="copy-block"><pre>=IFNA(VLOOKUP(A2,Employees!A:C,2,FALSE),&quot;&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IFNA(VLOOKUP(A2,Employees!A:C,2,FALSE),&quot;&quot;)">복사</button></div></td></tr>
+<tr><td>범위를 벗어난 열 번호</td><td><div class="copy-block"><pre>=VLOOKUP(A2,Sheet2!A:C,4,FALSE)</pre><button class="btn copy-btn" type="button" data-copy="=VLOOKUP(A2,Sheet2!A:C,4,FALSE)">복사</button></div></td><td><div class="copy-block"><pre>=VLOOKUP(A2,Sheet2!A:C,3,FALSE)</pre><button class="btn copy-btn" type="button" data-copy="=VLOOKUP(A2,Sheet2!A:C,3,FALSE)">복사</button></div></td></tr>
+<tr><td>막힌 ARRAYFORMULA 펼침</td><td><div class="copy-block"><pre>=ARRAYFORMULA(A2:A*B2:B)</pre><button class="btn copy-btn" type="button" data-copy="=ARRAYFORMULA(A2:A*B2:B)">복사</button></div></td><td><div class="copy-block"><pre>=ARRAYFORMULA(IF(A2:A=&quot;&quot;,&quot;&quot;,A2:A*B2:B))</pre><button class="btn copy-btn" type="button" data-copy="=ARRAYFORMULA(IF(A2:A=&quot;&quot;,&quot;&quot;,A2:A*B2:B))">복사</button></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>#REF! 수식을 고치는 순서</h2>
+          <ol class="steps"><li>깨진 수식이나 #REF! 표시를 수식·QUERY 오류 진단기에 붙여 넣고 오류 유형을 자동 감지 또는 #REF!로 둡니다</li>
+<li>삭제된 시트, 열, 펼침을 막는 칸을 찾은 뒤 범위를 되돌리거나 남아 있는 열에 맞춰 수식을 다시 씁니다</li>
+<li>고친 수식을 구글시트나 엑셀에 붙여 넣고 샘플 행 하나에서 #REF!가 사라졌는지 확인합니다</li></ol>
+        </section>
+        <section class="faq">
+          <h2>자주 묻는 질문</h2>
+          <details>
+              <summary>잘 되던 수식이 갑자기 #REF!가 된 이유는 무엇인가요</summary>
+              <p>참조하던 열, 행, 시트가 삭제되거나 옮겨졌을 가능성이 큽니다. 가능하면 삭제를 취소하고, 아니면 데이터가 남아 있는 범위를 다시 가리키세요</p>
+            </details>
+<details>
+              <summary>잘못된 열 번호는 #REF!인가요, #N/A인가요</summary>
+              <p>범위 너비보다 큰 열 번호는 #REF!입니다. 없는 조회 키는 #N/A입니다. 먼저 열 번호가 범위의 마지막 열 안에 있는지 확인하세요</p>
+            </details>
+<details>
+              <summary>#REF!를 항상 IFERROR로 숨기면 되나요</summary>
+              <p>IFERROR는 삭제된 범위와 진짜 수식 버그를 같이 가립니다. 참조를 먼저 되돌린 뒤, 없어도 되는 조회에만 IFERROR를 쓰세요</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>관련 가이드</h2>
+          <ul>
+            <li><a href="../kr-sheets-value-ref-error/">구글시트 #VALUE!·#REF!·#DIV/0! 오류 해결 가이드</a></li>
+<li><a href="../google-sheets-value-error-fix-kr/">구글시트 #VALUE! 계산 오류 해결 가이드</a></li>
+<li><a href="../google-sheets-importrange-error-fix-kr/">구글시트 IMPORTRANGE 오류·권한·새로고침 해결 가이드</a></li>
+            <li><a href="../../?lang=ko">SheetFix Local 홈으로 돌아가기</a></li>
+          </ul>
+        </section>
+        <section class="guide-offer" id="guide-offer">
+          <h2>무료 스타터 팩과 유료 팩</h2>
+          <div class="offer-grid">
+            <aside class="kit-cta">
+              <div class="kit-cta-copy">
+                <p class="kit-cta-kicker">무료 스타터 팩</p>
+                <h3>WorkFlowKR #N/A 치트시트 ($0+)</h3>
+                <p>바로 복사할 수 있는 #N/A와 QUERY 점검 항목을 무료로 받습니다</p>
+              </div>
+              <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&utm_medium=seo_guide&utm_campaign=google-sheets-ref-error-fix-kr" target="_blank" rel="noopener noreferrer">무료 스타터 팩 받기 ($0+)</a>
+            </aside>
+            <aside class="kit-cta">
+              <div class="kit-cta-copy">
+                <p class="kit-cta-kicker">유료 디지털 키트</p>
+                <h3>WorkFlowKR 시트 오류 해결 + 업무 자동화 팩 ($9.90)</h3>
+                <p>6탭 Excel·Google Sheets 문제 해결과 자동화 팩 (검증된 라이브 수식 252개, 유료 애드온 없음)</p>
+              </div>
+              <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix_local&utm_medium=seo_guide&utm_campaign=google-sheets-ref-error-fix-kr" target="_blank" rel="noopener noreferrer">전체 자동화 팩 받기 ($9.90)</a>
+            </aside>
+          </div>
+        </section>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">SheetFix Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다</div>
+    </footer>
+    <script>
+      document.querySelectorAll('[data-copy]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const text = button.getAttribute('data-copy') || '';
+          try {
+            await navigator.clipboard.writeText(text);
+            button.textContent = "복사했습니다";
+          } catch {
+            button.textContent = "복사 실패";
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

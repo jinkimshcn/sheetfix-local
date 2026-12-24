@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Fix #VALUE! Error in Google Sheets Math Formulas · SheetFix Local</title>
+    <meta name="description" content="Fix Google Sheets and Excel #VALUE! errors from currency text, units, dates stored as text, and mismatched array sizes. Copy a cleaned formula and diagnose it locally" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0b0d11" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-value-error-fix/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-value-error-fix/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-value-error-fix-kr/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-value-error-fix/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-value-error-fix/" />
+    <meta property="og:title" content="Fix #VALUE! Error in Google Sheets Math Formulas" />
+    <meta property="og:description" content="Fix Google Sheets and Excel #VALUE! errors from currency text, units, dates stored as text, and mismatched array sizes. Copy a cleaned formula and diagnose it locally" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Fix #VALUE! Error in Google Sheets Math Formulas" />
+    <meta name="twitter:description" content="Fix Google Sheets and Excel #VALUE! errors from currency text, units, dates stored as text, and mismatched array sizes. Copy a cleaned formula and diagnose it locally" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-value-error-fix/","mainEntity":[{"@type":"Question","name":"Why does a cell that looks like a number still cause #VALUE!","acceptedAnswer":{"@type":"Answer","text":"Sheets stores \"$1,200\" and \"12 kg\" as text unless the cell is a true number. Math on that text returns #VALUE! until VALUE and SUBSTITUTE strip the extra characters"}},{"@type":"Question","name":"Does N() or VALUE() fix every #VALUE! error","acceptedAnswer":{"@type":"Answer","text":"VALUE converts a numeric text string. It does not repair a missing quote, a broken range, or two arrays of different lengths. Name the type break first"}},{"@type":"Question","name":"Should I wrap the whole formula in IFERROR","acceptedAnswer":{"@type":"Answer","text":"IFERROR hides #VALUE! and also hides a wrong range. Clean the text or fix the array first, then use IFERROR only when a blank input is expected"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"How to fix a #VALUE! formula","inLanguage":"en","url":"https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-value-error-fix/","description":"Fix Google Sheets and Excel #VALUE! errors from currency text, units, dates stored as text, and mismatched array sizes. Copy a cleaned formula and diagnose it locally","step":[{"@type":"HowToStep","position":1,"name":"Step 1","text":"Paste the broken formula into the Formula & QUERY Fixer and leave the error type on Auto-detect or #VALUE!"},{"@type":"HowToStep","position":2,"name":"Step 2","text":"Check whether the cause is currency text, a text date, a unit, or an array size mismatch"},{"@type":"HowToStep","position":3,"name":"Step 3","text":"Copy the cleaned VALUE or DATEVALUE formula back into Google Sheets or Excel and recheck one sample row"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">Skip to guide</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../../?lang=en">SheetFix Local</a>
+          <div class="privacy">100% Browser Local · Files Never Leave Your Device</div>
+        </div>
+        <div class="top-actions">
+          <span class="badge">No network requests</span>
+          <a class="lang-btn" href="../google-sheets-value-error-fix-kr/">한국어</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">Troubleshooting guide</p>
+        <h1>Fix #VALUE! Error in Google Sheets Math Formulas</h1>
+        <p class="landing-lead">A #VALUE! result means the formula received the wrong type of value. The cell can look numeric and still be text because of a currency mark, a unit, or a date that never parsed</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../../?tab=formula&lang=en">Open Formula &amp; QUERY Fixer</a>
+          <a class="btn" href="../../?lang=en">SheetFix Local home</a>
+        </p>
+        <section>
+          <h2>Top 3 root causes</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>Currency marks or units stored as text</h3>
+              <p>Adding &quot;$1,200&quot; or &quot;12 kg&quot; treats the cell as text. VALUE and SUBSTITUTE strip the symbol, thousands separator, and unit so the math can run on a real number</p>
+              <p class="cause-index">Cause 1</p>
+            </article>
+<article class="cause-card">
+              <h3>A date or time is still text</h3>
+              <p>Imported dates such as 2026.01.05 or 5 Jan 2026 can stay text. DATEVALUE or a cleaned ISO date turns them into serial numbers before subtraction or comparison</p>
+              <p class="cause-index">Cause 2</p>
+            </article>
+<article class="cause-card">
+              <h3>Array sizes or argument types do not match</h3>
+              <p>FILTER, ARRAYFORMULA, and some math on ranges return #VALUE! when the arrays have different lengths or when a function expected a number and received a range of labels</p>
+              <p class="cause-index">Cause 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>Copyable before and after formulas</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>Problem</th><th>Before</th><th>After</th></tr></thead>
+              <tbody>
+                <tr><td>Currency text in a sum</td><td><div class="copy-block"><pre>=A2+B2</pre><button class="btn copy-btn" type="button" data-copy="=A2+B2">Copy</button></div></td><td><div class="copy-block"><pre>=VALUE(SUBSTITUTE(SUBSTITUTE(A2,&quot;$&quot;,&quot;&quot;),&quot;,&quot;,&quot;&quot;))+VALUE(SUBSTITUTE(SUBSTITUTE(B2,&quot;$&quot;,&quot;&quot;),&quot;,&quot;,&quot;&quot;))</pre><button class="btn copy-btn" type="button" data-copy="=VALUE(SUBSTITUTE(SUBSTITUTE(A2,&quot;$&quot;,&quot;&quot;),&quot;,&quot;,&quot;&quot;))+VALUE(SUBSTITUTE(SUBSTITUTE(B2,&quot;$&quot;,&quot;&quot;),&quot;,&quot;,&quot;&quot;))">Copy</button></div></td></tr>
+<tr><td>Won amount with a thousands comma</td><td><div class="copy-block"><pre>=C2*1.1</pre><button class="btn copy-btn" type="button" data-copy="=C2*1.1">Copy</button></div></td><td><div class="copy-block"><pre>=VALUE(SUBSTITUTE(SUBSTITUTE(C2,&quot;₩&quot;,&quot;&quot;),&quot;,&quot;,&quot;&quot;))*1.1</pre><button class="btn copy-btn" type="button" data-copy="=VALUE(SUBSTITUTE(SUBSTITUTE(C2,&quot;₩&quot;,&quot;&quot;),&quot;,&quot;,&quot;&quot;))*1.1">Copy</button></div></td></tr>
+<tr><td>Text date minus a real date</td><td><div class="copy-block"><pre>=B2-A2</pre><button class="btn copy-btn" type="button" data-copy="=B2-A2">Copy</button></div></td><td><div class="copy-block"><pre>=DATEVALUE(A2)-DATEVALUE(B2)</pre><button class="btn copy-btn" type="button" data-copy="=DATEVALUE(A2)-DATEVALUE(B2)">Copy</button></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>How to fix a #VALUE! formula</h2>
+          <ol class="steps"><li>Paste the broken formula into the Formula &amp; QUERY Fixer and leave the error type on Auto-detect or #VALUE!</li>
+<li>Check whether the cause is currency text, a text date, a unit, or an array size mismatch</li>
+<li>Copy the cleaned VALUE or DATEVALUE formula back into Google Sheets or Excel and recheck one sample row</li></ol>
+        </section>
+        <section class="faq">
+          <h2>FAQ</h2>
+          <details>
+              <summary>Why does a cell that looks like a number still cause #VALUE!</summary>
+              <p>Sheets stores &quot;$1,200&quot; and &quot;12 kg&quot; as text unless the cell is a true number. Math on that text returns #VALUE! until VALUE and SUBSTITUTE strip the extra characters</p>
+            </details>
+<details>
+              <summary>Does N() or VALUE() fix every #VALUE! error</summary>
+              <p>VALUE converts a numeric text string. It does not repair a missing quote, a broken range, or two arrays of different lengths. Name the type break first</p>
+            </details>
+<details>
+              <summary>Should I wrap the whole formula in IFERROR</summary>
+              <p>IFERROR hides #VALUE! and also hides a wrong range. Clean the text or fix the array first, then use IFERROR only when a blank input is expected</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>Related guides</h2>
+          <ul>
+            <li><a href="../google-sheets-value-ref-error-fix/">Fix #VALUE!, #REF!, and #DIV/0! Errors in Sheets</a></li>
+<li><a href="../google-sheets-div0-error-fix/">Fix #DIV/0! Error in Google Sheets Averages and Rates</a></li>
+<li><a href="../google-sheets-name-error-fix/">Fix #NAME? Error in Google Sheets and Excel</a></li>
+            <li><a href="../../?lang=en">Back to SheetFix Local home</a></li>
+          </ul>
+        </section>
+        <section class="guide-offer" id="guide-offer">
+          <h2>Free starter pack and paid kit</h2>
+          <div class="offer-grid">
+            <aside class="kit-cta">
+              <div class="kit-cta-copy">
+                <p class="kit-cta-kicker">Free starter pack</p>
+                <h3>Sheets #N/A & QUERY Cheat Sheet ($0+)</h3>
+                <p>Get a free copy-ready #N/A and QUERY checklist before you buy the full kit</p>
+              </div>
+              <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/sheets-na-query-cheatsheet-free?utm_source=sheetfix_local&utm_medium=seo_guide&utm_campaign=google-sheets-value-error-fix" target="_blank" rel="noopener noreferrer">Get the free starter pack ($0+)</a>
+            </aside>
+            <aside class="kit-cta">
+              <div class="kit-cta-copy">
+                <p class="kit-cta-kicker">Paid digital kit</p>
+                <h3>Sheets Error &amp; QUERY Fix Kit ($12)</h3>
+                <p>6-tab Excel &amp; Google Sheets troubleshooting + automation pack (252 verified live formulas, zero paid add-ons)</p>
+              </div>
+              <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit?utm_source=sheetfix_local&utm_medium=seo_guide&utm_campaign=google-sheets-value-error-fix" target="_blank" rel="noopener noreferrer">Get the Full Fix Kit ($12)</a>
+            </aside>
+          </div>
+        </section>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">SheetFix Local is a browser-only utility. No uploads, accounts, or external APIs</div>
+    </footer>
+    <script>
+      document.querySelectorAll('[data-copy]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const text = button.getAttribute('data-copy') || '';
+          try {
+            await navigator.clipboard.writeText(text);
+            button.textContent = "Copied";
+          } catch {
+            button.textContent = "Copy failed";
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
