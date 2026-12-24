@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>구글시트 IMPORTRANGE 오류·권한·새로고침 해결 가이드 · SheetFix Local</title>
+    <meta name="description" content="구글시트 IMPORTRANGE #REF! 권한 오류, 잘못된 스프레드시트 키, 범위 문자열, 늦은 새로고침을 정리했습니다. 동작하는 IMPORTRANGE 수식을 복사하고 로컬에서 진단합니다" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0b0d11" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-importrange-error-fix-kr/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-importrange-error-fix-kr/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-importrange-error-fix/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-importrange-error-fix/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-importrange-error-fix-kr/" />
+    <meta property="og:title" content="구글시트 IMPORTRANGE 오류·권한·새로고침 해결 가이드" />
+    <meta property="og:description" content="구글시트 IMPORTRANGE #REF! 권한 오류, 잘못된 스프레드시트 키, 범위 문자열, 늦은 새로고침을 정리했습니다. 동작하는 IMPORTRANGE 수식을 복사하고 로컬에서 진단합니다" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="구글시트 IMPORTRANGE 오류·권한·새로고침 해결 가이드" />
+    <meta name="twitter:description" content="구글시트 IMPORTRANGE #REF! 권한 오류, 잘못된 스프레드시트 키, 범위 문자열, 늦은 새로고침을 정리했습니다. 동작하는 IMPORTRANGE 수식을 복사하고 로컬에서 진단합니다" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-importrange-error-fix-kr/","mainEntity":[{"@type":"Question","name":"URL이 맞는데 IMPORTRANGE가 #REF!를 내는 이유는 무엇인가요","acceptedAnswer":{"@type":"Answer","text":"대상 파일이 원본 파일 접근 권한을 아직 받지 못했습니다. 칸을 열고 액세스 허용을 누른 뒤 첫 새로고침을 기다리세요"}},{"@type":"Question","name":"IMPORTRANGE에는 전체 URL과 스프레드시트 키 중 무엇을 쓰나요","acceptedAnswer":{"@type":"Answer","text":"둘 다 됩니다. 키는 /d/ 와 /edit 사이의 긴 id입니다. 범위 문자열은 Sheet1!A:C처럼 두 번째 인수에 넣습니다"}},{"@type":"Question","name":"가져오기는 되는데 IMPORTRANGE 위 QUERY가 실패하는 이유는 무엇인가요","acceptedAnswer":{"@type":"Answer","text":"IMPORTRANGE는 배열을 반환하므로 QUERY는 시트 문자 A, B, C 대신 Col1, Col2, Col3을 써야 합니다. 가져오기는 정상이어도 QUERY 감싸기는 실패할 수 있습니다"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"IMPORTRANGE 권한과 새로고침을 고치는 순서","inLanguage":"ko","url":"https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-importrange-error-fix-kr/","description":"구글시트 IMPORTRANGE #REF! 권한 오류, 잘못된 스프레드시트 키, 범위 문자열, 늦은 새로고침을 정리했습니다. 동작하는 IMPORTRANGE 수식을 복사하고 로컬에서 진단합니다","step":[{"@type":"HowToStep","position":1,"name":"단계 1","text":"깨진 IMPORTRANGE 수식을 수식·QUERY 오류 진단기에 붙여 넣고 오류가 #REF!인지, 권한 요청인지, 범위 문자열 문제인지 확인합니다"},{"@type":"HowToStep","position":2,"name":"단계 2","text":"대상 시트를 편집자로 열고 첫 가져오기에서 액세스 허용을 누른 뒤 원본 키와 탭 이름을 확인합니다"},{"@type":"HowToStep","position":3,"name":"단계 3","text":"고친 IMPORTRANGE 또는 QUERY 감싼 수식을 구글시트에 붙여 넣고 가져온 행이 새로고침될 때까지 기다립니다"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">본문으로 건너뛰기</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../../?lang=ko">SheetFix Local</a>
+          <div class="privacy">100% 브라우저 로컬 처리 · 파일이 서버로 전송되지 않습니다</div>
+        </div>
+        <div class="top-actions">
+          <span class="badge">네트워크 요청 없음</span>
+          <a class="lang-btn" href="../google-sheets-importrange-error-fix/">EN</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">오류 해결 가이드</p>
+        <h1>구글시트 IMPORTRANGE 오류·권한·새로고침 해결 가이드</h1>
+        <p class="landing-lead">IMPORTRANGE는 대상 시트가 원본 파일을 읽지 못하거나, 스프레드시트 키가 틀리거나, 범위 문자열이 원본 탭과 다를 때 실패합니다. 새로고침이 늦으면 정상 수식도 비어 보일 수 있습니다</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../../?tab=formula&lang=ko">수식·QUERY 오류 진단기 열기</a>
+          <a class="btn" href="../../?lang=ko">SheetFix Local 홈</a>
+        </p>
+        <section>
+          <h2>대표 원인 3가지</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>대상 시트에 연결 허용이 아직 없는 경우</h3>
+              <p>새 원본 파일에 대한 첫 IMPORTRANGE는 액세스 허용을 묻는 #REF!를 반환합니다. 소유자가 액세스 허용을 누르기 전에는 의존 수식이 모두 깨진 상태로 남습니다</p>
+              <p class="cause-index">원인 1</p>
+            </article>
+<article class="cause-card">
+              <h3>스프레드시트 URL, 키, 범위 문자열이 잘못된 경우</h3>
+              <p>IMPORTRANGE는 원본 스프레드시트 키나 전체 URL과 Sheet1!A:C 같은 범위가 필요합니다. 바뀐 탭 이름, 빠진 느낌표, 쿼리가 붙은 URL은 #REF!가 됩니다</p>
+              <p class="cause-index">원인 2</p>
+            </article>
+<article class="cause-card">
+              <h3>가져온 범위가 오래됐거나 QUERY로 잘못 감싼 경우</h3>
+              <p>IMPORTRANGE는 늦게 새로고침되며 불러오는 동안 비어 보일 수 있습니다. Col1 문법 없이 QUERY로 감싸거나, 새 행을 담지 못하는 닫힌 범위를 가져와도 가져오기가 실패한 것처럼 보입니다</p>
+              <p class="cause-index">원인 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>복사 가능한 수정 전후 수식</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>문제</th><th>수정 전</th><th>수정 후</th></tr></thead>
+              <tbody>
+                <tr><td>아직 권한이 없는 경우</td><td><div class="copy-block"><pre>=IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;)">복사</button></div></td><td><div class="copy-block"><pre>=IFERROR(IMPORTRANGE(&quot;https://docs.google.com/spreadsheets/d/source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;액세스 허용 필요&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IFERROR(IMPORTRANGE(&quot;https://docs.google.com/spreadsheets/d/source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;액세스 허용 필요&quot;)">복사</button></div></td></tr>
+<tr><td>공백이 있는 탭 이름</td><td><div class="copy-block"><pre>=IMPORTRANGE(&quot;source-key&quot;,&quot;Sales Data!A:C&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IMPORTRANGE(&quot;source-key&quot;,&quot;Sales Data!A:C&quot;)">복사</button></div></td><td><div class="copy-block"><pre>=IMPORTRANGE(&quot;source-key&quot;,&quot;'Sales Data'!A:C&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IMPORTRANGE(&quot;source-key&quot;,&quot;'Sales Data'!A:C&quot;)">복사</button></div></td></tr>
+<tr><td>가져온 범위 위의 QUERY</td><td><div class="copy-block"><pre>=QUERY(IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;select A, C&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;select A, C&quot;,1)">복사</button></div></td><td><div class="copy-block"><pre>=QUERY(IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;select Col1, Col3&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;select Col1, Col3&quot;,1)">복사</button></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>IMPORTRANGE 권한과 새로고침을 고치는 순서</h2>
+          <ol class="steps"><li>깨진 IMPORTRANGE 수식을 수식·QUERY 오류 진단기에 붙여 넣고 오류가 #REF!인지, 권한 요청인지, 범위 문자열 문제인지 확인합니다</li>
+<li>대상 시트를 편집자로 열고 첫 가져오기에서 액세스 허용을 누른 뒤 원본 키와 탭 이름을 확인합니다</li>
+<li>고친 IMPORTRANGE 또는 QUERY 감싼 수식을 구글시트에 붙여 넣고 가져온 행이 새로고침될 때까지 기다립니다</li></ol>
+        </section>
+        <section class="faq">
+          <h2>자주 묻는 질문</h2>
+          <details>
+              <summary>URL이 맞는데 IMPORTRANGE가 #REF!를 내는 이유는 무엇인가요</summary>
+              <p>대상 파일이 원본 파일 접근 권한을 아직 받지 못했습니다. 칸을 열고 액세스 허용을 누른 뒤 첫 새로고침을 기다리세요</p>
+            </details>
+<details>
+              <summary>IMPORTRANGE에는 전체 URL과 스프레드시트 키 중 무엇을 쓰나요</summary>
+              <p>둘 다 됩니다. 키는 /d/ 와 /edit 사이의 긴 id입니다. 범위 문자열은 Sheet1!A:C처럼 두 번째 인수에 넣습니다</p>
+            </details>
+<details>
+              <summary>가져오기는 되는데 IMPORTRANGE 위 QUERY가 실패하는 이유는 무엇인가요</summary>
+              <p>IMPORTRANGE는 배열을 반환하므로 QUERY는 시트 문자 A, B, C 대신 Col1, Col2, Col3을 써야 합니다. 가져오기는 정상이어도 QUERY 감싸기는 실패할 수 있습니다</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>관련 가이드</h2>
+          <ul>
+            <li><a href="../google-sheets-ref-error-fix-kr/">구글시트 #REF! 오류 원인과 해결 가이드</a></li>
+<li><a href="../kr-sheets-query-error/">구글시트 QUERY 함수 구문 오류 해결 가이드</a></li>
+<li><a href="../google-sheets-xlookup-guide-kr/">XLOOKUP과 VLOOKUP 차이와 #N/A 이전 가이드</a></li>
+            <li><a href="../../?lang=ko">SheetFix Local 홈으로 돌아가기</a></li>
+          </ul>
+        </section>
+        <section class="guide-offer" id="guide-offer">
+          <h2>무료 스타터 팩과 유료 팩</h2>
+          <div class="offer-grid">
+            <aside class="kit-cta">
+              <div class="kit-cta-copy">
+                <p class="kit-cta-kicker">무료 스타터 팩</p>
+                <h3>WorkFlowKR #N/A 치트시트 ($0+)</h3>
+                <p>바로 복사할 수 있는 #N/A와 QUERY 점검 항목을 무료로 받습니다</p>
+              </div>
+              <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&utm_medium=seo_guide&utm_campaign=google-sheets-importrange-error-fix-kr" target="_blank" rel="noopener noreferrer">무료 스타터 팩 받기 ($0+)</a>
+            </aside>
+            <aside class="kit-cta">
+              <div class="kit-cta-copy">
+                <p class="kit-cta-kicker">유료 디지털 키트</p>
+                <h3>WorkFlowKR 시트 오류 해결 + 업무 자동화 팩 ($9.90)</h3>
+                <p>6탭 Excel·Google Sheets 문제 해결과 자동화 팩 (검증된 라이브 수식 252개, 유료 애드온 없음)</p>
+              </div>
+              <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix_local&utm_medium=seo_guide&utm_campaign=google-sheets-importrange-error-fix-kr" target="_blank" rel="noopener noreferrer">전체 자동화 팩 받기 ($9.90)</a>
+            </aside>
+          </div>
+        </section>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">SheetFix Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다</div>
+    </footer>
+    <script>
+      document.querySelectorAll('[data-copy]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const text = button.getAttribute('data-copy') || '';
+          try {
+            await navigator.clipboard.writeText(text);
+            button.textContent = "복사했습니다";
+          } catch {
+            button.textContent = "복사 실패";
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

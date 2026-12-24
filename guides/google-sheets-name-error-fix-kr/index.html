@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>구글시트·엑셀 #NAME? 함수 이름 오류 해결 가이드 · SheetFix Local</title>
+    <meta name="description" content="구글시트와 엑셀 #NAME? 오류의 대표 원인인 함수 오타, 빠진 따옴표, 없는 이름 범위, 엑셀에서 쓴 QUERY를 정리했습니다. 고친 수식을 복사하고 로컬에서 진단합니다" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0b0d11" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-name-error-fix-kr/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-name-error-fix-kr/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-name-error-fix/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-name-error-fix/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-name-error-fix-kr/" />
+    <meta property="og:title" content="구글시트·엑셀 #NAME? 함수 이름 오류 해결 가이드" />
+    <meta property="og:description" content="구글시트와 엑셀 #NAME? 오류의 대표 원인인 함수 오타, 빠진 따옴표, 없는 이름 범위, 엑셀에서 쓴 QUERY를 정리했습니다. 고친 수식을 복사하고 로컬에서 진단합니다" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="구글시트·엑셀 #NAME? 함수 이름 오류 해결 가이드" />
+    <meta name="twitter:description" content="구글시트와 엑셀 #NAME? 오류의 대표 원인인 함수 오타, 빠진 따옴표, 없는 이름 범위, 엑셀에서 쓴 QUERY를 정리했습니다. 고친 수식을 복사하고 로컬에서 진단합니다" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-name-error-fix-kr/","mainEntity":[{"@type":"Question","name":"다른 시트에서 붙여 넣은 수식이 #NAME?가 되는 이유는 무엇인가요","acceptedAnswer":{"@type":"Answer","text":"붙여 넣기 과정에서 따옴표가 빠지거나, 새 파일에 없는 이름 범위가 남거나, QUERY가 엑셀로 옮겨질 수 있습니다. 범위를 다시 만들기 전에 철자와 따옴표를 확인하세요"}},{"@type":"Question","name":"#NAME?는 조회 키가 없다는 뜻인가요","acceptedAnswer":{"@type":"Answer","text":"없는 키는 #N/A입니다. #NAME?는 앱이 함수, 이름 범위, 따옴표 없는 단어를 모른다는 뜻입니다"}},{"@type":"Question","name":"지역 설정 때문에 #NAME?가 날 수 있나요","acceptedAnswer":{"@type":"Answer","text":"일부 지역은 인수 구분 기호로 세미콜론을 씁니다. 쉼표 지역에서 복사한 수식은 파싱에 실패할 수 있습니다. 시트가 쓰는 구분 기호를 맞춘 뒤 함수 이름을 다시 확인하세요"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"#NAME? 수식을 고치는 순서","inLanguage":"ko","url":"https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-name-error-fix-kr/","description":"구글시트와 엑셀 #NAME? 오류의 대표 원인인 함수 오타, 빠진 따옴표, 없는 이름 범위, 엑셀에서 쓴 QUERY를 정리했습니다. 고친 수식을 복사하고 로컬에서 진단합니다","step":[{"@type":"HowToStep","position":1,"name":"단계 1","text":"깨진 수식을 수식·QUERY 오류 진단기에 붙여 넣고 오류 유형을 자동 감지 또는 #NAME?로 둡니다"},{"@type":"HowToStep","position":2,"name":"단계 2","text":"함수 철자, 빠진 따옴표, 이름 범위, 엑셀에서 시트 전용 함수를 썼는지 확인합니다"},{"@type":"HowToStep","position":3,"name":"단계 3","text":"고친 수식을 해당 앱에 붙여 넣고 칸이 #NAME? 대신 계산되는지 확인합니다"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">본문으로 건너뛰기</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../../?lang=ko">SheetFix Local</a>
+          <div class="privacy">100% 브라우저 로컬 처리 · 파일이 서버로 전송되지 않습니다</div>
+        </div>
+        <div class="top-actions">
+          <span class="badge">네트워크 요청 없음</span>
+          <a class="lang-btn" href="../google-sheets-name-error-fix/">EN</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">오류 해결 가이드</p>
+        <h1>구글시트·엑셀 #NAME? 함수 이름 오류 해결 가이드</h1>
+        <p class="landing-lead">#NAME?는 시트나 엑셀이 수식 안의 이름을 모를 때 납니다. 함수 철자 오류, 빠진 따옴표, 다른 앱 전용 함수가 가장 흔합니다</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../../?tab=formula&lang=ko">수식·QUERY 오류 진단기 열기</a>
+          <a class="btn" href="../../?lang=ko">SheetFix Local 홈</a>
+        </p>
+        <section>
+          <h2>대표 원인 3가지</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>함수 이름 철자가 틀린 경우</h3>
+              <p>VLOKUP, SUMM, QUREY는 실제 함수가 아닙니다. 시트는 모르는 단어를 이름으로 보고, 철자가 VLOOKUP, SUM, QUERY와 맞을 때까지 #NAME?를 반환합니다</p>
+              <p class="cause-index">원인 1</p>
+            </article>
+<article class="cause-card">
+              <h3>문자열 따옴표가 빠진 경우</h3>
+              <p>따옴표 없는 영업 같은 라벨은 이름 범위로 읽힙니다. 그 이름이 없으면 #NAME?가 납니다. 라벨을 따옴표로 감싸거나 그 값이 있는 칸을 가리키세요</p>
+              <p class="cause-index">원인 2</p>
+            </article>
+<article class="cause-card">
+              <h3>엑셀에서 QUERY 같은 시트 전용 함수를 쓴 경우</h3>
+              <p>QUERY, IMPORTRANGE, ARRAYFORMULA는 구글시트 함수입니다. 엑셀은 그 이름을 모르므로 CSV나 XLSX로 옮긴 같은 수식이 #NAME?가 됩니다</p>
+              <p class="cause-index">원인 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>복사 가능한 수정 전후 수식</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>문제</th><th>수정 전</th><th>수정 후</th></tr></thead>
+              <tbody>
+                <tr><td>잘못된 VLOOKUP 철자</td><td><div class="copy-block"><pre>=VLOKUP(A2,Employees!A:C,2,FALSE)</pre><button class="btn copy-btn" type="button" data-copy="=VLOKUP(A2,Employees!A:C,2,FALSE)">복사</button></div></td><td><div class="copy-block"><pre>=VLOOKUP(A2,Employees!A:C,2,FALSE)</pre><button class="btn copy-btn" type="button" data-copy="=VLOOKUP(A2,Employees!A:C,2,FALSE)">복사</button></div></td></tr>
+<tr><td>따옴표 없는 텍스트 라벨</td><td><div class="copy-block"><pre>=IF(B2=영업,1,0)</pre><button class="btn copy-btn" type="button" data-copy="=IF(B2=영업,1,0)">복사</button></div></td><td><div class="copy-block"><pre>=IF(B2=&quot;영업&quot;,1,0)</pre><button class="btn copy-btn" type="button" data-copy="=IF(B2=&quot;영업&quot;,1,0)">복사</button></div></td></tr>
+<tr><td>엑셀에서 연 QUERY</td><td><div class="copy-block"><pre>=QUERY(A1:D,&quot;select A, C&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(A1:D,&quot;select A, C&quot;,1)">복사</button></div></td><td><div class="copy-block"><pre>=FILTER(A1:C,A1:A&lt;&gt;&quot;&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=FILTER(A1:C,A1:A&lt;&gt;&quot;&quot;)">복사</button></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>#NAME? 수식을 고치는 순서</h2>
+          <ol class="steps"><li>깨진 수식을 수식·QUERY 오류 진단기에 붙여 넣고 오류 유형을 자동 감지 또는 #NAME?로 둡니다</li>
+<li>함수 철자, 빠진 따옴표, 이름 범위, 엑셀에서 시트 전용 함수를 썼는지 확인합니다</li>
+<li>고친 수식을 해당 앱에 붙여 넣고 칸이 #NAME? 대신 계산되는지 확인합니다</li></ol>
+        </section>
+        <section class="faq">
+          <h2>자주 묻는 질문</h2>
+          <details>
+              <summary>다른 시트에서 붙여 넣은 수식이 #NAME?가 되는 이유는 무엇인가요</summary>
+              <p>붙여 넣기 과정에서 따옴표가 빠지거나, 새 파일에 없는 이름 범위가 남거나, QUERY가 엑셀로 옮겨질 수 있습니다. 범위를 다시 만들기 전에 철자와 따옴표를 확인하세요</p>
+            </details>
+<details>
+              <summary>#NAME?는 조회 키가 없다는 뜻인가요</summary>
+              <p>없는 키는 #N/A입니다. #NAME?는 앱이 함수, 이름 범위, 따옴표 없는 단어를 모른다는 뜻입니다</p>
+            </details>
+<details>
+              <summary>지역 설정 때문에 #NAME?가 날 수 있나요</summary>
+              <p>일부 지역은 인수 구분 기호로 세미콜론을 씁니다. 쉼표 지역에서 복사한 수식은 파싱에 실패할 수 있습니다. 시트가 쓰는 구분 기호를 맞춘 뒤 함수 이름을 다시 확인하세요</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>관련 가이드</h2>
+          <ul>
+            <li><a href="../kr-sheets-query-error/">구글시트 QUERY 함수 구문 오류 해결 가이드</a></li>
+<li><a href="../google-sheets-xlookup-guide-kr/">XLOOKUP과 VLOOKUP 차이와 #N/A 이전 가이드</a></li>
+<li><a href="../google-sheets-value-error-fix-kr/">구글시트 #VALUE! 계산 오류 해결 가이드</a></li>
+            <li><a href="../../?lang=ko">SheetFix Local 홈으로 돌아가기</a></li>
+          </ul>
+        </section>
+        <section class="guide-offer" id="guide-offer">
+          <h2>무료 스타터 팩과 유료 팩</h2>
+          <div class="offer-grid">
+            <aside class="kit-cta">
+              <div class="kit-cta-copy">
+                <p class="kit-cta-kicker">무료 스타터 팩</p>
+                <h3>WorkFlowKR #N/A 치트시트 ($0+)</h3>
+                <p>바로 복사할 수 있는 #N/A와 QUERY 점검 항목을 무료로 받습니다</p>
+              </div>
+              <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&utm_medium=seo_guide&utm_campaign=google-sheets-name-error-fix-kr" target="_blank" rel="noopener noreferrer">무료 스타터 팩 받기 ($0+)</a>
+            </aside>
+            <aside class="kit-cta">
+              <div class="kit-cta-copy">
+                <p class="kit-cta-kicker">유료 디지털 키트</p>
+                <h3>WorkFlowKR 시트 오류 해결 + 업무 자동화 팩 ($9.90)</h3>
+                <p>6탭 Excel·Google Sheets 문제 해결과 자동화 팩 (검증된 라이브 수식 252개, 유료 애드온 없음)</p>
+              </div>
+              <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix_local&utm_medium=seo_guide&utm_campaign=google-sheets-name-error-fix-kr" target="_blank" rel="noopener noreferrer">전체 자동화 팩 받기 ($9.90)</a>
+            </aside>
+          </div>
+        </section>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">SheetFix Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다</div>
+    </footer>
+    <script>
+      document.querySelectorAll('[data-copy]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const text = button.getAttribute('data-copy') || '';
+          try {
+            await navigator.clipboard.writeText(text);
+            button.textContent = "복사했습니다";
+          } catch {
+            button.textContent = "복사 실패";
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>구글시트 #VALUE! 계산 오류 해결 가이드 · SheetFix Local</title>
+    <meta name="description" content="구글시트와 엑셀 #VALUE! 오류의 대표 원인인 통화 텍스트, 단위, 텍스트 날짜, 배열 길이 불일치를 정리했습니다. 정리된 수식을 복사하고 로컬에서 진단합니다" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0b0d11" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-value-error-fix-kr/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-value-error-fix-kr/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-value-error-fix/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-value-error-fix/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-value-error-fix-kr/" />
+    <meta property="og:title" content="구글시트 #VALUE! 계산 오류 해결 가이드" />
+    <meta property="og:description" content="구글시트와 엑셀 #VALUE! 오류의 대표 원인인 통화 텍스트, 단위, 텍스트 날짜, 배열 길이 불일치를 정리했습니다. 정리된 수식을 복사하고 로컬에서 진단합니다" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="구글시트 #VALUE! 계산 오류 해결 가이드" />
+    <meta name="twitter:description" content="구글시트와 엑셀 #VALUE! 오류의 대표 원인인 통화 텍스트, 단위, 텍스트 날짜, 배열 길이 불일치를 정리했습니다. 정리된 수식을 복사하고 로컬에서 진단합니다" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-value-error-fix-kr/","mainEntity":[{"@type":"Question","name":"숫자처럼 보이는 칸이 #VALUE!를 내는 이유는 무엇인가요","acceptedAnswer":{"@type":"Answer","text":"\"$1,200\"과 \"12 kg\"는 진짜 숫자가 아니면 텍스트로 저장됩니다. VALUE와 SUBSTITUTE로 남은 글자를 지우기 전에는 계산이 #VALUE!가 됩니다"}},{"@type":"Question","name":"N()이나 VALUE()로 모든 #VALUE!가 해결되나요","acceptedAnswer":{"@type":"Answer","text":"VALUE는 숫자 텍스트를 바꿉니다. 빠진 따옴표, 깨진 범위, 길이가 다른 두 배열은 고치지 못합니다. 형식 문제를 먼저 가리세요"}},{"@type":"Question","name":"수식 전체를 IFERROR로 감싸면 되나요","acceptedAnswer":{"@type":"Answer","text":"IFERROR는 #VALUE!와 함께 잘못된 범위도 가립니다. 텍스트나 배열을 먼저 고친 뒤, 빈 입력이 예상될 때만 IFERROR를 쓰세요"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"#VALUE! 수식을 고치는 순서","inLanguage":"ko","url":"https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-value-error-fix-kr/","description":"구글시트와 엑셀 #VALUE! 오류의 대표 원인인 통화 텍스트, 단위, 텍스트 날짜, 배열 길이 불일치를 정리했습니다. 정리된 수식을 복사하고 로컬에서 진단합니다","step":[{"@type":"HowToStep","position":1,"name":"단계 1","text":"깨진 수식을 수식·QUERY 오류 진단기에 붙여 넣고 오류 유형을 자동 감지 또는 #VALUE!로 둡니다"},{"@type":"HowToStep","position":2,"name":"단계 2","text":"원인이 통화 텍스트인지, 텍스트 날짜인지, 단위인지, 배열 길이 차이인지 확인합니다"},{"@type":"HowToStep","position":3,"name":"단계 3","text":"정리된 VALUE 또는 DATEVALUE 수식을 구글시트나 엑셀에 붙여 넣고 샘플 행 하나를 다시 확인합니다"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">본문으로 건너뛰기</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../../?lang=ko">SheetFix Local</a>
+          <div class="privacy">100% 브라우저 로컬 처리 · 파일이 서버로 전송되지 않습니다</div>
+        </div>
+        <div class="top-actions">
+          <span class="badge">네트워크 요청 없음</span>
+          <a class="lang-btn" href="../google-sheets-value-error-fix/">EN</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">오류 해결 가이드</p>
+        <h1>구글시트 #VALUE! 계산 오류 해결 가이드</h1>
+        <p class="landing-lead">#VALUE!는 수식이 기대한 형식이 아닌 값을 받았을 때 납니다. 통화 기호, 단위, 파싱되지 않은 날짜 때문에 숫자처럼 보여도 텍스트인 칸이 많습니다</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../../?tab=formula&lang=ko">수식·QUERY 오류 진단기 열기</a>
+          <a class="btn" href="../../?lang=ko">SheetFix Local 홈</a>
+        </p>
+        <section>
+          <h2>대표 원인 3가지</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>통화 기호나 단위가 텍스트로 남은 경우</h3>
+              <p>&quot;$1,200&quot;이나 &quot;12 kg&quot;를 더하면 칸이 텍스트로 계산됩니다. VALUE와 SUBSTITUTE로 기호, 천 단위 쉼표, 단위를 지운 뒤 숫자로 계산해야 합니다</p>
+              <p class="cause-index">원인 1</p>
+            </article>
+<article class="cause-card">
+              <h3>날짜나 시간이 아직 텍스트인 경우</h3>
+              <p>가져온 2026.01.05나 5 Jan 2026은 텍스트로 남을 수 있습니다. 빼기나 비교 전에 DATEVALUE나 정리된 ISO 날짜로 바꿔야 합니다</p>
+              <p class="cause-index">원인 2</p>
+            </article>
+<article class="cause-card">
+              <h3>배열 길이나 인자 형식이 맞지 않는 경우</h3>
+              <p>FILTER, ARRAYFORMULA, 범위 계산은 배열 길이가 다르거나 숫자가 필요한 자리에 라벨이 오면 #VALUE!를 반환합니다</p>
+              <p class="cause-index">원인 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>복사 가능한 수정 전후 수식</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>문제</th><th>수정 전</th><th>수정 후</th></tr></thead>
+              <tbody>
+                <tr><td>통화 텍스트 덧셈</td><td><div class="copy-block"><pre>=A2+B2</pre><button class="btn copy-btn" type="button" data-copy="=A2+B2">복사</button></div></td><td><div class="copy-block"><pre>=VALUE(SUBSTITUTE(SUBSTITUTE(A2,&quot;$&quot;,&quot;&quot;),&quot;,&quot;,&quot;&quot;))+VALUE(SUBSTITUTE(SUBSTITUTE(B2,&quot;$&quot;,&quot;&quot;),&quot;,&quot;,&quot;&quot;))</pre><button class="btn copy-btn" type="button" data-copy="=VALUE(SUBSTITUTE(SUBSTITUTE(A2,&quot;$&quot;,&quot;&quot;),&quot;,&quot;,&quot;&quot;))+VALUE(SUBSTITUTE(SUBSTITUTE(B2,&quot;$&quot;,&quot;&quot;),&quot;,&quot;,&quot;&quot;))">복사</button></div></td></tr>
+<tr><td>천 단위 쉼표가 있는 원화</td><td><div class="copy-block"><pre>=C2*1.1</pre><button class="btn copy-btn" type="button" data-copy="=C2*1.1">복사</button></div></td><td><div class="copy-block"><pre>=VALUE(SUBSTITUTE(SUBSTITUTE(C2,&quot;₩&quot;,&quot;&quot;),&quot;,&quot;,&quot;&quot;))*1.1</pre><button class="btn copy-btn" type="button" data-copy="=VALUE(SUBSTITUTE(SUBSTITUTE(C2,&quot;₩&quot;,&quot;&quot;),&quot;,&quot;,&quot;&quot;))*1.1">복사</button></div></td></tr>
+<tr><td>텍스트 날짜 빼기</td><td><div class="copy-block"><pre>=B2-A2</pre><button class="btn copy-btn" type="button" data-copy="=B2-A2">복사</button></div></td><td><div class="copy-block"><pre>=DATEVALUE(A2)-DATEVALUE(B2)</pre><button class="btn copy-btn" type="button" data-copy="=DATEVALUE(A2)-DATEVALUE(B2)">복사</button></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>#VALUE! 수식을 고치는 순서</h2>
+          <ol class="steps"><li>깨진 수식을 수식·QUERY 오류 진단기에 붙여 넣고 오류 유형을 자동 감지 또는 #VALUE!로 둡니다</li>
+<li>원인이 통화 텍스트인지, 텍스트 날짜인지, 단위인지, 배열 길이 차이인지 확인합니다</li>
+<li>정리된 VALUE 또는 DATEVALUE 수식을 구글시트나 엑셀에 붙여 넣고 샘플 행 하나를 다시 확인합니다</li></ol>
+        </section>
+        <section class="faq">
+          <h2>자주 묻는 질문</h2>
+          <details>
+              <summary>숫자처럼 보이는 칸이 #VALUE!를 내는 이유는 무엇인가요</summary>
+              <p>&quot;$1,200&quot;과 &quot;12 kg&quot;는 진짜 숫자가 아니면 텍스트로 저장됩니다. VALUE와 SUBSTITUTE로 남은 글자를 지우기 전에는 계산이 #VALUE!가 됩니다</p>
+            </details>
+<details>
+              <summary>N()이나 VALUE()로 모든 #VALUE!가 해결되나요</summary>
+              <p>VALUE는 숫자 텍스트를 바꿉니다. 빠진 따옴표, 깨진 범위, 길이가 다른 두 배열은 고치지 못합니다. 형식 문제를 먼저 가리세요</p>
+            </details>
+<details>
+              <summary>수식 전체를 IFERROR로 감싸면 되나요</summary>
+              <p>IFERROR는 #VALUE!와 함께 잘못된 범위도 가립니다. 텍스트나 배열을 먼저 고친 뒤, 빈 입력이 예상될 때만 IFERROR를 쓰세요</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>관련 가이드</h2>
+          <ul>
+            <li><a href="../kr-sheets-value-ref-error/">구글시트 #VALUE!·#REF!·#DIV/0! 오류 해결 가이드</a></li>
+<li><a href="../google-sheets-div0-error-fix-kr/">구글시트 #DIV/0! 나누기 오류 해결 가이드</a></li>
+<li><a href="../google-sheets-name-error-fix-kr/">구글시트·엑셀 #NAME? 함수 이름 오류 해결 가이드</a></li>
+            <li><a href="../../?lang=ko">SheetFix Local 홈으로 돌아가기</a></li>
+          </ul>
+        </section>
+        <section class="guide-offer" id="guide-offer">
+          <h2>무료 스타터 팩과 유료 팩</h2>
+          <div class="offer-grid">
+            <aside class="kit-cta">
+              <div class="kit-cta-copy">
+                <p class="kit-cta-kicker">무료 스타터 팩</p>
+                <h3>WorkFlowKR #N/A 치트시트 ($0+)</h3>
+                <p>바로 복사할 수 있는 #N/A와 QUERY 점검 항목을 무료로 받습니다</p>
+              </div>
+              <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&utm_medium=seo_guide&utm_campaign=google-sheets-value-error-fix-kr" target="_blank" rel="noopener noreferrer">무료 스타터 팩 받기 ($0+)</a>
+            </aside>
+            <aside class="kit-cta">
+              <div class="kit-cta-copy">
+                <p class="kit-cta-kicker">유료 디지털 키트</p>
+                <h3>WorkFlowKR 시트 오류 해결 + 업무 자동화 팩 ($9.90)</h3>
+                <p>6탭 Excel·Google Sheets 문제 해결과 자동화 팩 (검증된 라이브 수식 252개, 유료 애드온 없음)</p>
+              </div>
+              <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix_local&utm_medium=seo_guide&utm_campaign=google-sheets-value-error-fix-kr" target="_blank" rel="noopener noreferrer">전체 자동화 팩 받기 ($9.90)</a>
+            </aside>
+          </div>
+        </section>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">SheetFix Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다</div>
+    </footer>
+    <script>
+      document.querySelectorAll('[data-copy]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const text = button.getAttribute('data-copy') || '';
+          try {
+            await navigator.clipboard.writeText(text);
+            button.textContent = "복사했습니다";
+          } catch {
+            button.textContent = "복사 실패";
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

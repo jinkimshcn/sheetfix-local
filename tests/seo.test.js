@@ -25,7 +25,8 @@ describe('SEO markup and bilingual guides', () => {
     assert.match(viteConfig, /base:\s*'\/sheetfix-local\/'/);
     assert.match(robots, /Sitemap: https:\/\/jinkimshcn\.github\.io\/sheetfix-local\/sitemap\.xml/);
     assert.match(sitemap, /<lastmod>2026-12-24<\/lastmod>/);
-    assert.equal((sitemap.match(/<lastmod>2026-12-24<\/lastmod>/g) || []).length, 13);
+    assert.equal((sitemap.match(/<lastmod>2026-12-24<\/lastmod>/g) || []).length, 25);
+    assert.equal((sitemap.match(/<loc>/g) || []).length, 25);
   });
 
   it('embeds valid WebApplication and FAQPage JSON-LD without fake ratings', () => {
@@ -117,6 +118,9 @@ describe('SEO markup and bilingual guides', () => {
     assert.match(html, /id="seo-guides-en"/);
     assert.match(html, /href="\.\/guides\/kr-sheets-na-error\/"/);
     assert.match(html, /href="\.\/guides\/google-sheets-na-error-fix\/"/);
+    assert.match(html, /href="\.\/guides\/google-sheets-ref-error-fix\/"/);
+    assert.match(html, /href="\.\/guides\/google-sheets-xlookup-guide-kr\/"/);
+    assert.equal((html.match(/href="\.\/guides\/[^"]+\/"/g) || []).length, 24);
     assert.match(html, /id="kit-cta-encoding"/);
     assert.match(html, /id="kit-cta-cleaner"/);
     assert.match(html, /id="kit-cta-converter"/);

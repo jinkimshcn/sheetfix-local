@@ -597,8 +597,15 @@ a.btn {
   font-size: 16px;
 }
 
+.seo-guide-group {
+  margin: 14px 0 0;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
 .seo-guide-list {
-  margin: 12px 0 0;
+  margin: 8px 0 0;
   padding-left: 1.2em;
   color: var(--muted);
 }

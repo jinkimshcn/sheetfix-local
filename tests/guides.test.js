@@ -10,10 +10,10 @@ function jsonLdBlocks(source) {
 }
 
 describe('static SEO guide pages', () => {
-  it('ships 12 crawlable guide HTML files with canonical, OG, and schema', () => {
-    assert.equal(GUIDES.length, 12);
-    assert.equal(GUIDES.filter((guide) => guide.lang === 'en').length, 6);
-    assert.equal(GUIDES.filter((guide) => guide.lang === 'ko').length, 6);
+  it('ships 24 crawlable guide HTML files with canonical, OG, and schema', () => {
+    assert.equal(GUIDES.length, 24);
+    assert.equal(GUIDES.filter((guide) => guide.lang === 'en').length, 12);
+    assert.equal(GUIDES.filter((guide) => guide.lang === 'ko').length, 12);
 
     for (const guide of GUIDES) {
       const path = new URL(`../guides/${guide.slug}/index.html`, import.meta.url);

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Fix IMPORTRANGE Errors, Permissions, and Refresh in Sheets · SheetFix Local</title>
+    <meta name="description" content="Fix Google Sheets IMPORTRANGE #REF! permission errors, wrong spreadsheet keys, bad range strings, and stale refresh results. Copy a working IMPORTRANGE formula and diagnose it locally" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0b0d11" />
+    <link rel="canonical" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-importrange-error-fix/" />
+    <link rel="alternate" hreflang="en" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-importrange-error-fix/" />
+    <link rel="alternate" hreflang="ko" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-importrange-error-fix-kr/" />
+    <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-importrange-error-fix/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-importrange-error-fix/" />
+    <meta property="og:title" content="Fix IMPORTRANGE Errors, Permissions, and Refresh in Sheets" />
+    <meta property="og:description" content="Fix Google Sheets IMPORTRANGE #REF! permission errors, wrong spreadsheet keys, bad range strings, and stale refresh results. Copy a working IMPORTRANGE formula and diagnose it locally" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Fix IMPORTRANGE Errors, Permissions, and Refresh in Sheets" />
+    <meta name="twitter:description" content="Fix Google Sheets IMPORTRANGE #REF! permission errors, wrong spreadsheet keys, bad range strings, and stale refresh results. Copy a working IMPORTRANGE formula and diagnose it locally" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-importrange-error-fix/","mainEntity":[{"@type":"Question","name":"Why does IMPORTRANGE return #REF! even though the URL is correct","acceptedAnswer":{"@type":"Answer","text":"The destination file has not been granted access to the source file. Open the cell, click Allow access, and wait for the first refresh"}},{"@type":"Question","name":"Should IMPORTRANGE use the full URL or only the spreadsheet key","acceptedAnswer":{"@type":"Answer","text":"Both work. The key is the long id between /d/ and /edit. Keep the range string in a second argument, such as Sheet1!A:C"}},{"@type":"Question","name":"Why does QUERY on IMPORTRANGE fail after the import works","acceptedAnswer":{"@type":"Answer","text":"IMPORTRANGE returns an array, so QUERY must use Col1, Col2, Col3 rather than sheet letters A, B, C. The import can be healthy while the QUERY wrapper still fails"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"How to fix IMPORTRANGE permissions and refresh","inLanguage":"en","url":"https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-importrange-error-fix/","description":"Fix Google Sheets IMPORTRANGE #REF! permission errors, wrong spreadsheet keys, bad range strings, and stale refresh results. Copy a working IMPORTRANGE formula and diagnose it locally","step":[{"@type":"HowToStep","position":1,"name":"Step 1","text":"Paste the broken IMPORTRANGE formula into the Formula & QUERY Fixer and check whether the error is #REF!, a permission prompt, or a range string problem"},{"@type":"HowToStep","position":2,"name":"Step 2","text":"Open the destination sheet as an editor, click Allow access on the first import, and confirm the source key and tab name"},{"@type":"HowToStep","position":3,"name":"Step 3","text":"Copy the repaired IMPORTRANGE or QUERY wrapper back into Google Sheets and wait for the imported rows to refresh"}]}</script>
+  </head>
+  <body class="guide-page">
+    <a class="skip" href="#guide-main">Skip to guide</a>
+    <header class="topbar">
+      <div class="wrap topbar-inner">
+        <div class="brand-block">
+          <a class="brand" href="../../?lang=en">SheetFix Local</a>
+          <div class="privacy">100% Browser Local · Files Never Leave Your Device</div>
+        </div>
+        <div class="top-actions">
+          <span class="badge">No network requests</span>
+          <a class="lang-btn" href="../google-sheets-importrange-error-fix-kr/">한국어</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap" id="guide-main">
+      <article class="landing">
+        <p class="landing-kicker">Troubleshooting guide</p>
+        <h1>Fix IMPORTRANGE Errors, Permissions, and Refresh in Sheets</h1>
+        <p class="landing-lead">IMPORTRANGE fails when the destination sheet cannot read the source file, the spreadsheet key is wrong, or the range string does not match the source tab. Refresh delays can also make a good formula look empty</p>
+        <p class="landing-actions">
+          <a class="btn btn-primary jump-btn" href="../../?tab=formula&lang=en">Open Formula &amp; QUERY Fixer</a>
+          <a class="btn" href="../../?lang=en">SheetFix Local home</a>
+        </p>
+        <section>
+          <h2>Top 3 root causes</h2>
+          <div class="cause-grid">
+            <article class="cause-card">
+              <h3>The destination sheet has not been allowed to connect</h3>
+              <p>The first IMPORTRANGE to a new source file returns #REF! with a prompt to allow access. Until the owner clicks Allow access, every dependent formula stays broken</p>
+              <p class="cause-index">Cause 1</p>
+            </article>
+<article class="cause-card">
+              <h3>The spreadsheet URL, key, or range string is wrong</h3>
+              <p>IMPORTRANGE needs the source spreadsheet key or full URL and a range such as Sheet1!A:C. A renamed tab, a missing bang, or a copied URL with extra query text returns #REF!</p>
+              <p class="cause-index">Cause 2</p>
+            </article>
+<article class="cause-card">
+              <h3>The imported range is stale, filtered, or wrapped badly</h3>
+              <p>IMPORTRANGE refreshes on a delay and can look empty while it loads. Wrapping it in QUERY without Col1 syntax, or importing a closed range that no longer covers new rows, also looks like a failed import</p>
+              <p class="cause-index">Cause 3</p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>Copyable before and after formulas</h2>
+          <div class="guide-table-wrap">
+            <table class="guide-table">
+              <thead><tr><th>Problem</th><th>Before</th><th>After</th></tr></thead>
+              <tbody>
+                <tr><td>Permission not granted yet</td><td><div class="copy-block"><pre>=IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;)">Copy</button></div></td><td><div class="copy-block"><pre>=IFERROR(IMPORTRANGE(&quot;https://docs.google.com/spreadsheets/d/source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;Allow access&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IFERROR(IMPORTRANGE(&quot;https://docs.google.com/spreadsheets/d/source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;Allow access&quot;)">Copy</button></div></td></tr>
+<tr><td>Tab name with a space</td><td><div class="copy-block"><pre>=IMPORTRANGE(&quot;source-key&quot;,&quot;Sales Data!A:C&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IMPORTRANGE(&quot;source-key&quot;,&quot;Sales Data!A:C&quot;)">Copy</button></div></td><td><div class="copy-block"><pre>=IMPORTRANGE(&quot;source-key&quot;,&quot;'Sales Data'!A:C&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IMPORTRANGE(&quot;source-key&quot;,&quot;'Sales Data'!A:C&quot;)">Copy</button></div></td></tr>
+<tr><td>QUERY on an imported range</td><td><div class="copy-block"><pre>=QUERY(IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;select A, C&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;select A, C&quot;,1)">Copy</button></div></td><td><div class="copy-block"><pre>=QUERY(IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;select Col1, Col3&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;select Col1, Col3&quot;,1)">Copy</button></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2>How to fix IMPORTRANGE permissions and refresh</h2>
+          <ol class="steps"><li>Paste the broken IMPORTRANGE formula into the Formula &amp; QUERY Fixer and check whether the error is #REF!, a permission prompt, or a range string problem</li>
+<li>Open the destination sheet as an editor, click Allow access on the first import, and confirm the source key and tab name</li>
+<li>Copy the repaired IMPORTRANGE or QUERY wrapper back into Google Sheets and wait for the imported rows to refresh</li></ol>
+        </section>
+        <section class="faq">
+          <h2>FAQ</h2>
+          <details>
+              <summary>Why does IMPORTRANGE return #REF! even though the URL is correct</summary>
+              <p>The destination file has not been granted access to the source file. Open the cell, click Allow access, and wait for the first refresh</p>
+            </details>
+<details>
+              <summary>Should IMPORTRANGE use the full URL or only the spreadsheet key</summary>
+              <p>Both work. The key is the long id between /d/ and /edit. Keep the range string in a second argument, such as Sheet1!A:C</p>
+            </details>
+<details>
+              <summary>Why does QUERY on IMPORTRANGE fail after the import works</summary>
+              <p>IMPORTRANGE returns an array, so QUERY must use Col1, Col2, Col3 rather than sheet letters A, B, C. The import can be healthy while the QUERY wrapper still fails</p>
+            </details>
+        </section>
+        <section class="related-guides">
+          <h2>Related guides</h2>
+          <ul>
+            <li><a href="../google-sheets-ref-error-fix/">Fix #REF! Error in Google Sheets Formulas</a></li>
+<li><a href="../google-sheets-query-parse-error/">Fix Google Sheets QUERY Formula Parse Error</a></li>
+<li><a href="../google-sheets-xlookup-guide/">XLOOKUP vs VLOOKUP and How to Fix #N/A After Migration</a></li>
+            <li><a href="../../?lang=en">Back to SheetFix Local home</a></li>
+          </ul>
+        </section>
+        <section class="guide-offer" id="guide-offer">
+          <h2>Free starter pack and paid kit</h2>
+          <div class="offer-grid">
+            <aside class="kit-cta">
+              <div class="kit-cta-copy">
+                <p class="kit-cta-kicker">Free starter pack</p>
+                <h3>Sheets #N/A & QUERY Cheat Sheet ($0+)</h3>
+                <p>Get a free copy-ready #N/A and QUERY checklist before you buy the full kit</p>
+              </div>
+              <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/sheets-na-query-cheatsheet-free?utm_source=sheetfix_local&utm_medium=seo_guide&utm_campaign=google-sheets-importrange-error-fix" target="_blank" rel="noopener noreferrer">Get the free starter pack ($0+)</a>
+            </aside>
+            <aside class="kit-cta">
+              <div class="kit-cta-copy">
+                <p class="kit-cta-kicker">Paid digital kit</p>
+                <h3>Sheets Error &amp; QUERY Fix Kit ($12)</h3>
+                <p>6-tab Excel &amp; Google Sheets troubleshooting + automation pack (252 verified live formulas, zero paid add-ons)</p>
+              </div>
+              <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit?utm_source=sheetfix_local&utm_medium=seo_guide&utm_campaign=google-sheets-importrange-error-fix" target="_blank" rel="noopener noreferrer">Get the Full Fix Kit ($12)</a>
+            </aside>
+          </div>
+        </section>
+      </article>
+    </main>
+    <footer class="footer">
+      <div class="wrap">SheetFix Local is a browser-only utility. No uploads, accounts, or external APIs</div>
+    </footer>
+    <script>
+      document.querySelectorAll('[data-copy]').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const text = button.getAttribute('data-copy') || '';
+          try {
+            await navigator.clipboard.writeText(text);
+            button.textContent = "Copied";
+          } catch {
+            button.textContent = "Copy failed";
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
