@@ -207,7 +207,7 @@ button, input, select, textarea {
   font-size: 13px;
 }
 
-select, textarea, input[type="text"], input[type="email"] {
+select, textarea, input[type="text"], input[type="email"], input[type="number"] {
   width: 100%;
   background: #0d1118;
   border: 1px solid var(--line);
@@ -571,9 +571,59 @@ a.btn {
 
 .kit-cta-btn,
 .script-cta-btn,
-.kit-cta-free {
+.kit-cta-free,
+.pack3-cta-btn,
+.bundle-cta-btn {
   flex: 0 0 auto;
   white-space: nowrap;
+}
+
+.kit-cta-bundle {
+  border-color: #3d6ea8;
+  background: #132033;
+}
+
+.store-banner {
+  margin: 8px 0 18px;
+}
+
+.store-banner h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.store-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.store-grid .kit-cta {
+  margin-top: 0;
+  height: 100%;
+  align-items: stretch;
+  flex-direction: column;
+}
+
+.store-grid .kit-cta .btn {
+  width: 100%;
+}
+
+.store-grid .kit-cta-bundle {
+  grid-column: 1 / -1;
+}
+
+.settlement-fields {
+  margin-bottom: 16px;
+}
+
+#panel-settlement h3 {
+  margin: 16px 0 8px;
+  font-size: 15px;
+}
+
+.footer-devclean {
+  color: var(--muted);
 }
 
 .kit-cta-actions {
@@ -773,12 +823,14 @@ a.btn {
   .kit-cta-btn,
   .script-cta-btn,
   .kit-cta-free,
+  .pack3-cta-btn,
+  .bundle-cta-btn,
   .kit-cta-actions {
     width: 100%;
     white-space: normal;
   }
 
-  .cause-grid, .offer-grid {
+  .cause-grid, .offer-grid, .store-grid {
     grid-template-columns: 1fr;
   }
 

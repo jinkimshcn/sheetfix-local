@@ -33,7 +33,10 @@ describe('static SEO guide pages', () => {
       assert.match(html, /utm_medium=seo_guide/);
       assert.match(html, new RegExp(`utm_campaign=${guide.slug}`));
       assert.match(html, /target="_blank" rel="noopener noreferrer"/);
-      assert.equal((html.match(/target="_blank"/g) || []).length, 2);
+      assert.equal((html.match(/target="_blank"/g) || []).length, 5);
+      assert.match(html, /utm_campaign=pack3_settlement/);
+      assert.match(html, /utm_campaign=all_in_one_bundle/);
+      assert.match(html, /https:\/\/devclean-local\.apps\.grok\.bot/);
       assert.equal(/fonts\.googleapis|googletagmanager|google-analytics|gtag\(/i.test(html), false);
       assert.equal(/<script[^>]+src="https?:/i.test(html), false);
 
@@ -61,10 +64,16 @@ describe('static SEO guide pages', () => {
         assert.match(html, /sheets-na-query-cheatsheet-free/);
         if (guide.pack === 'script') assert.match(html, /apps-script-zero-cost-automation-pack/);
         else assert.match(html, /sheets-error-query-fix-kit/);
+        assert.match(html, /sheets-ops-settlement-dashboard-pack/);
+        assert.match(html, /sheets-all-in-one-bundle/);
+        assert.match(html, /Save \$12/);
       } else {
         assert.match(html, /workflowkr-na-cheatsheet-free/);
         if (guide.pack === 'script') assert.match(html, /workflowkr-apps-script-automation-pack/);
         else assert.match(html, /workflowkr-sheets-automation-pack/);
+        assert.match(html, /workflowkr-ops-settlement-dashboard-pack/);
+        assert.match(html, /workflowkr-all-in-one-bundle/);
+        assert.match(html, /\$9\.80/);
       }
     }
   });
