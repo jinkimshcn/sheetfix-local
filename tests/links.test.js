@@ -20,6 +20,7 @@ function htmlFiles() {
 function localTarget(fromFile, href) {
   if (!href || href.startsWith('mailto:') || href.startsWith('data:') || href.startsWith('blob:')) return null;
   if (href.startsWith('https://jinkim6.gumroad.com/')) return null;
+  if (href.startsWith('https://devclean-local.apps.grok.bot')) return null;
   if (href.startsWith(`${SITE}/`) || href === SITE || href === `${SITE}/` || href.startsWith(`${SITE}?`)) {
     const path = href.slice(SITE.length).split('?')[0].split('#')[0] || '/';
     return sitePathToFile(path);

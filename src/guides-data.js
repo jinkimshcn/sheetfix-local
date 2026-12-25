@@ -1,18 +1,43 @@
+import { DEVCLEAN_HREF, STORE } from './lib/store.js';
+
 export const SITE = 'https://jinkimshcn.github.io/sheetfix-local';
+export { DEVCLEAN_HREF };
 
 export const FREE_PACK = {
-  en: 'https://jinkim6.gumroad.com/l/sheets-na-query-cheatsheet-free',
-  ko: 'https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free'
+  en: STORE.free.en.href,
+  ko: STORE.free.ko.href
 };
 
 export const PAID_PACK = {
   formula: {
-    en: { href: 'https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit', price: '$12' },
-    ko: { href: 'https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack', price: '$9.90' }
+    en: { href: STORE.formula.en.href, price: STORE.formula.en.price },
+    ko: { href: STORE.formula.ko.href, price: STORE.formula.ko.price }
   },
   script: {
-    en: { href: 'https://jinkim6.gumroad.com/l/apps-script-zero-cost-automation-pack', price: '$14' },
-    ko: { href: 'https://jinkim6.gumroad.com/l/workflowkr-apps-script-automation-pack', price: '$11.90' }
+    en: { href: STORE.script.en.href, price: STORE.script.en.price },
+    ko: { href: STORE.script.ko.href, price: STORE.script.ko.price }
+  }
+};
+
+export const PACK3 = {
+  en: { href: STORE.pack3.en.href, price: STORE.pack3.en.price, title: STORE.pack3.en.title },
+  ko: { href: STORE.pack3.ko.href, price: STORE.pack3.ko.price, title: STORE.pack3.ko.title }
+};
+
+export const BUNDLE = {
+  en: {
+    href: STORE.bundle.en.href,
+    price: STORE.bundle.en.price,
+    save: STORE.bundle.en.save,
+    compare: STORE.bundle.en.compare,
+    title: STORE.bundle.en.title
+  },
+  ko: {
+    href: STORE.bundle.ko.href,
+    price: STORE.bundle.ko.price,
+    save: STORE.bundle.ko.save,
+    compare: STORE.bundle.ko.compare,
+    title: STORE.bundle.ko.title
   }
 };
 

@@ -4,9 +4,9 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="google-site-verification" content="mxK98tR5WlJCBDQMYTrxXlJ8VPRVt_---oWSYVXvLMU" />
-    <title>SheetFix Local · CSV 한글 깨짐 복구, 시트 클리너, CSV JSON 변환, 수식 QUERY 오류 진단, Apps Script 코드 생성기 | Fix garbled CSV, convert CSV JSON, fix formula QUERY errors, generate Apps Script</title>
-    <meta name="description" content="브라우저에서만 처리하는 CSV·수식·Apps Script 도구. Excel 한글 깨짐, 앞자리 0, 구분자 오류, CSV JSON 변환, VLOOKUP #N/A, Google Sheets QUERY 오류 진단, 구글시트 Apps Script 코드 생성. Browser-only CSV encoding fixer, sheet cleaner, converter, formula QUERY fixer, and Apps Script generator. Files never leave your device." />
-    <meta name="keywords" content="CSV, Excel, Google Sheets, QUERY, VLOOKUP, Apps Script, Google Apps Script, #N/A, #VALUE!, #REF!, #DIV/0!, #NAME?, formula fixer, 수식 오류, QUERY 오류, CSV 한글 깨짐, Apps Script 코드 생성기" />
+    <title>SheetFix Local · CSV 한글 깨짐 복구, 시트 클리너, CSV JSON 변환, 수식 QUERY 오류 진단, Apps Script 코드 생성기, 정산·예산 수식 생성기 | Fix garbled CSV, convert CSV JSON, fix formula QUERY errors, generate Apps Script, build settlement formulas</title>
+    <meta name="description" content="브라우저에서만 처리하는 CSV·수식·Apps Script·정산 도구. Excel 한글 깨짐, 앞자리 0, 구분자 오류, CSV JSON 변환, VLOOKUP #N/A, Google Sheets QUERY 오류 진단, 구글시트 Apps Script 코드 생성, 정산·예산 수식 생성. Browser-only CSV encoding fixer, sheet cleaner, converter, formula QUERY fixer, Apps Script generator, and settlement formula generator. Files never leave your device." />
+    <meta name="keywords" content="CSV, Excel, Google Sheets, QUERY, VLOOKUP, Apps Script, Google Apps Script, SUMIFS, 정산 수식, 예산 수식, #N/A, #VALUE!, #REF!, #DIV/0!, #NAME?, formula fixer, 수식 오류, QUERY 오류, CSV 한글 깨짐, Apps Script 코드 생성기, 정산 예산 수식 생성기" />
     <meta name="robots" content="index,follow" />
     <meta name="theme-color" content="#0b0d11" />
     <link rel="canonical" href="https://jinkimshcn.github.io/sheetfix-local/" />
@@ -15,13 +15,13 @@
     <link rel="alternate" hreflang="x-default" href="https://jinkimshcn.github.io/sheetfix-local/" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://jinkimshcn.github.io/sheetfix-local/" />
-    <meta property="og:title" content="SheetFix Local · CSV 복구, 시트 정리, 수식 QUERY 오류 진단, Apps Script 코드 생성 | Fix CSV issues, formula QUERY errors, and generate Apps Script" />
-    <meta property="og:description" content="파일을 서버에 올리지 않고 브라우저에서 CSV 인코딩, 시트 정리, CSV JSON 변환, 수식·QUERY 오류 진단, Apps Script 코드 생성을 처리합니다. Fix encodings, clean sheets, convert CSV JSON, diagnose formula errors, and generate Apps Script entirely in the browser." />
+    <meta property="og:title" content="SheetFix Local · CSV 복구, 시트 정리, 수식 QUERY 오류 진단, Apps Script·정산 수식 생성 | Fix CSV issues, formula QUERY errors, generate Apps Script and settlement formulas" />
+    <meta property="og:description" content="파일을 서버에 올리지 않고 브라우저에서 CSV 인코딩, 시트 정리, CSV JSON 변환, 수식·QUERY 오류 진단, Apps Script 코드 생성, 정산·예산 수식 생성을 처리합니다. Fix encodings, clean sheets, convert CSV JSON, diagnose formula errors, and generate Apps Script plus settlement formulas entirely in the browser." />
     <meta property="og:locale" content="ko_KR" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="SheetFix Local · Fix garbled CSV, clean sheets, convert CSV JSON, diagnose QUERY errors, generate Apps Script" />
-    <meta name="twitter:description" content="100% browser-local CSV encoding fixer, sheet cleaner, CSV JSON converter, formula QUERY fixer, and Apps Script generator. 파일이 서버로 전송되지 않습니다." />
+    <meta name="twitter:title" content="SheetFix Local · Fix garbled CSV, clean sheets, convert CSV JSON, diagnose QUERY errors, generate Apps Script and settlement formulas" />
+    <meta name="twitter:description" content="100% browser-local CSV encoding fixer, sheet cleaner, CSV JSON converter, formula QUERY fixer, Apps Script generator, and settlement formula generator. 파일이 서버로 전송되지 않습니다." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles.css" />
     <noscript>
@@ -44,7 +44,7 @@
             "operatingSystem": "Any",
             "browserRequirements": "Requires JavaScript",
             "inLanguage": ["ko", "en"],
-            "description": "Browser-local CSV encoding fixer, sheet cleaner, CSV JSON TSV converter, formula QUERY fixer, and Apps Script generator. Recover garbled Excel CSV, keep identifier text, fix delimiters, diagnose VLOOKUP and QUERY errors, generate Google Apps Script, and convert files without uploading them.",
+            "description": "Browser-local CSV encoding fixer, sheet cleaner, CSV JSON TSV converter, formula QUERY fixer, Apps Script generator, and settlement formula generator. Recover garbled Excel CSV, keep identifier text, fix delimiters, diagnose VLOOKUP and QUERY errors, generate Google Apps Script, build SUMIFS settlement formulas, and convert files without uploading them.",
             "url": "https://jinkimshcn.github.io/sheetfix-local/",
             "featureList": [
               "CSV encoding recovery for UTF-8, EUC-KR/CP949, Shift-JIS, GBK/GB18030, and Windows-1252",
@@ -53,6 +53,7 @@
               "CSV JSON TSV conversion with comma, semicolon, and tab delimiter detection",
               "Formula and QUERY error diagnosis for #N/A, #VALUE!, #REF!, #DIV/0!, #NAME?, and Google Sheets QUERY syntax",
               "Google Apps Script V8 generator for form email alerts, status webhooks, KPI digests, overdue reminders, and weekly Drive backups",
+              "Settlement and budget formula generator for SUMIFS monthly rollups, platform fees, VAT, withholding, budget variance flags, and month-over-month growth",
               "100% client-side processing with no file upload"
             ],
             "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
@@ -138,6 +139,15 @@
               },
               {
                 "@type": "Question",
+                "name": "정산·예산 수식 생성기는 시트 데이터를 서버로 보내나요",
+                "inLanguage": "ko",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "정산·예산 수식 생성기는 시트 이름, 열 범위, 수수료율, 세율만 이 탭 안에서 읽어 SUMIFS, IFERROR, INDEX MATCH, ROUND, EOMONTH 수식을 만듭니다. 거래 금액이나 파일을 업로드하지 않으며 외부 API와 계정 로그인이 없습니다"
+                }
+              },
+              {
+                "@type": "Question",
                 "name": "Why does Excel garble UTF-8 CSV files",
                 "inLanguage": "en",
                 "acceptedAnswer": {
@@ -207,6 +217,15 @@
                   "@type": "Answer",
                   "text": "The Apps Script Generator reads only the sheet name, email, and status values you type, then builds Google Apps Script V8 code in this tab. Copy Code and Download .gs use a local Blob. There is no upload, external API, or account login"
                 }
+              },
+              {
+                "@type": "Question",
+                "name": "Does the settlement formula generator upload sheet data",
+                "inLanguage": "en",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "The Settlement and Budget Formula Generator reads only the sheet name, column ranges, fee rate, and tax rate you type, then builds SUMIFS, IFERROR, INDEX MATCH, ROUND, and EOMONTH formulas in this tab. It never uploads transactions or files, and there is no external API or account login"
+                }
               }
             ]
           }
@@ -232,7 +251,54 @@
     <main class="wrap">
       <section class="hero">
         <h1 data-i18n="brand">SheetFix Local</h1>
-        <p data-i18n="tagline">Excel과 시트에서 깨진 CSV와 수식 오류를 고치고 Apps Script 코드를 브라우저에서 바로 만듭니다</p>
+        <p data-i18n="tagline">Excel과 시트에서 깨진 CSV와 수식 오류를 고치고 Apps Script와 정산·예산 수식을 브라우저에서 바로 만듭니다</p>
+      </section>
+
+      <section class="store-banner" id="store-banner" aria-labelledby="store-banner-title">
+        <h2 id="store-banner-title" data-i18n="storeTitle">무료 스타터부터 올인원 번들까지</h2>
+        <p class="lead" data-i18n="storeLead">무료 $0+ 스타터 팩, 개별 유료 키트, Pack #3, 그리고 할인이 적용된 올인원 번들을 고를 수 있습니다</p>
+        <div class="store-grid">
+          <aside class="kit-cta">
+            <div class="kit-cta-copy">
+              <p class="kit-cta-kicker" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</p>
+              <h3 data-i18n="storeFreeTitle">무료 스타터 팩 ($0+)</h3>
+              <p data-i18n="storeFreeBody">#N/A와 QUERY 점검 항목을 바로 복사할 수 있습니다</p>
+            </div>
+            <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=starter_pack" target="_blank" rel="noopener noreferrer" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
+          </aside>
+          <aside class="kit-cta">
+            <div class="kit-cta-copy">
+              <p class="kit-cta-kicker" data-i18n="kitKicker">유료 디지털 키트</p>
+              <h3 data-i18n="storePack1Title">시트 오류 해결 팩 ($9.90)</h3>
+              <p data-i18n="storePack1Body">검증된 라이브 수식 252개, 유료 애드온 없음</p>
+            </div>
+            <a class="btn kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=error_fix_kit" target="_blank" rel="noopener noreferrer" data-i18n="kitCta">전체 자동화 팩 받기 ($9.90)</a>
+          </aside>
+          <aside class="kit-cta">
+            <div class="kit-cta-copy">
+              <p class="kit-cta-kicker" data-i18n="kitKicker">유료 디지털 키트</p>
+              <h3 data-i18n="storePack2Title">Apps Script 자동화 팩 ($11.90)</h3>
+              <p data-i18n="storePack2Body">알림, 웹훅, KPI 리포트, 독촉 메일, 주간 백업 코드 10종</p>
+            </div>
+            <a class="btn script-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-apps-script-automation-pack?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=apps_script_pack" target="_blank" rel="noopener noreferrer" data-i18n="scriptKitCta">완성 코드 10종 받기 ($11.90)</a>
+          </aside>
+          <aside class="kit-cta">
+            <div class="kit-cta-copy">
+              <p class="kit-cta-kicker" data-i18n="pack3Kicker">Pack #3 정산 대시보드</p>
+              <h3 data-i18n="storePack3Title">Pack #3 정산·KPI 대시보드 ($12.90)</h3>
+              <p data-i18n="storePack3Body">월별 KPI, 거래처 정산, 예산 대비 실적 6탭 워크북</p>
+            </div>
+            <a class="btn pack3-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-ops-settlement-dashboard-pack?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=pack3_settlement" target="_blank" rel="noopener noreferrer" data-i18n="pack3Cta">Pack #3 받기 ($12.90)</a>
+          </aside>
+          <aside class="kit-cta kit-cta-bundle">
+            <div class="kit-cta-copy">
+              <p class="kit-cta-kicker" data-i18n="bundleKicker">올인원 번들</p>
+              <h3 data-i18n="storeBundleTitle">올인원 번들 ($24.90)</h3>
+              <p data-i18n="storeBundleBody">3팩을 한 번에. 개별 구매 대비 $9.80 절약</p>
+            </div>
+            <a class="btn btn-primary bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=all_in_one_bundle" target="_blank" rel="noopener noreferrer" data-i18n="bundleCta">올인원 번들 받기 ($24.90)</a>
+          </aside>
+        </div>
       </section>
 
       <div id="tool">
@@ -242,6 +308,7 @@
         <button class="tab" id="tab-converter" role="tab" aria-selected="false" aria-controls="panel-converter" data-i18n="tabConverter">CSV ↔ JSON 변환기</button>
         <button class="tab" id="tab-formula" role="tab" aria-selected="false" aria-controls="panel-formula" data-i18n="tabFormula">수식·QUERY 오류 진단기</button>
         <button class="tab" id="tab-apps-script" role="tab" aria-selected="false" aria-controls="panel-apps-script" data-i18n="tabAppsScript">Apps Script 코드 생성기</button>
+        <button class="tab" id="tab-settlement" role="tab" aria-selected="false" aria-controls="panel-settlement" data-i18n="tabSettlement">정산·예산 수식 생성기</button>
       </div>
 
       <section class="panel active" id="panel-encoding" role="tabpanel" aria-labelledby="tab-encoding">
@@ -299,8 +366,10 @@
             <p data-i18n="kitBody">6탭 Excel·Google Sheets 문제 해결과 자동화 팩 (검증된 라이브 수식 252개, 유료 애드온 없음)</p>
           </div>
           <div class="kit-cta-actions">
-            <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free" target="_blank" rel="noopener noreferrer" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
-            <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack" target="_blank" rel="noopener noreferrer" data-i18n="kitCta">전체 자동화 팩 받기 ($9.90)</a>
+            <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=starter_pack" target="_blank" rel="noopener noreferrer" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
+            <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=error_fix_kit" target="_blank" rel="noopener noreferrer" data-i18n="kitCta">전체 자동화 팩 받기 ($9.90)</a>
+            <a class="btn pack3-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-ops-settlement-dashboard-pack?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=pack3_settlement" target="_blank" rel="noopener noreferrer" data-i18n="pack3Cta">Pack #3 받기 ($12.90)</a>
+            <a class="btn bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=all_in_one_bundle" target="_blank" rel="noopener noreferrer" data-i18n="bundleCta">올인원 번들 받기 ($24.90)</a>
           </div>
         </aside>
       </section>
@@ -356,8 +425,10 @@
             <p data-i18n="kitBody">6탭 Excel·Google Sheets 문제 해결과 자동화 팩 (검증된 라이브 수식 252개, 유료 애드온 없음)</p>
           </div>
           <div class="kit-cta-actions">
-            <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free" target="_blank" rel="noopener noreferrer" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
-            <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack" target="_blank" rel="noopener noreferrer" data-i18n="kitCta">전체 자동화 팩 받기 ($9.90)</a>
+            <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=starter_pack" target="_blank" rel="noopener noreferrer" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
+            <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=error_fix_kit" target="_blank" rel="noopener noreferrer" data-i18n="kitCta">전체 자동화 팩 받기 ($9.90)</a>
+            <a class="btn pack3-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-ops-settlement-dashboard-pack?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=pack3_settlement" target="_blank" rel="noopener noreferrer" data-i18n="pack3Cta">Pack #3 받기 ($12.90)</a>
+            <a class="btn bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=all_in_one_bundle" target="_blank" rel="noopener noreferrer" data-i18n="bundleCta">올인원 번들 받기 ($24.90)</a>
           </div>
         </aside>
       </section>
@@ -426,8 +497,10 @@
             <p data-i18n="kitBody">6탭 Excel·Google Sheets 문제 해결과 자동화 팩 (검증된 라이브 수식 252개, 유료 애드온 없음)</p>
           </div>
           <div class="kit-cta-actions">
-            <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free" target="_blank" rel="noopener noreferrer" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
-            <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack" target="_blank" rel="noopener noreferrer" data-i18n="kitCta">전체 자동화 팩 받기 ($9.90)</a>
+            <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=starter_pack" target="_blank" rel="noopener noreferrer" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
+            <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=error_fix_kit" target="_blank" rel="noopener noreferrer" data-i18n="kitCta">전체 자동화 팩 받기 ($9.90)</a>
+            <a class="btn pack3-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-ops-settlement-dashboard-pack?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=pack3_settlement" target="_blank" rel="noopener noreferrer" data-i18n="pack3Cta">Pack #3 받기 ($12.90)</a>
+            <a class="btn bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=all_in_one_bundle" target="_blank" rel="noopener noreferrer" data-i18n="bundleCta">올인원 번들 받기 ($24.90)</a>
           </div>
         </aside>
       </section>
@@ -480,8 +553,10 @@
             <p data-i18n="kitBody">6탭 Excel·Google Sheets 문제 해결과 자동화 팩 (검증된 라이브 수식 252개, 유료 애드온 없음)</p>
           </div>
           <div class="kit-cta-actions">
-            <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free" target="_blank" rel="noopener noreferrer" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
-            <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack" target="_blank" rel="noopener noreferrer" data-i18n="kitCta">전체 자동화 팩 받기 ($9.90)</a>
+            <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=starter_pack" target="_blank" rel="noopener noreferrer" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
+            <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=error_fix_kit" target="_blank" rel="noopener noreferrer" data-i18n="kitCta">전체 자동화 팩 받기 ($9.90)</a>
+            <a class="btn pack3-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-ops-settlement-dashboard-pack?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=pack3_settlement" target="_blank" rel="noopener noreferrer" data-i18n="pack3Cta">Pack #3 받기 ($12.90)</a>
+            <a class="btn bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=all_in_one_bundle" target="_blank" rel="noopener noreferrer" data-i18n="bundleCta">올인원 번들 받기 ($24.90)</a>
           </div>
         </aside>
       </section>
@@ -555,8 +630,115 @@
             <p data-i18n="scriptKitBody">구글폼 알림, 웹훅, KPI 리포트, 독촉 메일, 주간 백업을 포함한 완성 코드 10종</p>
           </div>
           <div class="kit-cta-actions">
-            <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free" target="_blank" rel="noopener noreferrer" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
-            <a class="btn btn-primary script-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-apps-script-automation-pack" target="_blank" rel="noopener noreferrer" data-i18n="scriptKitCta">완성 코드 10종 받기 ($11.90)</a>
+            <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=starter_pack" target="_blank" rel="noopener noreferrer" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
+            <a class="btn btn-primary script-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-apps-script-automation-pack?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=apps_script_pack" target="_blank" rel="noopener noreferrer" data-i18n="scriptKitCta">완성 코드 10종 받기 ($11.90)</a>
+            <a class="btn pack3-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-ops-settlement-dashboard-pack?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=pack3_settlement" target="_blank" rel="noopener noreferrer" data-i18n="pack3Cta">Pack #3 받기 ($12.90)</a>
+            <a class="btn bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=all_in_one_bundle" target="_blank" rel="noopener noreferrer" data-i18n="bundleCta">올인원 번들 받기 ($24.90)</a>
+          </div>
+        </aside>
+      </section>
+
+      <section class="panel" id="panel-settlement" role="tabpanel" aria-labelledby="tab-settlement">
+        <h2 data-i18n="tabSettlement">정산·예산 수식 생성기</h2>
+        <p class="lead" data-i18n="settlementLead">시트 이름, 열, 수수료율과 세율을 넣으면 복사해서 바로 붙일 수 있는 Google Sheets 정산·예산 수식이 만들어집니다</p>
+        <div class="field">
+          <span class="stat-label" data-i18n="settlementTasks">정산 업무</span>
+          <div class="preset-row" id="settlement-tasks"></div>
+        </div>
+        <div class="grid-2 settlement-fields" style="margin-top:14px">
+          <div class="field" id="settlement-field-sheetName">
+            <label for="settlement-sheet-name" data-i18n="settlementSheetName">원장 시트 이름</label>
+            <input id="settlement-sheet-name" type="text" autocomplete="off" />
+          </div>
+          <div class="field" id="settlement-field-dateColumn">
+            <label for="settlement-date-column" data-i18n="settlementDateColumn">날짜 열</label>
+            <input id="settlement-date-column" type="text" autocomplete="off" />
+          </div>
+          <div class="field" id="settlement-field-categoryColumn">
+            <label for="settlement-category-column" data-i18n="settlementCategoryColumn">카테고리·채널 열</label>
+            <input id="settlement-category-column" type="text" autocomplete="off" />
+          </div>
+          <div class="field" id="settlement-field-amountColumn">
+            <label for="settlement-amount-column" data-i18n="settlementAmountColumn">금액 열</label>
+            <input id="settlement-amount-column" type="text" autocomplete="off" />
+          </div>
+          <div class="field" id="settlement-field-monthCell">
+            <label for="settlement-month-cell" data-i18n="settlementMonthCell">기준 월 셀</label>
+            <input id="settlement-month-cell" type="text" autocomplete="off" />
+          </div>
+          <div class="field" id="settlement-field-categoryCell">
+            <label for="settlement-category-cell" data-i18n="settlementCategoryCell">카테고리 기준 셀</label>
+            <input id="settlement-category-cell" type="text" autocomplete="off" />
+          </div>
+          <div class="field hidden" id="settlement-field-grossCell">
+            <label for="settlement-gross-cell" data-i18n="settlementGrossCell">총액 셀</label>
+            <input id="settlement-gross-cell" type="text" autocomplete="off" />
+          </div>
+          <div class="field hidden" id="settlement-field-feePercent">
+            <label for="settlement-fee-percent" data-i18n="settlementFeePercent">플랫폼 수수료 %</label>
+            <input id="settlement-fee-percent" type="text" inputmode="decimal" autocomplete="off" />
+          </div>
+          <div class="field hidden" id="settlement-field-vatPercent">
+            <label for="settlement-vat-percent" data-i18n="settlementVatPercent">부가세·판매세 %</label>
+            <input id="settlement-vat-percent" type="text" inputmode="decimal" autocomplete="off" />
+            <label class="check"><input id="settlement-vat-enabled" type="checkbox" checked /><span data-i18n="settlementVatToggle">부가세·판매세 포함</span></label>
+          </div>
+          <div class="field hidden" id="settlement-field-withholdingPercent">
+            <label for="settlement-withholding-percent" data-i18n="settlementWithholdingPercent">원천세 %</label>
+            <input id="settlement-withholding-percent" type="text" inputmode="decimal" autocomplete="off" />
+            <label class="check"><input id="settlement-withholding-enabled" type="checkbox" checked /><span data-i18n="settlementWithholdingToggle">원천세 3.3% 포함</span></label>
+          </div>
+          <div class="field hidden" id="settlement-field-roundDigits">
+            <label for="settlement-round-digits" data-i18n="settlementRoundDigits">반올림 자릿수</label>
+            <input id="settlement-round-digits" type="text" inputmode="numeric" autocomplete="off" />
+          </div>
+          <div class="field hidden" id="settlement-field-budgetCell">
+            <label for="settlement-budget-cell" data-i18n="settlementBudgetCell">예산 셀</label>
+            <input id="settlement-budget-cell" type="text" autocomplete="off" />
+          </div>
+          <div class="field hidden" id="settlement-field-actualCell">
+            <label for="settlement-actual-cell" data-i18n="settlementActualCell">실적 셀</label>
+            <input id="settlement-actual-cell" type="text" autocomplete="off" />
+          </div>
+          <div class="field hidden" id="settlement-field-watchPercent">
+            <label for="settlement-watch-percent" data-i18n="settlementWatchPercent">주의 기준 %</label>
+            <input id="settlement-watch-percent" type="text" inputmode="decimal" autocomplete="off" />
+          </div>
+          <div class="field hidden" id="settlement-field-dashboardSheet">
+            <label for="settlement-dashboard-sheet" data-i18n="settlementDashboardSheet">대시보드 시트 이름</label>
+            <input id="settlement-dashboard-sheet" type="text" autocomplete="off" />
+          </div>
+          <div class="field hidden" id="settlement-field-dashboardMonthColumn">
+            <label for="settlement-dashboard-month-column" data-i18n="settlementDashboardMonthColumn">대시보드 월 열</label>
+            <input id="settlement-dashboard-month-column" type="text" autocomplete="off" />
+          </div>
+          <div class="field hidden" id="settlement-field-dashboardValueColumn">
+            <label for="settlement-dashboard-value-column" data-i18n="settlementDashboardValueColumn">대시보드 값 열</label>
+            <input id="settlement-dashboard-value-column" type="text" autocomplete="off" />
+          </div>
+          <div class="field hidden" id="settlement-field-currentMonthCell">
+            <label for="settlement-current-month-cell" data-i18n="settlementCurrentMonthCell">이번 달 셀</label>
+            <input id="settlement-current-month-cell" type="text" autocomplete="off" />
+          </div>
+        </div>
+        <h3 data-i18n="generatedFormulas">생성된 수식</h3>
+        <div id="settlement-formulas"></div>
+        <div class="toolbar">
+          <button class="btn btn-primary" id="settlement-copy" type="button" data-i18n="copyFormulas">수식 복사</button>
+          <span class="ok hidden" id="settlement-copy-status"></span>
+        </div>
+        <h3 data-i18n="settlementChecklist">붙여 넣은 뒤 확인 순서</h3>
+        <ol class="steps" id="settlement-checklist"></ol>
+        <aside class="kit-cta" id="kit-cta-settlement" aria-labelledby="kit-cta-settlement-title">
+          <div class="kit-cta-copy">
+            <p class="kit-cta-kicker" data-i18n="pack3Kicker">Pack #3 정산 대시보드</p>
+            <h3 id="kit-cta-settlement-title" data-i18n="settlementKitTitle">실무 정산·예산·KPI 대시보드 자동화팩 ($12.90)</h3>
+            <p data-i18n="settlementKitBody">이 수식들을 6탭 완성 워크북으로 쓰려면 Pack #3 또는 올인원 번들을 확인하세요</p>
+          </div>
+          <div class="kit-cta-actions">
+            <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=starter_pack" target="_blank" rel="noopener noreferrer" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
+            <a class="btn btn-primary pack3-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-ops-settlement-dashboard-pack?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=pack3_settlement" target="_blank" rel="noopener noreferrer" data-i18n="pack3Cta">Pack #3 받기 ($12.90)</a>
+            <a class="btn bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix_local&amp;utm_medium=app_cta&amp;utm_campaign=all_in_one_bundle" target="_blank" rel="noopener noreferrer" data-i18n="bundleCta">올인원 번들 받기 ($24.90)</a>
           </div>
         </aside>
       </section>
@@ -573,6 +755,7 @@
             <a href="#guide-privacy-ko">로컬 변환</a>
             <a href="#guide-formula-ko">수식·QUERY 오류</a>
             <a href="#guide-apps-script-ko">Apps Script 생성</a>
+            <a href="#guide-settlement-ko">정산·예산 수식</a>
           </nav>
 
           <article id="guide-encoding-ko">
@@ -649,6 +832,18 @@
             </ol>
             <button class="btn btn-primary jump-btn" type="button" data-jump-tab="apps-script">위 도구에서 바로 해결하기</button>
           </article>
+
+          <article id="guide-settlement-ko">
+            <h3>월별 정산·예산 수식 만들기</h3>
+            <p>월 매출 합계, 플랫폼 수수료, 부가세 10%, 원천세 3.3%, 예산 대비 실적, 전월 대비 증감률은 SUMIFS, IFERROR, INDEX MATCH, ROUND, EOMONTH로 만들 수 있습니다. 시트 이름과 열만 바꿔도 같은 수식을 다른 원장에 붙일 수 있습니다</p>
+            <h4>정산·예산 수식 생성기로 만드는 순서</h4>
+            <ol class="steps">
+              <li>정산·예산 수식 생성기 탭에서 월별 합계, 실지급 정산, 예산 대비 실적, 전월 대비 중 하나를 고릅니다</li>
+              <li>원장 시트 이름, A:A 같은 열, 수수료율과 세율을 넣으면 수식과 설명이 바로 바뀝니다</li>
+              <li>수식 복사를 누른 뒤 Google Sheets에 붙여 넣고, 완성 6탭 워크북이 필요하면 Pack #3 또는 올인원 번들을 확인합니다</li>
+            </ol>
+            <button class="btn btn-primary jump-btn" type="button" data-jump-tab="settlement">위 도구에서 바로 해결하기</button>
+          </article>
         </div>
 
         <div class="guide hidden" id="guide-en" lang="en">
@@ -661,6 +856,7 @@
             <a href="#guide-privacy-en">Local conversion</a>
             <a href="#guide-formula-en">Formula and QUERY errors</a>
             <a href="#guide-apps-script-en">Apps Script generator</a>
+            <a href="#guide-settlement-en">Settlement formulas</a>
           </nav>
 
           <article id="guide-encoding-en">
@@ -737,6 +933,18 @@
             </ol>
             <button class="btn btn-primary jump-btn" type="button" data-jump-tab="apps-script">Try this in the tool above</button>
           </article>
+
+          <article id="guide-settlement-en">
+            <h3>Build monthly settlement and budget formulas</h3>
+            <p>Monthly revenue rollups, platform fees, VAT or sales tax, 3.3% withholding, budget-vs-actual flags, and month-over-month growth can be written with SUMIFS, IFERROR, INDEX MATCH, ROUND, and EOMONTH. Change the sheet name and columns to reuse the same formula on another ledger</p>
+            <h4>How to generate the formula in the browser</h4>
+            <ol class="steps">
+              <li>Open the Settlement & Budget Formula Generator tab and pick monthly rollup, net settlement, budget variance, or month-over-month growth</li>
+              <li>Fill in the ledger sheet name, columns such as A:A, the fee rate, and the tax rate, then watch the formula and explanation update</li>
+              <li>Click Copy formulas, paste into Google Sheets, and open Pack #3 or the All-in-One Bundle when you want the complete 6-tab workbook</li>
+            </ol>
+            <button class="btn btn-primary jump-btn" type="button" data-jump-tab="settlement">Try this in the tool above</button>
+          </article>
         </div>
 
         <div class="faq" id="faq-ko" lang="ko">
@@ -777,6 +985,10 @@
             <summary>Google Apps Script 코드는 서버로 전송되나요</summary>
             <p>Apps Script 코드 생성기는 시트 이름, 이메일, 상태 값 같은 입력만 이 탭 안에서 읽어 Google Apps Script V8 코드를 만듭니다. 코드 복사와 .gs 파일 받기도 Blob으로 처리하며 업로드, 외부 API, 계정 로그인이 없습니다</p>
           </details>
+          <details>
+            <summary>정산·예산 수식 생성기는 시트 데이터를 서버로 보내나요</summary>
+            <p>정산·예산 수식 생성기는 시트 이름, 열 범위, 수수료율, 세율만 이 탭 안에서 읽어 SUMIFS, IFERROR, INDEX MATCH, ROUND, EOMONTH 수식을 만듭니다. 거래 금액이나 파일을 업로드하지 않으며 외부 API와 계정 로그인이 없습니다</p>
+          </details>
         </div>
         <div class="faq hidden" id="faq-en" lang="en">
           <h2>FAQ</h2>
@@ -815,6 +1027,10 @@
           <details>
             <summary>Does the Apps Script generator upload my sheet details</summary>
             <p>The Apps Script Generator reads only the sheet name, email, and status values you type, then builds Google Apps Script V8 code in this tab. Copy Code and Download .gs use a local Blob. There is no upload, external API, or account login</p>
+          </details>
+          <details>
+            <summary>Does the settlement formula generator upload sheet data</summary>
+            <p>The Settlement and Budget Formula Generator reads only the sheet name, column ranges, fee rate, and tax rate you type, then builds SUMIFS, IFERROR, INDEX MATCH, ROUND, and EOMONTH formulas in this tab. It never uploads transactions or files, and there is no external API or account login</p>
           </details>
         </div>
 
@@ -870,7 +1086,7 @@
     </main>
 
     <footer class="footer">
-      <div class="wrap" data-i18n="footerNote">SheetFix Local은 WorkFlowKR, SheetFixHQ와 함께 쓰는 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다</div>
+      <div class="wrap"><span data-i18n="footerNote">SheetFix Local은 WorkFlowKR, SheetFixHQ와 함께 쓰는 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다</span> · <a class="footer-devclean" href="https://devclean-local.apps.grok.bot" target="_blank" rel="noopener noreferrer" data-i18n="footerDevClean">자매 무료 도구 DevClean Local</a></div>
     </footer>
     <script type="module" src="/src/main.js"></script>
   </body>

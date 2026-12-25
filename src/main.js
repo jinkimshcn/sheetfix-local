@@ -11,6 +11,14 @@ import {
   getAppsScriptTemplate,
   getAppsScriptTemplates
 } from './lib/apps-script.js';
+import {
+  SETTLEMENT_FIELD_IDS,
+  generateSettlementFormulas,
+  getSettlementDefaults,
+  getSettlementTask,
+  getSettlementTasks
+} from './lib/settlement.js';
+import { storeHref } from './lib/store.js';
 import { GARBLED_KOREAN_CSV_CP949, getCleanerSample, getConverterSample } from './lib/samples.js';
 
 const MAX_BYTES = 20 * 1024 * 1024;
@@ -41,6 +49,10 @@ const state = {
   appsScript: {
     templateId: 'form-email',
     result: null
+  },
+  settlement: {
+    taskId: 'rollup',
+    result: null
   }
 };
 
@@ -67,13 +79,19 @@ function applyI18n() {
     if (dict[key]) node.setAttribute('placeholder', dict[key]);
   });
   document.querySelectorAll('.kit-cta-btn').forEach((node) => {
-    if (dict.kitHref) node.setAttribute('href', dict.kitHref);
+    node.setAttribute('href', storeHref('formula', state.lang, 'app_cta'));
   });
   document.querySelectorAll('.script-cta-btn').forEach((node) => {
-    if (dict.scriptKitHref) node.setAttribute('href', dict.scriptKitHref);
+    node.setAttribute('href', storeHref('script', state.lang, 'app_cta'));
   });
   document.querySelectorAll('.kit-cta-free').forEach((node) => {
-    if (dict.freeKitHref) node.setAttribute('href', dict.freeKitHref);
+    node.setAttribute('href', storeHref('free', state.lang, 'app_cta'));
+  });
+  document.querySelectorAll('.pack3-cta-btn').forEach((node) => {
+    node.setAttribute('href', storeHref('pack3', state.lang, 'app_cta'));
+  });
+  document.querySelectorAll('.bundle-cta-btn').forEach((node) => {
+    node.setAttribute('href', storeHref('bundle', state.lang, 'app_cta'));
   });
 
   $('lang-toggle').setAttribute('aria-label', dict.langSwitchAria);
@@ -87,11 +105,13 @@ function applyI18n() {
   fillEncodingSelect();
   fillFormulaPresets();
   fillAppsScriptTemplates();
+  fillSettlementTasks();
   refreshEncodingView();
   refreshCleanerView();
   refreshConverterView();
   refreshFormulaView();
   refreshAppsScriptView();
+  refreshSettlementView();
 }
 
 function setMeta(name, content, attr = 'name') {
@@ -112,7 +132,7 @@ function fillEncodingSelect() {
   select.value = current;
 }
 
-const TOOL_TABS = ['encoding', 'cleaner', 'converter', 'formula', 'apps-script'];
+const TOOL_TABS = ['encoding', 'cleaner', 'converter', 'formula', 'apps-script', 'settlement'];
 
 function detectInitialTab() {
   const tab = new URLSearchParams(window.location.search).get('tab');
@@ -462,6 +482,129 @@ function refreshAppsScriptView() {
   }
 }
 
+const SETTLEMENT_FIELD_INPUTS = {
+  sheetName: 'settlement-sheet-name',
+  dateColumn: 'settlement-date-column',
+  categoryColumn: 'settlement-category-column',
+  amountColumn: 'settlement-amount-column',
+  monthCell: 'settlement-month-cell',
+  categoryCell: 'settlement-category-cell',
+  grossCell: 'settlement-gross-cell',
+  feePercent: 'settlement-fee-percent',
+  vatPercent: 'settlement-vat-percent',
+  withholdingPercent: 'settlement-withholding-percent',
+  budgetCell: 'settlement-budget-cell',
+  actualCell: 'settlement-actual-cell',
+  watchPercent: 'settlement-watch-percent',
+  dashboardSheet: 'settlement-dashboard-sheet',
+  dashboardMonthColumn: 'settlement-dashboard-month-column',
+  dashboardValueColumn: 'settlement-dashboard-value-column',
+  currentMonthCell: 'settlement-current-month-cell',
+  roundDigits: 'settlement-round-digits'
+};
+
+function fillSettlementTasks() {
+  const container = $('settlement-tasks');
+  if (!container) return;
+  container.replaceChildren();
+  for (const task of getSettlementTasks(state.lang)) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'preset-btn';
+    button.dataset.settlementTask = task.id;
+    button.textContent = task.label;
+    button.setAttribute('aria-pressed', state.settlement.taskId === task.id ? 'true' : 'false');
+    button.addEventListener('click', () => selectSettlementTask(task.id));
+    container.append(button);
+  }
+}
+
+function hideCopyStatuses() {
+  document.querySelectorAll('.ok').forEach((node) => {
+    node.classList.add('hidden');
+    node.textContent = '';
+  });
+}
+
+function selectSettlementTask(id) {
+  state.settlement.taskId = getSettlementTask(id).id;
+  hideCopyStatuses();
+  fillSettlementTasks();
+  refreshSettlementView();
+}
+
+function readSettlementInputs() {
+  const inputs = {};
+  for (const field of SETTLEMENT_FIELD_IDS) {
+    const node = $(SETTLEMENT_FIELD_INPUTS[field]);
+    inputs[field] = node ? node.value : '';
+  }
+  inputs.vatEnabled = $('settlement-vat-enabled') ? $('settlement-vat-enabled').checked : true;
+  inputs.withholdingEnabled = $('settlement-withholding-enabled')
+    ? $('settlement-withholding-enabled').checked
+    : state.lang === 'ko';
+  return inputs;
+}
+
+function applySettlementDefaults(lang, { overwrite = false, previousLang = null } = {}) {
+  const nextDefaults = getSettlementDefaults(lang);
+  const previousDefaults = previousLang ? getSettlementDefaults(previousLang) : null;
+  for (const field of SETTLEMENT_FIELD_IDS) {
+    const node = $(SETTLEMENT_FIELD_INPUTS[field]);
+    if (!node) continue;
+    if (overwrite || !node.value.trim()) {
+      node.value = nextDefaults[field];
+      continue;
+    }
+    if (previousDefaults && node.value === previousDefaults[field]) {
+      node.value = nextDefaults[field];
+    }
+  }
+  const vatToggle = $('settlement-vat-enabled');
+  const withholdingToggle = $('settlement-withholding-enabled');
+  if (vatToggle && (overwrite || (previousDefaults && vatToggle.checked === previousDefaults.vatEnabled))) {
+    vatToggle.checked = nextDefaults.vatEnabled;
+  }
+  if (
+    withholdingToggle &&
+    (overwrite || (previousDefaults && withholdingToggle.checked === previousDefaults.withholdingEnabled))
+  ) {
+    withholdingToggle.checked = nextDefaults.withholdingEnabled;
+  }
+}
+
+function refreshSettlementView() {
+  if (!$('settlement-formulas')) return;
+  const task = getSettlementTask(state.settlement.taskId);
+  for (const field of SETTLEMENT_FIELD_IDS) {
+    const wrap = $(`settlement-field-${field}`);
+    if (wrap) wrap.classList.toggle('hidden', !task.fields.includes(field));
+  }
+  const result = generateSettlementFormulas(task.id, readSettlementInputs(), state.lang);
+  state.settlement.result = result;
+  $('settlement-formulas').replaceChildren();
+  for (const item of result.formulas) {
+    const card = document.createElement('div');
+    card.className = 'fix-card';
+    const label = document.createElement('span');
+    label.className = 'stat-label';
+    label.textContent = item.label;
+    const pre = document.createElement('pre');
+    pre.textContent = item.formula;
+    const explanation = document.createElement('p');
+    explanation.className = 'lead';
+    explanation.textContent = item.explanation;
+    card.append(label, pre, explanation);
+    $('settlement-formulas').append(card);
+  }
+  $('settlement-checklist').replaceChildren();
+  for (const step of result.checklist) {
+    const item = document.createElement('li');
+    item.textContent = step;
+    $('settlement-checklist').append(item);
+  }
+}
+
 async function copyText(text, statusNode) {
   try {
     await navigator.clipboard.writeText(text);
@@ -520,6 +663,8 @@ function bindUi() {
       $('formula-input').value = getFormulaPreset(state.lang, state.formula.presetId);
     }
     applyAppsScriptDefaults(state.lang, { previousLang: previous });
+    applySettlementDefaults(state.lang, { previousLang: previous });
+    hideCopyStatuses();
     applyI18n();
   });
 
@@ -528,6 +673,7 @@ function bindUi() {
   $('tab-converter').addEventListener('click', () => setTab('converter'));
   $('tab-formula').addEventListener('click', () => setTab('formula'));
   $('tab-apps-script').addEventListener('click', () => setTab('apps-script'));
+  $('tab-settlement').addEventListener('click', () => setTab('settlement'));
 
   document.querySelectorAll('[data-jump-tab]').forEach((button) => {
     button.addEventListener('click', () => jumpToTool(button.getAttribute('data-jump-tab')));
@@ -656,6 +802,17 @@ function bindUi() {
     downloadText(state.appsScript.result.code, state.appsScript.result.filename, 'text/plain;charset=utf-8');
   });
 
+  for (const field of SETTLEMENT_FIELD_IDS) {
+    const node = $(SETTLEMENT_FIELD_INPUTS[field]);
+    if (node) node.addEventListener('input', refreshSettlementView);
+  }
+  $('settlement-vat-enabled').addEventListener('change', refreshSettlementView);
+  $('settlement-withholding-enabled').addEventListener('change', refreshSettlementView);
+  $('settlement-copy').addEventListener('click', () => {
+    if (!state.settlement.result) return;
+    copyText(state.settlement.result.copyText, $('settlement-copy-status'));
+  });
+
   $('converter-download').addEventListener('click', () => {
     if (!state.converter.result || !state.converter.result.ok) return;
     const format = $('converter-output-format').value;
@@ -690,6 +847,7 @@ function init() {
   state.lang = detectInitialLang();
   bindUi();
   applyAppsScriptDefaults(state.lang, { overwrite: true });
+  applySettlementDefaults(state.lang, { overwrite: true });
   applyI18n();
   const initialTab = detectInitialTab();
   if (initialTab) jumpToTool(initialTab);

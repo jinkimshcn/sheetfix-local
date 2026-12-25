@@ -1,7 +1,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FREE_PACK, GUIDES, PAID_PACK, SITE, getGuide } from '../src/guides-data.js';
+import { BUNDLE, DEVCLEAN_HREF, FREE_PACK, GUIDES, PACK3, PAID_PACK, SITE, getGuide } from '../src/guides-data.js';
+import { STORE, withUtm } from '../src/lib/store.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -14,11 +15,11 @@ function escapeHtml(value) {
 }
 
 function utm(href, slug) {
-  const url = new URL(href);
-  url.searchParams.set('utm_source', 'sheetfix_local');
-  url.searchParams.set('utm_medium', 'seo_guide');
-  url.searchParams.set('utm_campaign', slug);
-  return url.toString();
+  return withUtm(href, { medium: 'seo_guide', campaign: slug });
+}
+
+function productUtm(href, campaign) {
+  return withUtm(href, { medium: 'seo_guide', campaign });
 }
 
 function renderGuide(guide) {
@@ -26,8 +27,12 @@ function renderGuide(guide) {
   const canonical = `${SITE}/guides/${guide.slug}/`;
   const pair = getGuide(guide.pair);
   const paid = PAID_PACK[guide.pack][guide.lang];
+  const pack3 = PACK3[guide.lang];
+  const bundle = BUNDLE[guide.lang];
   const freeHref = utm(FREE_PACK[guide.lang], guide.slug);
   const paidHref = utm(paid.href, guide.slug);
+  const pack3Href = productUtm(pack3.href, STORE.pack3.campaign);
+  const bundleHref = productUtm(bundle.href, STORE.bundle.campaign);
   const homeHref = isKo ? '../../?lang=ko' : '../../?lang=en';
   const toolHref = `../../?tab=${guide.tab}&lang=${guide.lang}`;
   const copyLabel = isKo ? '복사' : 'Copy';
@@ -178,7 +183,7 @@ function renderGuide(guide) {
           </ul>
         </section>
         <section class="guide-offer" id="guide-offer">
-          <h2>${isKo ? '무료 스타터 팩과 유료 팩' : 'Free starter pack and paid kit'}</h2>
+          <h2>${isKo ? '무료 스타터 팩, 개별 키트, 올인원 번들' : 'Free starter pack, individual kits, and the All-in-One Bundle'}</h2>
           <div class="offer-grid">
             <aside class="kit-cta">
               <div class="kit-cta-copy">
@@ -196,12 +201,28 @@ function renderGuide(guide) {
               </div>
               <a class="btn btn-primary kit-cta-btn" href="${paidHref}" target="_blank" rel="noopener noreferrer">${escapeHtml(guide.pack === 'script' ? (isKo ? `완성 코드 10종 받기 (${paid.price})` : `Get All 10 Scripts (${paid.price})`) : (isKo ? `전체 자동화 팩 받기 (${paid.price})` : `Get the Full Fix Kit (${paid.price})`))}</a>
             </aside>
+            <aside class="kit-cta">
+              <div class="kit-cta-copy">
+                <p class="kit-cta-kicker">${isKo ? 'Pack #3 정산 대시보드' : 'Pack #3 settlement dashboard'}</p>
+                <h3>${escapeHtml(pack3.title)}</h3>
+                <p>${isKo ? '원화·부가세 10%·원천세 3.3%를 반영한 6탭 정산 워크북 (살아 있는 수식 574개, 오류 0건)' : '6-tab settlement workbook with 574 live formulas and 0 errors'}</p>
+              </div>
+              <a class="btn pack3-cta-btn" href="${pack3Href}" target="_blank" rel="noopener noreferrer">${isKo ? `Pack #3 받기 (${pack3.price})` : `Get Pack #3 (${pack3.price})`}</a>
+            </aside>
+            <aside class="kit-cta kit-cta-bundle">
+              <div class="kit-cta-copy">
+                <p class="kit-cta-kicker">${isKo ? '올인원 번들' : 'All-in-One Bundle'}</p>
+                <h3>${escapeHtml(bundle.title)}</h3>
+                <p>${isKo ? `오류 해결 + Apps Script 자동화 + 실무 정산·KPI 대시보드 3팩. 개별 합계 ${bundle.compare}` : `Error Fix Kit + Apps Script Automation + Settlement & KPI Dashboard. Bought separately: ${bundle.compare}`}</p>
+              </div>
+              <a class="btn btn-primary bundle-cta-btn" href="${bundleHref}" target="_blank" rel="noopener noreferrer">${isKo ? `올인원 번들 받기 (${bundle.price})` : `Get the All-in-One Bundle (${bundle.price})`}</a>
+            </aside>
           </div>
         </section>
       </article>
     </main>
     <footer class="footer">
-      <div class="wrap">${isKo ? 'SheetFix Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다' : 'SheetFix Local is a browser-only utility. No uploads, accounts, or external APIs'}</div>
+      <div class="wrap">${isKo ? 'SheetFix Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다' : 'SheetFix Local is a browser-only utility. No uploads, accounts, or external APIs'} · <a class="footer-devclean" href="${DEVCLEAN_HREF}" target="_blank" rel="noopener noreferrer">${isKo ? '자매 무료 도구 DevClean Local' : 'Sister free utility DevClean Local'}</a></div>
     </footer>
     <script>
       document.querySelectorAll('[data-copy]').forEach((button) => {

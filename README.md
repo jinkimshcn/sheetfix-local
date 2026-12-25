@@ -1,6 +1,6 @@
 # SheetFix Local
 
-Bilingual Korean/English CSV, formula, and Apps Script utility that runs entirely in the browser. Files, pasted tables, formulas, and generated scripts are never uploaded.
+Bilingual Korean/English CSV, formula, Apps Script, and settlement utility that runs entirely in the browser. Files, pasted tables, formulas, and generated scripts are never uploaded.
 
 Live site: https://jinkimshcn.github.io/sheetfix-local/
 
@@ -11,12 +11,15 @@ Live site: https://jinkimshcn.github.io/sheetfix-local/
 3. **CSV ↔ JSON Converter** — convert CSV, JSON, and TSV with delimiter detection and validation errors
 4. **Formula & QUERY Fixer** — diagnose `#N/A`, `#VALUE!`, `#REF!`, `#DIV/0!`, `#NAME?`, and Google Sheets `QUERY` syntax errors, then copy a client-side fix
 5. **Apps Script Generator** — pick a workflow template, fill sheet and alert fields, then copy or download escaped Google Apps Script V8 code
+6. **Settlement & Budget Formula Generator** — build copy-paste `SUMIFS`, `IFERROR`, `INDEX/MATCH`, `ROUND`, and `EOMONTH` formulas for monthly rollups, platform fees, VAT, withholding, budget flags, and month-over-month growth
 
 ## Troubleshooting guides
 
-The page includes bilingual Korean/English guides for garbled Excel CSV characters, stripped leading zeros, delimiter mismatch, local CSV JSON TSV conversion, formula or QUERY errors, and Apps Script generation. Each guide can jump back to the matching tool tab.
+The page includes bilingual Korean/English guides for garbled Excel CSV characters, stripped leading zeros, delimiter mismatch, local CSV JSON TSV conversion, formula or QUERY errors, Apps Script generation, and settlement formulas. Each guide can jump back to the matching tool tab.
 
-Twenty-four static SEO landing pages live under `guides/<slug>/index.html` (12 English + 12 Korean). Each page is a real GitHub Pages HTML file with canonical tags, Open Graph, and FAQ/HowTo JSON-LD. The homepage **Guides / 오류 해결 가이드** index links to the matching-language pages. Deep links such as `?tab=formula&lang=en` open the matching tool and language.
+Twenty-four static SEO landing pages live under `guides/<slug>/index.html` (12 English + 12 Korean). Each page is a real GitHub Pages HTML file with canonical tags, Open Graph, and FAQ/HowTo JSON-LD. The homepage **Guides / 오류 해결 가이드** index links to the matching-language pages. Deep links such as `?tab=settlement&lang=en` open the matching tool and language.
+
+The homepage and guide pages also show the free `$0+` starter pack, individual paid kits including Pack #3, and the highlighted All-in-One Bundle, with Gumroad UTM parameters. The footer links to the sister free utility [DevClean Local](https://devclean-local.apps.grok.bot).
 
 ## Privacy
 
