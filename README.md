@@ -19,11 +19,11 @@ The page includes bilingual Korean/English guides for garbled Excel CSV characte
 
 Twenty-four static SEO landing pages live under `guides/<slug>/index.html` (12 English + 12 Korean). Each page is a real GitHub Pages HTML file with canonical tags, Open Graph, and FAQ/HowTo JSON-LD. The homepage **Guides / 오류 해결 가이드** index links to the matching-language pages. Deep links such as `?tab=settlement&lang=en` open the matching tool and language.
 
-Each tool result screen shows one primary Gumroad CTA, a secondary text link, and a subtle All-in-One Bundle link. Encoding, cleaner, converter, and formula results lead with the free `$0+` starter; Apps Script and settlement results lead with the matching paid pack. The five-card store catalog sits below the tool workspace. Gumroad links use `utm_source=sheetfix_local`, `utm_medium=result_cta|guide_cta|store_banner`, a clear `utm_campaign`, and `utm_content=kr|en`. The footer links to the sister free utilities [DevClean Local](https://jinkimshcn.github.io/devclean-local/), [ImgClean Local](https://jinkimshcn.github.io/imgclean-local/), [PDF Local](https://jinkimshcn.github.io/pdf-local/), and [QRLocal](https://jinkimshcn.github.io/qr-local/).
+Each tool result screen leads with the free `$0+` starter as the primary Gumroad CTA, then a secondary paid or seasonal link, and a subtle All-in-One Bundle link. Settlement results also offer the free 2027 annual calendar as a seasonal option. The five-card store catalog sits below the tool workspace. Gumroad links use `utm_source=sheetfix-local`, `utm_medium=result_cta|guide_cta|store_banner|footer_cta`, a clear `utm_campaign`, and `utm_content=kr|en`. The footer links to the sister free utilities [DevClean Local](https://jinkimshcn.github.io/devclean-local/), [ImgClean Local](https://jinkimshcn.github.io/imgclean-local/), [PDF Local](https://jinkimshcn.github.io/pdf-local/), [QRLocal](https://jinkimshcn.github.io/qr-local/), and [K-Beauty Local](https://jinkimshcn.github.io/kbeauty-local/).
 
 ## Privacy
 
-Processing uses browser APIs only (`FileReader`, `TextDecoder`, `Blob`). There is no backend, no external API, and no LLM call.
+Processing uses browser APIs only (`FileReader`, `TextDecoder`, `Blob`). There is no backend, no external API, and no LLM call. Pages ship a static Content-Security-Policy with `connect-src 'none'`, a local Open Graph image, and no cookies or trackers.
 
 ## Local development
 

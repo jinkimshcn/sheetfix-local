@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'self'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>Fix IMPORTRANGE Errors, Permissions, and Refresh in Sheets · SheetFix Local</title>
     <meta name="description" content="Fix Google Sheets IMPORTRANGE #REF! permission errors, wrong spreadsheet keys, bad range strings, and stale refresh results. Copy a working IMPORTRANGE formula and diagnose it locally" />
     <meta name="robots" content="index,follow" />
@@ -16,9 +18,13 @@
     <meta property="og:title" content="Fix IMPORTRANGE Errors, Permissions, and Refresh in Sheets" />
     <meta property="og:description" content="Fix Google Sheets IMPORTRANGE #REF! permission errors, wrong spreadsheet keys, bad range strings, and stale refresh results. Copy a working IMPORTRANGE formula and diagnose it locally" />
     <meta property="og:locale" content="en_US" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/sheetfix-local/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Fix IMPORTRANGE Errors, Permissions, and Refresh in Sheets" />
     <meta name="twitter:description" content="Fix Google Sheets IMPORTRANGE #REF! permission errors, wrong spreadsheet keys, bad range strings, and stale refresh results. Copy a working IMPORTRANGE formula and diagnose it locally" />
+    <meta name="twitter:image" content="https://jinkimshcn.github.io/sheetfix-local/og-card.png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles.css" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-importrange-error-fix/","mainEntity":[{"@type":"Question","name":"Why does IMPORTRANGE return #REF! even though the URL is correct","acceptedAnswer":{"@type":"Answer","text":"The destination file has not been granted access to the source file. Open the cell, click Allow access, and wait for the first refresh"}},{"@type":"Question","name":"Should IMPORTRANGE use the full URL or only the spreadsheet key","acceptedAnswer":{"@type":"Answer","text":"Both work. The key is the long id between /d/ and /edit. Keep the range string in a second argument, such as Sheet1!A:C"}},{"@type":"Question","name":"Why does QUERY on IMPORTRANGE fail after the import works","acceptedAnswer":{"@type":"Answer","text":"IMPORTRANGE returns an array, so QUERY must use Col1, Col2, Col3 rather than sheet letters A, B, C. The import can be healthy while the QUERY wrapper still fails"}}]}</script>
@@ -26,6 +32,7 @@
   </head>
   <body class="guide-page">
     <a class="skip" href="#guide-main">Skip to guide</a>
+    <div id="status-live" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
     <header class="topbar">
       <div class="wrap topbar-inner">
         <div class="brand-block">
@@ -38,7 +45,7 @@
         </div>
       </div>
     </header>
-    <main class="wrap" id="guide-main">
+    <main class="wrap" id="guide-main" tabindex="-1">
       <article class="landing">
         <p class="landing-kicker">Troubleshooting guide</p>
         <h1>Fix IMPORTRANGE Errors, Permissions, and Refresh in Sheets</h1>
@@ -73,9 +80,9 @@
             <table class="guide-table">
               <thead><tr><th>Problem</th><th>Before</th><th>After</th></tr></thead>
               <tbody>
-                <tr><td>Permission not granted yet</td><td><div class="copy-block"><pre>=IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;)">Copy</button></div></td><td><div class="copy-block"><pre>=IFERROR(IMPORTRANGE(&quot;https://docs.google.com/spreadsheets/d/source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;Allow access&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IFERROR(IMPORTRANGE(&quot;https://docs.google.com/spreadsheets/d/source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;Allow access&quot;)">Copy</button></div></td></tr>
-<tr><td>Tab name with a space</td><td><div class="copy-block"><pre>=IMPORTRANGE(&quot;source-key&quot;,&quot;Sales Data!A:C&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IMPORTRANGE(&quot;source-key&quot;,&quot;Sales Data!A:C&quot;)">Copy</button></div></td><td><div class="copy-block"><pre>=IMPORTRANGE(&quot;source-key&quot;,&quot;'Sales Data'!A:C&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IMPORTRANGE(&quot;source-key&quot;,&quot;'Sales Data'!A:C&quot;)">Copy</button></div></td></tr>
-<tr><td>QUERY on an imported range</td><td><div class="copy-block"><pre>=QUERY(IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;select A, C&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;select A, C&quot;,1)">Copy</button></div></td><td><div class="copy-block"><pre>=QUERY(IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;select Col1, Col3&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;select Col1, Col3&quot;,1)">Copy</button></div></td></tr>
+                <tr><td>Permission not granted yet</td><td><div class="copy-block"><pre>=IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;)" data-copied="Copied" data-copy-failed="Copy failed">Copy</button></div></td><td><div class="copy-block"><pre>=IFERROR(IMPORTRANGE(&quot;https://docs.google.com/spreadsheets/d/source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;Allow access&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IFERROR(IMPORTRANGE(&quot;https://docs.google.com/spreadsheets/d/source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;Allow access&quot;)" data-copied="Copied" data-copy-failed="Copy failed">Copy</button></div></td></tr>
+<tr><td>Tab name with a space</td><td><div class="copy-block"><pre>=IMPORTRANGE(&quot;source-key&quot;,&quot;Sales Data!A:C&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IMPORTRANGE(&quot;source-key&quot;,&quot;Sales Data!A:C&quot;)" data-copied="Copied" data-copy-failed="Copy failed">Copy</button></div></td><td><div class="copy-block"><pre>=IMPORTRANGE(&quot;source-key&quot;,&quot;'Sales Data'!A:C&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IMPORTRANGE(&quot;source-key&quot;,&quot;'Sales Data'!A:C&quot;)" data-copied="Copied" data-copy-failed="Copy failed">Copy</button></div></td></tr>
+<tr><td>QUERY on an imported range</td><td><div class="copy-block"><pre>=QUERY(IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;select A, C&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;select A, C&quot;,1)" data-copied="Copied" data-copy-failed="Copy failed">Copy</button></div></td><td><div class="copy-block"><pre>=QUERY(IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;select Col1, Col3&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;select Col1, Col3&quot;,1)" data-copied="Copied" data-copy-failed="Copy failed">Copy</button></div></td></tr>
               </tbody>
             </table>
           </div>
@@ -119,7 +126,7 @@
                 <h3>Sheets #N/A & QUERY Cheat Sheet ($0+)</h3>
                 <p>Get a free copy-ready #N/A and QUERY checklist before you buy the full kit</p>
               </div>
-              <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/sheets-na-query-cheatsheet-free?utm_source=sheetfix_local&utm_medium=guide_cta&utm_campaign=google-sheets-importrange-error-fix&utm_content=en" target="_blank" rel="noopener noreferrer">Get the free starter pack ($0+)</a>
+              <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/sheets-na-query-cheatsheet-free?utm_source=sheetfix-local&utm_medium=guide_cta&utm_campaign=google-sheets-importrange-error-fix&utm_content=en" target="_blank" rel="noopener noreferrer">Get the free starter pack ($0+)</a>
             </aside>
             <aside class="kit-cta">
               <div class="kit-cta-copy">
@@ -127,7 +134,7 @@
                 <h3>Sheets Error &amp; QUERY Fix Kit ($12)</h3>
                 <p>6-tab Excel &amp; Google Sheets troubleshooting + automation pack (252 verified live formulas, zero paid add-ons)</p>
               </div>
-              <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit?utm_source=sheetfix_local&utm_medium=guide_cta&utm_campaign=google-sheets-importrange-error-fix&utm_content=en" target="_blank" rel="noopener noreferrer">Get the Full Fix Kit ($12)</a>
+              <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit?utm_source=sheetfix-local&utm_medium=guide_cta&utm_campaign=google-sheets-importrange-error-fix&utm_content=en" target="_blank" rel="noopener noreferrer">Get the Full Fix Kit ($12)</a>
             </aside>
             <aside class="kit-cta">
               <div class="kit-cta-copy">
@@ -135,7 +142,7 @@
                 <h3>Ops Settlement, Budget &amp; KPI Dashboard Pack ($15)</h3>
                 <p>6-tab settlement workbook with 574 live formulas and 0 errors</p>
               </div>
-              <a class="btn pack3-cta-btn" href="https://jinkim6.gumroad.com/l/sheets-ops-settlement-dashboard-pack?utm_source=sheetfix_local&utm_medium=guide_cta&utm_campaign=pack3_settlement&utm_content=en" target="_blank" rel="noopener noreferrer">Get Pack #3 ($15)</a>
+              <a class="btn pack3-cta-btn" href="https://jinkim6.gumroad.com/l/sheets-ops-settlement-dashboard-pack?utm_source=sheetfix-local&utm_medium=guide_cta&utm_campaign=pack3_settlement&utm_content=en" target="_blank" rel="noopener noreferrer">Get Pack #3 ($15)</a>
             </aside>
             <aside class="kit-cta kit-cta-bundle">
               <div class="kit-cta-copy">
@@ -143,7 +150,7 @@
                 <h3>All-in-One Bundle ($29, Save $12 vs $41)</h3>
                 <p>Error Fix Kit + Apps Script Automation + Settlement & KPI Dashboard. Bought separately: $41</p>
               </div>
-              <a class="btn btn-primary bundle-cta-btn" href="https://jinkim6.gumroad.com/l/sheets-all-in-one-bundle?utm_source=sheetfix_local&utm_medium=guide_cta&utm_campaign=all_in_one_bundle&utm_content=en" target="_blank" rel="noopener noreferrer">Get the All-in-One Bundle ($29)</a>
+              <a class="btn btn-primary bundle-cta-btn" href="https://jinkim6.gumroad.com/l/sheets-all-in-one-bundle?utm_source=sheetfix-local&utm_medium=guide_cta&utm_campaign=all_in_one_bundle&utm_content=en" target="_blank" rel="noopener noreferrer">Get the All-in-One Bundle ($29)</a>
             </aside>
           </div>
         </section>
@@ -154,25 +161,15 @@
         <div>SheetFix Local is a browser-only utility. No uploads, accounts, or external APIs</div>
         <div class="footer-links">
           <span>Sister tools</span>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/devclean-local/" target="_blank" rel="noopener noreferrer">DevClean Local</a>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/imgclean-local/" target="_blank" rel="noopener noreferrer">ImgClean Local</a>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/pdf-local/" target="_blank" rel="noopener noreferrer">PDF Local</a>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/qr-local/" target="_blank" rel="noopener noreferrer">QRLocal</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/devclean-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">DevClean Local</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/imgclean-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">ImgClean Local</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/pdf-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">PDF Local</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/qr-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">QRLocal</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/kbeauty-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">K-Beauty Local</a>
+          <a class="footer-store" href="https://jinkim6.gumroad.com/?utm_source=sheetfix-local&utm_medium=footer_cta&utm_campaign=store_home&utm_content=en" target="_blank" rel="noopener noreferrer">Gumroad store</a>
         </div>
       </div>
     </footer>
-    <script>
-      document.querySelectorAll('[data-copy]').forEach((button) => {
-        button.addEventListener('click', async () => {
-          const text = button.getAttribute('data-copy') || '';
-          try {
-            await navigator.clipboard.writeText(text);
-            button.textContent = "Copied";
-          } catch {
-            button.textContent = "Copy failed";
-          }
-        });
-      });
-    </script>
+    <script src="/guide-copy.js"></script>
   </body>
 </html>

@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'self'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>CSV 중복 행·빈 줄 서버 업로드 없이 로컬 정리 · SheetFix Local</title>
     <meta name="description" content="CSV 중복 행과 빈 줄을 서버에 올리지 않고 브라우저에서 정리합니다. 숨은 공백을 지우고 완전히 같은 행을 제거한 뒤 UTF-8 BOM CSV로 저장합니다" />
     <meta name="robots" content="index,follow" />
@@ -16,9 +18,13 @@
     <meta property="og:title" content="CSV 중복 행·빈 줄 서버 업로드 없이 로컬 정리" />
     <meta property="og:description" content="CSV 중복 행과 빈 줄을 서버에 올리지 않고 브라우저에서 정리합니다. 숨은 공백을 지우고 완전히 같은 행을 제거한 뒤 UTF-8 BOM CSV로 저장합니다" />
     <meta property="og:locale" content="ko_KR" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/sheetfix-local/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="CSV 중복 행·빈 줄 서버 업로드 없이 로컬 정리" />
     <meta name="twitter:description" content="CSV 중복 행과 빈 줄을 서버에 올리지 않고 브라우저에서 정리합니다. 숨은 공백을 지우고 완전히 같은 행을 제거한 뒤 UTF-8 BOM CSV로 저장합니다" />
+    <meta name="twitter:image" content="https://jinkimshcn.github.io/sheetfix-local/og-card.png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles.css" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/sheetfix-local/guides/kr-csv-duplicate-cleaner/","mainEntity":[{"@type":"Question","name":"클리너가 CSV를 서버로 올리나요","acceptedAnswer":{"@type":"Answer","text":"시트·CSV 클리너는 붙여 넣은 표나 파일을 브라우저에서만 읽습니다. 업로드, 계정, 외부 API가 없습니다"}},{"@type":"Question","name":"첫 정리 뒤에도 중복 행이 남는 이유는 무엇인가요","acceptedAnswer":{"@type":"Answer","text":"끝 공백이나 CHAR(160)이 있으면 두 행이 서로 다른 값이 됩니다. 숨은 공백을 먼저 지운 뒤 완전히 같은 행을 제거하세요"}},{"@type":"Question","name":"빈 줄 제거가 값이 하나라도 있는 행을 지우나요","acceptedAnswer":{"@type":"Answer","text":"빈 행은 공백 정리 뒤 모든 칸이 비어 있는 행입니다. 값이 하나라도 남아 있으면 정리된 표에 그대로 둡니다"}}]}</script>
@@ -26,6 +32,7 @@
   </head>
   <body class="guide-page">
     <a class="skip" href="#guide-main">본문으로 건너뛰기</a>
+    <div id="status-live" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
     <header class="topbar">
       <div class="wrap topbar-inner">
         <div class="brand-block">
@@ -38,7 +45,7 @@
         </div>
       </div>
     </header>
-    <main class="wrap" id="guide-main">
+    <main class="wrap" id="guide-main" tabindex="-1">
       <article class="landing">
         <p class="landing-kicker">오류 해결 가이드</p>
         <h1>CSV 중복 행·빈 줄 서버 업로드 없이 로컬 정리</h1>
@@ -73,9 +80,9 @@
             <table class="guide-table">
               <thead><tr><th>정리 전</th><th>바뀐 점</th><th>정리 후</th></tr></thead>
               <tbody>
-                <tr><td>김하늘, 영업&lt;끝 공백&gt;</td><td><div class="copy-block"><pre>숨은 끝 공백 제거</pre><button class="btn copy-btn" type="button" data-copy="숨은 끝 공백 제거">복사</button></div></td><td><div class="copy-block"><pre>김하늘, 영업</pre><button class="btn copy-btn" type="button" data-copy="김하늘, 영업">복사</button></div></td></tr>
-<tr><td>김하늘, 영업 / 김하늘, 영업</td><td><div class="copy-block"><pre>완전히 같은 행 제거</pre><button class="btn copy-btn" type="button" data-copy="완전히 같은 행 제거">복사</button></div></td><td><div class="copy-block"><pre>김하늘, 영업</pre><button class="btn copy-btn" type="button" data-copy="김하늘, 영업">복사</button></div></td></tr>
-<tr><td>기록 사이의 빈 줄</td><td><div class="copy-block"><pre>빈 행 제거</pre><button class="btn copy-btn" type="button" data-copy="빈 행 제거">복사</button></div></td><td><div class="copy-block"><pre>다음 실제 기록이 위로 올라옴</pre><button class="btn copy-btn" type="button" data-copy="다음 실제 기록이 위로 올라옴">복사</button></div></td></tr>
+                <tr><td>김하늘, 영업&lt;끝 공백&gt;</td><td><div class="copy-block"><pre>숨은 끝 공백 제거</pre><button class="btn copy-btn" type="button" data-copy="숨은 끝 공백 제거" data-copied="복사했습니다" data-copy-failed="복사 실패">복사</button></div></td><td><div class="copy-block"><pre>김하늘, 영업</pre><button class="btn copy-btn" type="button" data-copy="김하늘, 영업" data-copied="복사했습니다" data-copy-failed="복사 실패">복사</button></div></td></tr>
+<tr><td>김하늘, 영업 / 김하늘, 영업</td><td><div class="copy-block"><pre>완전히 같은 행 제거</pre><button class="btn copy-btn" type="button" data-copy="완전히 같은 행 제거" data-copied="복사했습니다" data-copy-failed="복사 실패">복사</button></div></td><td><div class="copy-block"><pre>김하늘, 영업</pre><button class="btn copy-btn" type="button" data-copy="김하늘, 영업" data-copied="복사했습니다" data-copy-failed="복사 실패">복사</button></div></td></tr>
+<tr><td>기록 사이의 빈 줄</td><td><div class="copy-block"><pre>빈 행 제거</pre><button class="btn copy-btn" type="button" data-copy="빈 행 제거" data-copied="복사했습니다" data-copy-failed="복사 실패">복사</button></div></td><td><div class="copy-block"><pre>다음 실제 기록이 위로 올라옴</pre><button class="btn copy-btn" type="button" data-copy="다음 실제 기록이 위로 올라옴" data-copied="복사했습니다" data-copy-failed="복사 실패">복사</button></div></td></tr>
               </tbody>
             </table>
           </div>
@@ -119,7 +126,7 @@
                 <h3>WorkFlowKR #N/A 치트시트 ($0+)</h3>
                 <p>바로 복사할 수 있는 #N/A와 QUERY 점검 항목을 무료로 받습니다</p>
               </div>
-              <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&utm_medium=guide_cta&utm_campaign=kr-csv-duplicate-cleaner&utm_content=kr" target="_blank" rel="noopener noreferrer">무료 스타터 팩 받기 ($0+)</a>
+              <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix-local&utm_medium=guide_cta&utm_campaign=kr-csv-duplicate-cleaner&utm_content=kr" target="_blank" rel="noopener noreferrer">무료 스타터 팩 받기 ($0+)</a>
             </aside>
             <aside class="kit-cta">
               <div class="kit-cta-copy">
@@ -127,7 +134,7 @@
                 <h3>WorkFlowKR 시트 오류 해결 + 업무 자동화 팩 ($9.90)</h3>
                 <p>6탭 Excel·Google Sheets 문제 해결과 자동화 팩 (검증된 라이브 수식 252개, 유료 애드온 없음)</p>
               </div>
-              <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix_local&utm_medium=guide_cta&utm_campaign=kr-csv-duplicate-cleaner&utm_content=kr" target="_blank" rel="noopener noreferrer">전체 자동화 팩 받기 ($9.90)</a>
+              <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix-local&utm_medium=guide_cta&utm_campaign=kr-csv-duplicate-cleaner&utm_content=kr" target="_blank" rel="noopener noreferrer">전체 자동화 팩 받기 ($9.90)</a>
             </aside>
             <aside class="kit-cta">
               <div class="kit-cta-copy">
@@ -135,7 +142,7 @@
                 <h3>실무 정산·예산·KPI 대시보드 자동화팩 ($12.90)</h3>
                 <p>원화·부가세 10%·원천세 3.3%를 반영한 6탭 정산 워크북 (살아 있는 수식 574개, 오류 0건)</p>
               </div>
-              <a class="btn pack3-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-ops-settlement-dashboard-pack?utm_source=sheetfix_local&utm_medium=guide_cta&utm_campaign=pack3_settlement&utm_content=kr" target="_blank" rel="noopener noreferrer">Pack #3 받기 ($12.90)</a>
+              <a class="btn pack3-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-ops-settlement-dashboard-pack?utm_source=sheetfix-local&utm_medium=guide_cta&utm_campaign=pack3_settlement&utm_content=kr" target="_blank" rel="noopener noreferrer">Pack #3 받기 ($12.90)</a>
             </aside>
             <aside class="kit-cta kit-cta-bundle">
               <div class="kit-cta-copy">
@@ -143,7 +150,7 @@
                 <h3>올인원 번들 ($24.90, 개별 대비 $9.80 절약)</h3>
                 <p>오류 해결 + Apps Script 자동화 + 실무 정산·KPI 대시보드 3팩. 개별 합계 $34.70</p>
               </div>
-              <a class="btn btn-primary bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix_local&utm_medium=guide_cta&utm_campaign=all_in_one_bundle&utm_content=kr" target="_blank" rel="noopener noreferrer">올인원 번들 받기 ($24.90)</a>
+              <a class="btn btn-primary bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix-local&utm_medium=guide_cta&utm_campaign=all_in_one_bundle&utm_content=kr" target="_blank" rel="noopener noreferrer">올인원 번들 받기 ($24.90)</a>
             </aside>
           </div>
         </section>
@@ -154,25 +161,15 @@
         <div>SheetFix Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다</div>
         <div class="footer-links">
           <span>자매 도구</span>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/devclean-local/" target="_blank" rel="noopener noreferrer">DevClean Local</a>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/imgclean-local/" target="_blank" rel="noopener noreferrer">ImgClean Local</a>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/pdf-local/" target="_blank" rel="noopener noreferrer">PDF Local</a>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/qr-local/" target="_blank" rel="noopener noreferrer">QRLocal</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/devclean-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">DevClean Local</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/imgclean-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">ImgClean Local</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/pdf-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">PDF Local</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/qr-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">QRLocal</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/kbeauty-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">K-Beauty Local</a>
+          <a class="footer-store" href="https://jinkim6.gumroad.com/?utm_source=sheetfix-local&utm_medium=footer_cta&utm_campaign=store_home&utm_content=kr" target="_blank" rel="noopener noreferrer">Gumroad 스토어</a>
         </div>
       </div>
     </footer>
-    <script>
-      document.querySelectorAll('[data-copy]').forEach((button) => {
-        button.addEventListener('click', async () => {
-          const text = button.getAttribute('data-copy') || '';
-          try {
-            await navigator.clipboard.writeText(text);
-            button.textContent = "복사했습니다";
-          } catch {
-            button.textContent = "복사 실패";
-          }
-        });
-      });
-    </script>
+    <script src="/guide-copy.js"></script>
   </body>
 </html>

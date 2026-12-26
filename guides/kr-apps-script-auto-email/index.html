@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'self'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>구독료 0원 구글시트 Apps Script 이메일·웹훅 자동화 · SheetFix Local</title>
     <meta name="description" content="구독료 없이 구글시트 Apps Script로 이메일과 슬랙 웹훅 알림을 만듭니다. 이스케이프된 V8 코드를 로컬에서 생성하고 복사하거나 .gs 파일로 받습니다" />
     <meta name="robots" content="index,follow" />
@@ -16,9 +18,13 @@
     <meta property="og:title" content="구독료 0원 구글시트 Apps Script 이메일·웹훅 자동화" />
     <meta property="og:description" content="구독료 없이 구글시트 Apps Script로 이메일과 슬랙 웹훅 알림을 만듭니다. 이스케이프된 V8 코드를 로컬에서 생성하고 복사하거나 .gs 파일로 받습니다" />
     <meta property="og:locale" content="ko_KR" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/sheetfix-local/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="구독료 0원 구글시트 Apps Script 이메일·웹훅 자동화" />
     <meta name="twitter:description" content="구독료 없이 구글시트 Apps Script로 이메일과 슬랙 웹훅 알림을 만듭니다. 이스케이프된 V8 코드를 로컬에서 생성하고 복사하거나 .gs 파일로 받습니다" />
+    <meta name="twitter:image" content="https://jinkimshcn.github.io/sheetfix-local/og-card.png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles.css" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/sheetfix-local/guides/kr-apps-script-auto-email/","mainEntity":[{"@type":"Question","name":"구글시트에서 메일을 보내려면 유료 애드온이 필요한가요","acceptedAnswer":{"@type":"Answer","text":"연결된 프로젝트의 Apps Script MailApp 또는 GmailApp으로 알림을 보낼 수 있습니다. SheetFix Local은 브라우저에서 코드만 만들며 메일을 직접 보내지는 않습니다"}},{"@type":"Question","name":"슬랙 웹훅 URL은 어디에 두어야 하나요","acceptedAnswer":{"@type":"Answer","text":"SLACK_WEBHOOK 같은 키로 스크립트 속성에 저장하세요. 생성된 스크립트는 그 키를 읽고, 공유 시트 파일에는 원문 URL을 남기지 않습니다"}},{"@type":"Question","name":"설문 메일 스크립트가 실행되지 않는 이유는 무엇인가요","acceptedAnswer":{"@type":"Answer","text":"스크립트 권한을 승인한 뒤 onFormSubmit 트리거를 설치하세요. 함수만 저장해서는 설문 제출 때 실행되지 않습니다"}}]}</script>
@@ -26,6 +32,7 @@
   </head>
   <body class="guide-page">
     <a class="skip" href="#guide-main">본문으로 건너뛰기</a>
+    <div id="status-live" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
     <header class="topbar">
       <div class="wrap topbar-inner">
         <div class="brand-block">
@@ -38,7 +45,7 @@
         </div>
       </div>
     </header>
-    <main class="wrap" id="guide-main">
+    <main class="wrap" id="guide-main" tabindex="-1">
       <article class="landing">
         <p class="landing-kicker">오류 해결 가이드</p>
         <h1>구독료 0원 구글시트 Apps Script 이메일·웹훅 자동화</h1>
@@ -73,9 +80,9 @@
             <table class="guide-table">
               <thead><tr><th>단계</th><th>불안정한 설정</th><th>더 안전한 설정</th></tr></thead>
               <tbody>
-                <tr><td>알림 대상</td><td><div class="copy-block"><pre>.gs 파일에 웹훅 URL을 직접 붙여 넣음</pre><button class="btn copy-btn" type="button" data-copy=".gs 파일에 웹훅 URL을 직접 붙여 넣음">복사</button></div></td><td><div class="copy-block"><pre>PropertiesService.getScriptProperties().getProperty('SLACK_WEBHOOK')</pre><button class="btn copy-btn" type="button" data-copy="PropertiesService.getScriptProperties().getProperty('SLACK_WEBHOOK')">복사</button></div></td></tr>
-<tr><td>실행 시점</td><td><div class="copy-block"><pre>편집기에서 수동 실행만 함</pre><button class="btn copy-btn" type="button" data-copy="편집기에서 수동 실행만 함">복사</button></div></td><td><div class="copy-block"><pre>설문 제출 또는 수정 설치형 트리거</pre><button class="btn copy-btn" type="button" data-copy="설문 제출 또는 수정 설치형 트리거">복사</button></div></td></tr>
-<tr><td>코드 속 시트 값</td><td><div class="copy-block"><pre>시트 이름의 따옴표를 이스케이프하지 않음</pre><button class="btn copy-btn" type="button" data-copy="시트 이름의 따옴표를 이스케이프하지 않음">복사</button></div></td><td><div class="copy-block"><pre>'Ops \&quot;Night\&quot; board'처럼 생성기가 이스케이프한 문자열</pre><button class="btn copy-btn" type="button" data-copy="'Ops \&quot;Night\&quot; board'처럼 생성기가 이스케이프한 문자열">복사</button></div></td></tr>
+                <tr><td>알림 대상</td><td><div class="copy-block"><pre>.gs 파일에 웹훅 URL을 직접 붙여 넣음</pre><button class="btn copy-btn" type="button" data-copy=".gs 파일에 웹훅 URL을 직접 붙여 넣음" data-copied="복사했습니다" data-copy-failed="복사 실패">복사</button></div></td><td><div class="copy-block"><pre>PropertiesService.getScriptProperties().getProperty('SLACK_WEBHOOK')</pre><button class="btn copy-btn" type="button" data-copy="PropertiesService.getScriptProperties().getProperty('SLACK_WEBHOOK')" data-copied="복사했습니다" data-copy-failed="복사 실패">복사</button></div></td></tr>
+<tr><td>실행 시점</td><td><div class="copy-block"><pre>편집기에서 수동 실행만 함</pre><button class="btn copy-btn" type="button" data-copy="편집기에서 수동 실행만 함" data-copied="복사했습니다" data-copy-failed="복사 실패">복사</button></div></td><td><div class="copy-block"><pre>설문 제출 또는 수정 설치형 트리거</pre><button class="btn copy-btn" type="button" data-copy="설문 제출 또는 수정 설치형 트리거" data-copied="복사했습니다" data-copy-failed="복사 실패">복사</button></div></td></tr>
+<tr><td>코드 속 시트 값</td><td><div class="copy-block"><pre>시트 이름의 따옴표를 이스케이프하지 않음</pre><button class="btn copy-btn" type="button" data-copy="시트 이름의 따옴표를 이스케이프하지 않음" data-copied="복사했습니다" data-copy-failed="복사 실패">복사</button></div></td><td><div class="copy-block"><pre>'Ops \&quot;Night\&quot; board'처럼 생성기가 이스케이프한 문자열</pre><button class="btn copy-btn" type="button" data-copy="'Ops \&quot;Night\&quot; board'처럼 생성기가 이스케이프한 문자열" data-copied="복사했습니다" data-copy-failed="복사 실패">복사</button></div></td></tr>
               </tbody>
             </table>
           </div>
@@ -119,7 +126,7 @@
                 <h3>WorkFlowKR #N/A 치트시트 ($0+)</h3>
                 <p>바로 복사할 수 있는 #N/A와 QUERY 점검 항목을 무료로 받습니다</p>
               </div>
-              <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&utm_medium=guide_cta&utm_campaign=kr-apps-script-auto-email&utm_content=kr" target="_blank" rel="noopener noreferrer">무료 스타터 팩 받기 ($0+)</a>
+              <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix-local&utm_medium=guide_cta&utm_campaign=kr-apps-script-auto-email&utm_content=kr" target="_blank" rel="noopener noreferrer">무료 스타터 팩 받기 ($0+)</a>
             </aside>
             <aside class="kit-cta">
               <div class="kit-cta-copy">
@@ -127,7 +134,7 @@
                 <h3>구글시트 Apps Script 0원 업무 자동화 팩 ($11.90)</h3>
                 <p>구글폼 알림, 웹훅, KPI 리포트, 독촉 메일, 주간 백업을 포함한 완성 코드 10종</p>
               </div>
-              <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-apps-script-automation-pack?utm_source=sheetfix_local&utm_medium=guide_cta&utm_campaign=kr-apps-script-auto-email&utm_content=kr" target="_blank" rel="noopener noreferrer">완성 코드 10종 받기 ($11.90)</a>
+              <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-apps-script-automation-pack?utm_source=sheetfix-local&utm_medium=guide_cta&utm_campaign=kr-apps-script-auto-email&utm_content=kr" target="_blank" rel="noopener noreferrer">완성 코드 10종 받기 ($11.90)</a>
             </aside>
             <aside class="kit-cta">
               <div class="kit-cta-copy">
@@ -135,7 +142,7 @@
                 <h3>실무 정산·예산·KPI 대시보드 자동화팩 ($12.90)</h3>
                 <p>원화·부가세 10%·원천세 3.3%를 반영한 6탭 정산 워크북 (살아 있는 수식 574개, 오류 0건)</p>
               </div>
-              <a class="btn pack3-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-ops-settlement-dashboard-pack?utm_source=sheetfix_local&utm_medium=guide_cta&utm_campaign=pack3_settlement&utm_content=kr" target="_blank" rel="noopener noreferrer">Pack #3 받기 ($12.90)</a>
+              <a class="btn pack3-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-ops-settlement-dashboard-pack?utm_source=sheetfix-local&utm_medium=guide_cta&utm_campaign=pack3_settlement&utm_content=kr" target="_blank" rel="noopener noreferrer">Pack #3 받기 ($12.90)</a>
             </aside>
             <aside class="kit-cta kit-cta-bundle">
               <div class="kit-cta-copy">
@@ -143,7 +150,7 @@
                 <h3>올인원 번들 ($24.90, 개별 대비 $9.80 절약)</h3>
                 <p>오류 해결 + Apps Script 자동화 + 실무 정산·KPI 대시보드 3팩. 개별 합계 $34.70</p>
               </div>
-              <a class="btn btn-primary bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix_local&utm_medium=guide_cta&utm_campaign=all_in_one_bundle&utm_content=kr" target="_blank" rel="noopener noreferrer">올인원 번들 받기 ($24.90)</a>
+              <a class="btn btn-primary bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix-local&utm_medium=guide_cta&utm_campaign=all_in_one_bundle&utm_content=kr" target="_blank" rel="noopener noreferrer">올인원 번들 받기 ($24.90)</a>
             </aside>
           </div>
         </section>
@@ -154,25 +161,15 @@
         <div>SheetFix Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다</div>
         <div class="footer-links">
           <span>자매 도구</span>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/devclean-local/" target="_blank" rel="noopener noreferrer">DevClean Local</a>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/imgclean-local/" target="_blank" rel="noopener noreferrer">ImgClean Local</a>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/pdf-local/" target="_blank" rel="noopener noreferrer">PDF Local</a>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/qr-local/" target="_blank" rel="noopener noreferrer">QRLocal</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/devclean-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">DevClean Local</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/imgclean-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">ImgClean Local</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/pdf-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">PDF Local</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/qr-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">QRLocal</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/kbeauty-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">K-Beauty Local</a>
+          <a class="footer-store" href="https://jinkim6.gumroad.com/?utm_source=sheetfix-local&utm_medium=footer_cta&utm_campaign=store_home&utm_content=kr" target="_blank" rel="noopener noreferrer">Gumroad 스토어</a>
         </div>
       </div>
     </footer>
-    <script>
-      document.querySelectorAll('[data-copy]').forEach((button) => {
-        button.addEventListener('click', async () => {
-          const text = button.getAttribute('data-copy') || '';
-          try {
-            await navigator.clipboard.writeText(text);
-            button.textContent = "복사했습니다";
-          } catch {
-            button.textContent = "복사 실패";
-          }
-        });
-      });
-    </script>
+    <script src="/guide-copy.js"></script>
   </body>
 </html>

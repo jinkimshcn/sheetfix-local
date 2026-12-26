@@ -52,7 +52,7 @@ button, input, select, textarea {
 }
 
 .wrap {
-  width: min(1120px, calc(100% - 32px));
+  width: min(1248px, calc(100% - 32px));
   margin: 0 auto;
 }
 
@@ -110,6 +110,8 @@ button, input, select, textarea {
   border-radius: 8px;
   padding: 8px 12px;
   cursor: pointer;
+  min-height: 44px;
+  min-width: 44px;
 }
 
 .lang-btn:hover, .btn:hover, .tab:hover, .file-btn:hover {
@@ -141,15 +143,38 @@ button, input, select, textarea {
 
 .tabs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 6px;
   margin: 22px 0 14px;
+  min-height: 48px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #3d475c transparent;
+  padding-bottom: 4px;
+}
+
+.tab {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  position: relative;
+  padding-left: 10px;
+  padding-right: 10px;
 }
 
 .tab[aria-selected="true"] {
   background: #1a2740;
   border-color: var(--accent);
   color: #d7e8ff;
+}
+
+.tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 8px 4px;
+  border-bottom: 2px solid var(--accent);
 }
 
 .panel {
@@ -216,7 +241,8 @@ select, textarea, input[type="text"], input[type="email"], input[type="number"] 
 }
 
 select {
-  height: 42px;
+  min-height: 44px;
+  height: 44px;
   align-self: start;
 }
 
@@ -364,11 +390,12 @@ th {
 .check {
   display: flex;
   gap: 8px;
-  align-items: flex-start;
+  align-items: center;
   border: 1px solid var(--line);
   background: #10151d;
   border-radius: 8px;
   padding: 8px 10px;
+  min-height: 44px;
 }
 
 .stats {
@@ -448,6 +475,9 @@ th {
   font-size: 12px;
   text-decoration: none;
   color: var(--accent);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
 }
 
 .guide-toc a:hover {
@@ -482,6 +512,7 @@ th {
   padding: 6px 10px;
   font-size: 12px;
   cursor: pointer;
+  min-height: 44px;
 }
 
 .preset-btn:hover,
@@ -597,7 +628,8 @@ a.btn {
   text-underline-offset: 2px;
   background: none;
   border: 0;
-  padding: 0;
+  padding: 8px 0;
+  min-height: 44px;
   white-space: nowrap;
 }
 
@@ -666,8 +698,35 @@ a.btn {
   margin-top: 8px;
 }
 
-.footer-sister {
+.footer-sister,
+.footer-store {
   color: var(--muted);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+#tool:focus,
+#guide-main:focus {
+  outline: none;
+}
+
+#tool:focus-visible,
+#guide-main:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .kit-cta-actions {
@@ -824,6 +883,8 @@ a.btn {
   justify-self: start;
   padding: 4px 8px;
   font-size: 12px;
+  min-height: 44px;
+  min-width: 44px;
 }
 
 .related-guides ul {
@@ -852,6 +913,12 @@ a.btn {
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 @media (max-width: 860px) {
@@ -906,6 +973,7 @@ a.btn {
 @media (max-width: 520px) {
   .wrap { width: min(1120px, calc(100% - 20px)); }
   .panel { padding: 14px; }
-  .btn, .file-btn, .tab, .jump-btn, .preset-btn, .copy-btn { width: 100%; }
+  .btn, .file-btn, .jump-btn, .preset-btn, .copy-btn { width: 100%; }
+  .tab { width: auto; }
   .row, .toolbar, .tabs { width: 100%; }
 }

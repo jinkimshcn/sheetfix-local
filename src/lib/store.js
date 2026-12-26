@@ -1,16 +1,27 @@
-export const UTM_SOURCE = 'sheetfix_local';
+export const UTM_SOURCE = 'sheetfix-local';
+
+export const STORE_HOME = 'https://jinkim6.gumroad.com/';
 
 export const SISTER_TOOLS = Object.freeze([
   { href: 'https://jinkimshcn.github.io/devclean-local/', name: 'DevClean Local' },
   { href: 'https://jinkimshcn.github.io/imgclean-local/', name: 'ImgClean Local' },
   { href: 'https://jinkimshcn.github.io/pdf-local/', name: 'PDF Local' },
-  { href: 'https://jinkimshcn.github.io/qr-local/', name: 'QRLocal' }
+  { href: 'https://jinkimshcn.github.io/qr-local/', name: 'QRLocal' },
+  { href: 'https://jinkimshcn.github.io/kbeauty-local/', name: 'K-Beauty Local' }
 ]);
+
+export function sisterHref(tool, campaign = 'footer') {
+  const url = new URL(tool.href);
+  url.searchParams.set('utm_source', UTM_SOURCE);
+  url.searchParams.set('utm_medium', 'sister_cta');
+  url.searchParams.set('utm_campaign', campaign);
+  return url.toString();
+}
 
 export function sisterFooterLinksHtml() {
   return SISTER_TOOLS.map(
     (tool) =>
-      `<a class="footer-sister" href="${tool.href}" target="_blank" rel="noopener noreferrer">${tool.name}</a>`
+      `<a class="footer-sister" href="${sisterHref(tool)}" target="_blank" rel="noopener noreferrer">${tool.name}</a>`
   ).join('\n          ');
 }
 
@@ -26,6 +37,19 @@ export const STORE = {
       href: 'https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free',
       price: '$0+',
       title: 'WorkFlowKR #N/A 치트시트 ($0+)'
+    }
+  },
+  calendar: {
+    campaign: 'calendar_free',
+    en: {
+      href: 'https://jinkim6.gumroad.com/l/2027-free-annual-calendar-sheets',
+      price: '$0+',
+      title: '2027 Free Annual Calendar ($0+)'
+    },
+    ko: {
+      href: 'https://jinkim6.gumroad.com/l/2027-kr-free-annual-calendar-sheets',
+      price: '$0+',
+      title: '2027 무료 연간 캘린더 ($0+)'
     }
   },
   formula: {
@@ -114,6 +138,14 @@ export function storeHref(productId, lang, medium, campaign) {
   return withUtm(localized.href, {
     medium,
     campaign: campaign || product.campaign,
+    content: utmLang(lang)
+  });
+}
+
+export function storeHomeHref(lang, medium = 'footer_cta', campaign = 'store_home') {
+  return withUtm(STORE_HOME, {
+    medium,
+    campaign,
     content: utmLang(lang)
   });
 }

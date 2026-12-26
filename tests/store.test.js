@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { SISTER_TOOLS, STORE, storeHref, utmLang, withUtm } from '../src/lib/store.js';
+import { SISTER_TOOLS, STORE, storeHomeHref, storeHref, utmLang, withUtm } from '../src/lib/store.js';
 
 describe('store catalog and UTM links', () => {
   it('keeps Pack #3 and All-in-One Bundle URLs for both languages', () => {
@@ -20,12 +20,13 @@ describe('store catalog and UTM links', () => {
         'https://jinkimshcn.github.io/devclean-local/',
         'https://jinkimshcn.github.io/imgclean-local/',
         'https://jinkimshcn.github.io/pdf-local/',
-        'https://jinkimshcn.github.io/qr-local/'
+        'https://jinkimshcn.github.io/qr-local/',
+        'https://jinkimshcn.github.io/kbeauty-local/'
       ]
     );
   });
 
-  it('adds sheetfix_local UTM parameters including language content', () => {
+  it('adds sheetfix-local UTM parameters including language content', () => {
     assert.equal(utmLang('ko'), 'kr');
     assert.equal(utmLang('en'), 'en');
     const pack3 = storeHref('pack3', 'en', 'result_cta', 'settlement_paid');
@@ -33,19 +34,21 @@ describe('store catalog and UTM links', () => {
     const free = storeHref('free', 'ko', 'result_cta', 'encoding_free');
     assert.equal(
       pack3,
-      'https://jinkim6.gumroad.com/l/sheets-ops-settlement-dashboard-pack?utm_source=sheetfix_local&utm_medium=result_cta&utm_campaign=settlement_paid&utm_content=en'
+      'https://jinkim6.gumroad.com/l/sheets-ops-settlement-dashboard-pack?utm_source=sheetfix-local&utm_medium=result_cta&utm_campaign=settlement_paid&utm_content=en'
     );
     assert.equal(
       bundle,
-      'https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix_local&utm_medium=guide_cta&utm_campaign=all_in_one_bundle&utm_content=kr'
+      'https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix-local&utm_medium=guide_cta&utm_campaign=all_in_one_bundle&utm_content=kr'
     );
     assert.equal(
       free,
-      'https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&utm_medium=result_cta&utm_campaign=encoding_free&utm_content=kr'
+      'https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix-local&utm_medium=result_cta&utm_campaign=encoding_free&utm_content=kr'
     );
     assert.match(
       withUtm(STORE.free.en.href, { medium: 'store_banner', campaign: 'store_free', content: 'en' }),
-      /utm_source=sheetfix_local/
+      /utm_source=sheetfix-local/
     );
+    assert.equal(STORE.calendar.ko.href, 'https://jinkim6.gumroad.com/l/2027-kr-free-annual-calendar-sheets');
+    assert.equal(STORE.calendar.en.href, 'https://jinkim6.gumroad.com/l/2027-free-annual-calendar-sheets');
   });
 });

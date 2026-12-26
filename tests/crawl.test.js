@@ -77,7 +77,7 @@ describe('browser crawl of homepage and guides', () => {
         );
         const hrefs = await page.$$eval('a[href]', (nodes) => nodes.map((node) => node.getAttribute('href')));
         for (const href of hrefs) {
-          if (!href || href.startsWith('https://jinkim6.gumroad.com/') || SISTER_TOOLS.some((tool) => href === tool.href) || href.startsWith('#')) continue;
+          if (!href || href.startsWith('https://jinkim6.gumroad.com/') || SISTER_TOOLS.some((tool) => href === tool.href || href.startsWith(`${tool.href}?`)) || href.startsWith('#')) continue;
           const next = new URL(href, page.url());
           if (next.origin !== ORIGIN) continue;
           const check = await page.request.get(next.toString());
