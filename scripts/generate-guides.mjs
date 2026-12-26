@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BUNDLE, DEVCLEAN_HREF, FREE_PACK, GUIDES, PACK3, PAID_PACK, SITE, getGuide } from '../src/guides-data.js';
-import { STORE, withUtm } from '../src/lib/store.js';
+import { STORE, utmLang, withUtm } from '../src/lib/store.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -14,12 +14,12 @@ function escapeHtml(value) {
     .replaceAll('"', '&quot;');
 }
 
-function utm(href, slug) {
-  return withUtm(href, { medium: 'seo_guide', campaign: slug });
+function utm(href, slug, lang) {
+  return withUtm(href, { medium: 'guide_cta', campaign: slug, content: utmLang(lang) });
 }
 
-function productUtm(href, campaign) {
-  return withUtm(href, { medium: 'seo_guide', campaign });
+function productUtm(href, campaign, lang) {
+  return withUtm(href, { medium: 'guide_cta', campaign, content: utmLang(lang) });
 }
 
 function renderGuide(guide) {
@@ -29,10 +29,10 @@ function renderGuide(guide) {
   const paid = PAID_PACK[guide.pack][guide.lang];
   const pack3 = PACK3[guide.lang];
   const bundle = BUNDLE[guide.lang];
-  const freeHref = utm(FREE_PACK[guide.lang], guide.slug);
-  const paidHref = utm(paid.href, guide.slug);
-  const pack3Href = productUtm(pack3.href, STORE.pack3.campaign);
-  const bundleHref = productUtm(bundle.href, STORE.bundle.campaign);
+  const freeHref = utm(FREE_PACK[guide.lang], guide.slug, guide.lang);
+  const paidHref = utm(paid.href, guide.slug, guide.lang);
+  const pack3Href = productUtm(pack3.href, STORE.pack3.campaign, guide.lang);
+  const bundleHref = productUtm(bundle.href, STORE.bundle.campaign, guide.lang);
   const homeHref = isKo ? '../../?lang=ko' : '../../?lang=en';
   const toolHref = `../../?tab=${guide.tab}&lang=${guide.lang}`;
   const copyLabel = isKo ? '복사' : 'Copy';

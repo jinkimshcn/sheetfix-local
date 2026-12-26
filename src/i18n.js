@@ -170,6 +170,15 @@ export const STRINGS = {
     kitHref: 'https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack',
     freeKitCta: '무료 스타터 팩 받기 ($0+)',
     freeKitHref: 'https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free',
+    encodingCtaBody: '복구된 파일을 받았습니다. 다음에 CSV를 열 때 또 깨지지 않게 하려면, 무료 #N/A·오류 진단 치트시트로 가져오기 점검을 이어가세요.',
+    cleanerCtaBody: '중복·빈 줄 정리가 끝났습니다. 정리한 시트에서 자주 나는 #N/A·수식 오류는 무료 치트시트로 바로 확인할 수 있습니다.',
+    convertCtaBody: '변환이 끝났습니다. 변환한 데이터를 시트에 붙인 뒤 생기는 오류는 무료 #N/A 진단 치트시트로 점검해 보세요.',
+    formulaCtaBody: '오류 원인을 확인했습니다. 같은 유형의 오류를 다시 만나면 무료 치트시트로 원인을 빠르게 찾고, 자주 반복되면 6탭 오류해결 팩($9.90)을 참고하세요.',
+    scriptCtaBody: '코드가 준비됐습니다. 폼 알림·정기 백업처럼 자주 쓰는 자동화는 완성 코드 10종 팩($11.90)에 정리돼 있습니다.',
+    settlementCtaBody: '정산 수식이 만들어졌습니다. 월별 정산·예산·KPI를 한 파일에서 보려면 6탭 정산 대시보드 팩($12.90)을 확인하세요.',
+    paidKitLink: '오류해결 팩 ($9.90)',
+    freeStarterLink: '무료 스타터 팩 ($0+)',
+    bundleLink: '올인원 번들 ($24.90)',
     seoGuidesTitle: '오류 해결 가이드'
   },
   en: {
@@ -343,6 +352,15 @@ export const STRINGS = {
     kitHref: 'https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit',
     freeKitCta: 'Get the free starter pack ($0+)',
     freeKitHref: 'https://jinkim6.gumroad.com/l/sheets-na-query-cheatsheet-free',
+    encodingCtaBody: 'Your file is fixed. To catch import problems next time, grab the free #N/A & QUERY quick-fix starter.',
+    cleanerCtaBody: 'Cleanup done. If the cleaned sheet shows #N/A or formula errors, the free starter lists the usual fixes.',
+    convertCtaBody: 'Conversion finished. After pasting the result into a sheet, the free #N/A starter helps you check for formula errors.',
+    formulaCtaBody: 'Cause identified. Keep the free #N/A & QUERY starter handy for next time, or get the full Fix Kit ($12) if these errors keep coming back.',
+    scriptCtaBody: 'Your script is ready. For form alerts, reminders, and weekly backups, the 10-script automation pack ($14) has finished versions.',
+    settlementCtaBody: 'Formula generated. To track settlement, budget, and KPIs in one workbook, see the 6-tab settlement dashboard pack ($15).',
+    paidKitLink: 'Error Fix Kit ($12)',
+    freeStarterLink: 'Free starter pack ($0+)',
+    bundleLink: 'All-in-One Bundle ($29)',
     seoGuidesTitle: 'Guides'
   }
 };

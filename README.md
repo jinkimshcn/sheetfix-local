@@ -19,7 +19,7 @@ The page includes bilingual Korean/English guides for garbled Excel CSV characte
 
 Twenty-four static SEO landing pages live under `guides/<slug>/index.html` (12 English + 12 Korean). Each page is a real GitHub Pages HTML file with canonical tags, Open Graph, and FAQ/HowTo JSON-LD. The homepage **Guides / 오류 해결 가이드** index links to the matching-language pages. Deep links such as `?tab=settlement&lang=en` open the matching tool and language.
 
-The homepage and guide pages also show the free `$0+` starter pack, individual paid kits including Pack #3, and the highlighted All-in-One Bundle, with Gumroad UTM parameters. The footer links to the sister free utility [DevClean Local](https://devclean-local.apps.grok.bot).
+Each tool result screen shows one primary Gumroad CTA, a secondary text link, and a subtle All-in-One Bundle link. Encoding, cleaner, converter, and formula results lead with the free `$0+` starter; Apps Script and settlement results lead with the matching paid pack. The five-card store catalog sits below the tool workspace. Gumroad links use `utm_source=sheetfix_local`, `utm_medium=result_cta|guide_cta|store_banner`, a clear `utm_campaign`, and `utm_content=kr|en`. The footer links to the sister free utility [DevClean Local](https://devclean-local.apps.grok.bot).
 
 ## Privacy
 

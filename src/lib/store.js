@@ -73,19 +73,36 @@ export const STORE = {
   }
 };
 
-export function withUtm(href, { medium, campaign }) {
+export const STORE_BANNER_CAMPAIGN = {
+  free: 'store_free',
+  formula: 'store_error_fix',
+  script: 'store_script',
+  pack3: 'store_settlement',
+  bundle: 'store_bundle'
+};
+
+export function utmLang(lang) {
+  return lang === 'en' ? 'en' : 'kr';
+}
+
+export function withUtm(href, { medium, campaign, content }) {
   const url = new URL(href);
   url.searchParams.set('utm_source', UTM_SOURCE);
   url.searchParams.set('utm_medium', medium);
   url.searchParams.set('utm_campaign', campaign);
+  if (content) url.searchParams.set('utm_content', content);
   return url.toString();
 }
 
-export function storeHref(productId, lang, medium) {
+export function storeHref(productId, lang, medium, campaign) {
   const product = STORE[productId];
   if (!product) return '';
   const localized = product[lang] || product.en;
-  return withUtm(localized.href, { medium, campaign: product.campaign });
+  return withUtm(localized.href, {
+    medium,
+    campaign: campaign || product.campaign,
+    content: utmLang(lang)
+  });
 }
 
 export function storeProduct(productId, lang) {

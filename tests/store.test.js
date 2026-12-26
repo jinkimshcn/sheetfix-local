@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEVCLEAN_HREF, STORE, storeHref, withUtm } from '../src/lib/store.js';
+import { DEVCLEAN_HREF, STORE, storeHref, utmLang, withUtm } from '../src/lib/store.js';
 
 describe('store catalog and UTM links', () => {
   it('keeps Pack #3 and All-in-One Bundle URLs for both languages', () => {
@@ -17,17 +17,27 @@ describe('store catalog and UTM links', () => {
     assert.equal(DEVCLEAN_HREF, 'https://devclean-local.apps.grok.bot');
   });
 
-  it('adds sheetfix_local UTM parameters for app and guide campaigns', () => {
-    const pack3 = storeHref('pack3', 'en', 'app_cta');
-    const bundle = storeHref('bundle', 'ko', 'seo_guide');
+  it('adds sheetfix_local UTM parameters including language content', () => {
+    assert.equal(utmLang('ko'), 'kr');
+    assert.equal(utmLang('en'), 'en');
+    const pack3 = storeHref('pack3', 'en', 'result_cta', 'settlement_paid');
+    const bundle = storeHref('bundle', 'ko', 'guide_cta', 'all_in_one_bundle');
+    const free = storeHref('free', 'ko', 'result_cta', 'encoding_free');
     assert.equal(
       pack3,
-      'https://jinkim6.gumroad.com/l/sheets-ops-settlement-dashboard-pack?utm_source=sheetfix_local&utm_medium=app_cta&utm_campaign=pack3_settlement'
+      'https://jinkim6.gumroad.com/l/sheets-ops-settlement-dashboard-pack?utm_source=sheetfix_local&utm_medium=result_cta&utm_campaign=settlement_paid&utm_content=en'
     );
     assert.equal(
       bundle,
-      'https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix_local&utm_medium=seo_guide&utm_campaign=all_in_one_bundle'
+      'https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix_local&utm_medium=guide_cta&utm_campaign=all_in_one_bundle&utm_content=kr'
     );
-    assert.match(withUtm(STORE.free.en.href, { medium: 'app_cta', campaign: 'starter_pack' }), /utm_source=sheetfix_local/);
+    assert.equal(
+      free,
+      'https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&utm_medium=result_cta&utm_campaign=encoding_free&utm_content=kr'
+    );
+    assert.match(
+      withUtm(STORE.free.en.href, { medium: 'store_banner', campaign: 'store_free', content: 'en' }),
+      /utm_source=sheetfix_local/
+    );
   });
 });
