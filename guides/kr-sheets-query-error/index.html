@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'self'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>구글시트 QUERY 함수 구문 오류 해결 가이드 · SheetFix Local</title>
     <meta name="description" content="구글시트 QUERY 구문 오류의 대표 원인인 Col1 참조, 따옴표, 날짜 리터럴, GROUP BY 누락을 정리했습니다. 고친 QUERY를 복사하고 로컬에서 진단합니다" />
     <meta name="robots" content="index,follow" />
@@ -16,9 +18,13 @@
     <meta property="og:title" content="구글시트 QUERY 함수 구문 오류 해결 가이드" />
     <meta property="og:description" content="구글시트 QUERY 구문 오류의 대표 원인인 Col1 참조, 따옴표, 날짜 리터럴, GROUP BY 누락을 정리했습니다. 고친 QUERY를 복사하고 로컬에서 진단합니다" />
     <meta property="og:locale" content="ko_KR" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/sheetfix-local/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="구글시트 QUERY 함수 구문 오류 해결 가이드" />
     <meta name="twitter:description" content="구글시트 QUERY 구문 오류의 대표 원인인 Col1 참조, 따옴표, 날짜 리터럴, GROUP BY 누락을 정리했습니다. 고친 QUERY를 복사하고 로컬에서 진단합니다" />
+    <meta name="twitter:image" content="https://jinkimshcn.github.io/sheetfix-local/og-card.png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles.css" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/sheetfix-local/guides/kr-sheets-query-error/","mainEntity":[{"@type":"Question","name":"시트에서 QUERY가 Col1을 거부하는 이유는 무엇인가요","acceptedAnswer":{"@type":"Answer","text":"Col1 문법은 배열과 일부 가져온 원본에 해당합니다. 시트 범위는 A, B, C 열 문자를 쓰므로 Col1은 A, Col2는 B로 바꾸세요"}},{"@type":"Question","name":"QUERY 날짜 조건은 어떻게 쓰나요","acceptedAnswer":{"@type":"Answer","text":"QUERY 문자열 안에 date 'YYYY-MM-DD'를 씁니다. 2026.01.05처럼 표기가 섞이면 값이 텍스트로 남아 날짜 비교가 되지 않는 경우가 많습니다"}},{"@type":"Question","name":"QUERY에 GROUP BY가 필요한 때는 언제인가요","acceptedAnswer":{"@type":"Answer","text":"SELECT에 SUM, COUNT 같은 집계와 일반 열이 함께 있으면 GROUP BY가 필요합니다. 집계하지 않은 선택 열은 모두 GROUP BY에 넣어야 합니다"}}]}</script>
@@ -26,6 +32,7 @@
   </head>
   <body class="guide-page">
     <a class="skip" href="#guide-main">본문으로 건너뛰기</a>
+    <div id="status-live" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
     <header class="topbar">
       <div class="wrap topbar-inner">
         <div class="brand-block">
@@ -38,7 +45,7 @@
         </div>
       </div>
     </header>
-    <main class="wrap" id="guide-main">
+    <main class="wrap" id="guide-main" tabindex="-1">
       <article class="landing">
         <p class="landing-kicker">오류 해결 가이드</p>
         <h1>구글시트 QUERY 함수 구문 오류 해결 가이드</h1>
@@ -73,9 +80,9 @@
             <table class="guide-table">
               <thead><tr><th>문제</th><th>수정 전</th><th>수정 후</th></tr></thead>
               <tbody>
-                <tr><td>시트 범위의 Col1</td><td><div class="copy-block"><pre>=QUERY(A1:D,&quot;select Col1, Col3 where Col2 = 영업&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(A1:D,&quot;select Col1, Col3 where Col2 = 영업&quot;,1)">복사</button></div></td><td><div class="copy-block"><pre>=QUERY(A1:D,&quot;select A, C where B = '영업'&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(A1:D,&quot;select A, C where B = '영업'&quot;,1)">복사</button></div></td></tr>
-<tr><td>날짜 리터럴</td><td><div class="copy-block"><pre>=QUERY(A1:D,&quot;select A, D where D &gt;= 2026-01-05&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(A1:D,&quot;select A, D where D &gt;= 2026-01-05&quot;,1)">복사</button></div></td><td><div class="copy-block"><pre>=QUERY(A1:D,&quot;select A, D where D &gt;= date '2026-01-05'&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(A1:D,&quot;select A, D where D &gt;= date '2026-01-05'&quot;,1)">복사</button></div></td></tr>
-<tr><td>GROUP BY 없는 SUM</td><td><div class="copy-block"><pre>=QUERY(A1:D,&quot;select A, SUM(C)&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(A1:D,&quot;select A, SUM(C)&quot;,1)">복사</button></div></td><td><div class="copy-block"><pre>=QUERY(A1:D,&quot;select A, SUM(C) group by A&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(A1:D,&quot;select A, SUM(C) group by A&quot;,1)">복사</button></div></td></tr>
+                <tr><td>시트 범위의 Col1</td><td><div class="copy-block"><pre>=QUERY(A1:D,&quot;select Col1, Col3 where Col2 = 영업&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(A1:D,&quot;select Col1, Col3 where Col2 = 영업&quot;,1)" data-copied="복사했습니다" data-copy-failed="복사 실패">복사</button></div></td><td><div class="copy-block"><pre>=QUERY(A1:D,&quot;select A, C where B = '영업'&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(A1:D,&quot;select A, C where B = '영업'&quot;,1)" data-copied="복사했습니다" data-copy-failed="복사 실패">복사</button></div></td></tr>
+<tr><td>날짜 리터럴</td><td><div class="copy-block"><pre>=QUERY(A1:D,&quot;select A, D where D &gt;= 2026-01-05&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(A1:D,&quot;select A, D where D &gt;= 2026-01-05&quot;,1)" data-copied="복사했습니다" data-copy-failed="복사 실패">복사</button></div></td><td><div class="copy-block"><pre>=QUERY(A1:D,&quot;select A, D where D &gt;= date '2026-01-05'&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(A1:D,&quot;select A, D where D &gt;= date '2026-01-05'&quot;,1)" data-copied="복사했습니다" data-copy-failed="복사 실패">복사</button></div></td></tr>
+<tr><td>GROUP BY 없는 SUM</td><td><div class="copy-block"><pre>=QUERY(A1:D,&quot;select A, SUM(C)&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(A1:D,&quot;select A, SUM(C)&quot;,1)" data-copied="복사했습니다" data-copy-failed="복사 실패">복사</button></div></td><td><div class="copy-block"><pre>=QUERY(A1:D,&quot;select A, SUM(C) group by A&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(A1:D,&quot;select A, SUM(C) group by A&quot;,1)" data-copied="복사했습니다" data-copy-failed="복사 실패">복사</button></div></td></tr>
               </tbody>
             </table>
           </div>
@@ -119,7 +126,7 @@
                 <h3>WorkFlowKR #N/A 치트시트 ($0+)</h3>
                 <p>바로 복사할 수 있는 #N/A와 QUERY 점검 항목을 무료로 받습니다</p>
               </div>
-              <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&utm_medium=guide_cta&utm_campaign=kr-sheets-query-error&utm_content=kr" target="_blank" rel="noopener noreferrer">무료 스타터 팩 받기 ($0+)</a>
+              <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix-local&utm_medium=guide_cta&utm_campaign=kr-sheets-query-error&utm_content=kr" target="_blank" rel="noopener noreferrer">무료 스타터 팩 받기 ($0+)</a>
             </aside>
             <aside class="kit-cta">
               <div class="kit-cta-copy">
@@ -127,7 +134,7 @@
                 <h3>WorkFlowKR 시트 오류 해결 + 업무 자동화 팩 ($9.90)</h3>
                 <p>6탭 Excel·Google Sheets 문제 해결과 자동화 팩 (검증된 라이브 수식 252개, 유료 애드온 없음)</p>
               </div>
-              <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix_local&utm_medium=guide_cta&utm_campaign=kr-sheets-query-error&utm_content=kr" target="_blank" rel="noopener noreferrer">전체 자동화 팩 받기 ($9.90)</a>
+              <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix-local&utm_medium=guide_cta&utm_campaign=kr-sheets-query-error&utm_content=kr" target="_blank" rel="noopener noreferrer">전체 자동화 팩 받기 ($9.90)</a>
             </aside>
             <aside class="kit-cta">
               <div class="kit-cta-copy">
@@ -135,7 +142,7 @@
                 <h3>실무 정산·예산·KPI 대시보드 자동화팩 ($12.90)</h3>
                 <p>원화·부가세 10%·원천세 3.3%를 반영한 6탭 정산 워크북 (살아 있는 수식 574개, 오류 0건)</p>
               </div>
-              <a class="btn pack3-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-ops-settlement-dashboard-pack?utm_source=sheetfix_local&utm_medium=guide_cta&utm_campaign=pack3_settlement&utm_content=kr" target="_blank" rel="noopener noreferrer">Pack #3 받기 ($12.90)</a>
+              <a class="btn pack3-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-ops-settlement-dashboard-pack?utm_source=sheetfix-local&utm_medium=guide_cta&utm_campaign=pack3_settlement&utm_content=kr" target="_blank" rel="noopener noreferrer">Pack #3 받기 ($12.90)</a>
             </aside>
             <aside class="kit-cta kit-cta-bundle">
               <div class="kit-cta-copy">
@@ -143,7 +150,7 @@
                 <h3>올인원 번들 ($24.90, 개별 대비 $9.80 절약)</h3>
                 <p>오류 해결 + Apps Script 자동화 + 실무 정산·KPI 대시보드 3팩. 개별 합계 $34.70</p>
               </div>
-              <a class="btn btn-primary bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix_local&utm_medium=guide_cta&utm_campaign=all_in_one_bundle&utm_content=kr" target="_blank" rel="noopener noreferrer">올인원 번들 받기 ($24.90)</a>
+              <a class="btn btn-primary bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix-local&utm_medium=guide_cta&utm_campaign=all_in_one_bundle&utm_content=kr" target="_blank" rel="noopener noreferrer">올인원 번들 받기 ($24.90)</a>
             </aside>
           </div>
         </section>
@@ -154,25 +161,15 @@
         <div>SheetFix Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다</div>
         <div class="footer-links">
           <span>자매 도구</span>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/devclean-local/" target="_blank" rel="noopener noreferrer">DevClean Local</a>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/imgclean-local/" target="_blank" rel="noopener noreferrer">ImgClean Local</a>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/pdf-local/" target="_blank" rel="noopener noreferrer">PDF Local</a>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/qr-local/" target="_blank" rel="noopener noreferrer">QRLocal</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/devclean-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">DevClean Local</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/imgclean-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">ImgClean Local</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/pdf-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">PDF Local</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/qr-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">QRLocal</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/kbeauty-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">K-Beauty Local</a>
+          <a class="footer-store" href="https://jinkim6.gumroad.com/?utm_source=sheetfix-local&utm_medium=footer_cta&utm_campaign=store_home&utm_content=kr" target="_blank" rel="noopener noreferrer">Gumroad 스토어</a>
         </div>
       </div>
     </footer>
-    <script>
-      document.querySelectorAll('[data-copy]').forEach((button) => {
-        button.addEventListener('click', async () => {
-          const text = button.getAttribute('data-copy') || '';
-          try {
-            await navigator.clipboard.writeText(text);
-            button.textContent = "복사했습니다";
-          } catch {
-            button.textContent = "복사 실패";
-          }
-        });
-      });
-    </script>
+    <script src="/guide-copy.js"></script>
   </body>
 </html>

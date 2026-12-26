@@ -20,7 +20,7 @@ function walk(dir, files = []) {
 
 describe('sister-tool GitHub Pages links', () => {
   it('keeps official sister-tool URLs and removes retired preview hosts from source', () => {
-    assert.equal(SISTER_TOOLS.length, 4);
+    assert.equal(SISTER_TOOLS.length, 5);
     const retiredHost = ['apps', 'grok', 'bot'].join('.');
     const hits = [];
     for (const file of walk(root)) {
@@ -31,7 +31,8 @@ describe('sister-tool GitHub Pages links', () => {
 
     const homepage = readFileSync(join(root, 'index.html'), 'utf8');
     for (const tool of SISTER_TOOLS) {
-      assert.equal(homepage.includes(`href="${tool.href}"`), true, `homepage missing ${tool.name}`);
+      assert.equal(homepage.includes(tool.href), true, `homepage missing ${tool.name}`);
     }
+    assert.equal(homepage.includes('https://jinkimshcn.github.io/kbeauty-local/'), true);
   });
 });

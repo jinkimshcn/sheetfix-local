@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'self'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>Fix #REF! Error in Google Sheets Formulas · SheetFix Local</title>
     <meta name="description" content="Fix Google Sheets and Excel #REF! errors from deleted columns, renamed sheets, broken VLOOKUP indexes, and blocked ARRAYFORMULA spills. Copy a repaired formula and diagnose it locally" />
     <meta name="robots" content="index,follow" />
@@ -16,9 +18,13 @@
     <meta property="og:title" content="Fix #REF! Error in Google Sheets Formulas" />
     <meta property="og:description" content="Fix Google Sheets and Excel #REF! errors from deleted columns, renamed sheets, broken VLOOKUP indexes, and blocked ARRAYFORMULA spills. Copy a repaired formula and diagnose it locally" />
     <meta property="og:locale" content="en_US" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/sheetfix-local/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Fix #REF! Error in Google Sheets Formulas" />
     <meta name="twitter:description" content="Fix Google Sheets and Excel #REF! errors from deleted columns, renamed sheets, broken VLOOKUP indexes, and blocked ARRAYFORMULA spills. Copy a repaired formula and diagnose it locally" />
+    <meta name="twitter:image" content="https://jinkimshcn.github.io/sheetfix-local/og-card.png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles.css" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"en","url":"https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-ref-error-fix/","mainEntity":[{"@type":"Question","name":"Why did a working formula turn into #REF! overnight","acceptedAnswer":{"@type":"Answer","text":"Someone deleted or moved the referenced column, row, or sheet. Undo the delete if you can, or point the formula at the range that still holds the data"}},{"@type":"Question","name":"Does VLOOKUP return #REF! or #N/A for a bad column index","acceptedAnswer":{"@type":"Answer","text":"An index larger than the range width returns #REF!. A missing lookup key returns #N/A. Check the index against the last column in the range first"}},{"@type":"Question","name":"Should I hide every #REF! with IFERROR","acceptedAnswer":{"@type":"Answer","text":"IFERROR hides a deleted range and a real formula bug the same way. Restore the reference first, then use IFERROR only for a missing optional lookup"}}]}</script>
@@ -26,6 +32,7 @@
   </head>
   <body class="guide-page">
     <a class="skip" href="#guide-main">Skip to guide</a>
+    <div id="status-live" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
     <header class="topbar">
       <div class="wrap topbar-inner">
         <div class="brand-block">
@@ -38,7 +45,7 @@
         </div>
       </div>
     </header>
-    <main class="wrap" id="guide-main">
+    <main class="wrap" id="guide-main" tabindex="-1">
       <article class="landing">
         <p class="landing-kicker">Troubleshooting guide</p>
         <h1>Fix #REF! Error in Google Sheets Formulas</h1>
@@ -73,9 +80,9 @@
             <table class="guide-table">
               <thead><tr><th>Problem</th><th>Before</th><th>After</th></tr></thead>
               <tbody>
-                <tr><td>Deleted lookup range</td><td><div class="copy-block"><pre>=VLOOKUP(A2,#REF!,2,FALSE)</pre><button class="btn copy-btn" type="button" data-copy="=VLOOKUP(A2,#REF!,2,FALSE)">Copy</button></div></td><td><div class="copy-block"><pre>=IFNA(VLOOKUP(A2,Employees!A:C,2,FALSE),&quot;&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IFNA(VLOOKUP(A2,Employees!A:C,2,FALSE),&quot;&quot;)">Copy</button></div></td></tr>
-<tr><td>Index past the last column</td><td><div class="copy-block"><pre>=VLOOKUP(A2,Sheet2!A:C,4,FALSE)</pre><button class="btn copy-btn" type="button" data-copy="=VLOOKUP(A2,Sheet2!A:C,4,FALSE)">Copy</button></div></td><td><div class="copy-block"><pre>=VLOOKUP(A2,Sheet2!A:C,3,FALSE)</pre><button class="btn copy-btn" type="button" data-copy="=VLOOKUP(A2,Sheet2!A:C,3,FALSE)">Copy</button></div></td></tr>
-<tr><td>ARRAYFORMULA spill blocked</td><td><div class="copy-block"><pre>=ARRAYFORMULA(A2:A*B2:B)</pre><button class="btn copy-btn" type="button" data-copy="=ARRAYFORMULA(A2:A*B2:B)">Copy</button></div></td><td><div class="copy-block"><pre>=ARRAYFORMULA(IF(A2:A=&quot;&quot;,&quot;&quot;,A2:A*B2:B))</pre><button class="btn copy-btn" type="button" data-copy="=ARRAYFORMULA(IF(A2:A=&quot;&quot;,&quot;&quot;,A2:A*B2:B))">Copy</button></div></td></tr>
+                <tr><td>Deleted lookup range</td><td><div class="copy-block"><pre>=VLOOKUP(A2,#REF!,2,FALSE)</pre><button class="btn copy-btn" type="button" data-copy="=VLOOKUP(A2,#REF!,2,FALSE)" data-copied="Copied" data-copy-failed="Copy failed">Copy</button></div></td><td><div class="copy-block"><pre>=IFNA(VLOOKUP(A2,Employees!A:C,2,FALSE),&quot;&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IFNA(VLOOKUP(A2,Employees!A:C,2,FALSE),&quot;&quot;)" data-copied="Copied" data-copy-failed="Copy failed">Copy</button></div></td></tr>
+<tr><td>Index past the last column</td><td><div class="copy-block"><pre>=VLOOKUP(A2,Sheet2!A:C,4,FALSE)</pre><button class="btn copy-btn" type="button" data-copy="=VLOOKUP(A2,Sheet2!A:C,4,FALSE)" data-copied="Copied" data-copy-failed="Copy failed">Copy</button></div></td><td><div class="copy-block"><pre>=VLOOKUP(A2,Sheet2!A:C,3,FALSE)</pre><button class="btn copy-btn" type="button" data-copy="=VLOOKUP(A2,Sheet2!A:C,3,FALSE)" data-copied="Copied" data-copy-failed="Copy failed">Copy</button></div></td></tr>
+<tr><td>ARRAYFORMULA spill blocked</td><td><div class="copy-block"><pre>=ARRAYFORMULA(A2:A*B2:B)</pre><button class="btn copy-btn" type="button" data-copy="=ARRAYFORMULA(A2:A*B2:B)" data-copied="Copied" data-copy-failed="Copy failed">Copy</button></div></td><td><div class="copy-block"><pre>=ARRAYFORMULA(IF(A2:A=&quot;&quot;,&quot;&quot;,A2:A*B2:B))</pre><button class="btn copy-btn" type="button" data-copy="=ARRAYFORMULA(IF(A2:A=&quot;&quot;,&quot;&quot;,A2:A*B2:B))" data-copied="Copied" data-copy-failed="Copy failed">Copy</button></div></td></tr>
               </tbody>
             </table>
           </div>
@@ -119,7 +126,7 @@
                 <h3>Sheets #N/A & QUERY Cheat Sheet ($0+)</h3>
                 <p>Get a free copy-ready #N/A and QUERY checklist before you buy the full kit</p>
               </div>
-              <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/sheets-na-query-cheatsheet-free?utm_source=sheetfix_local&utm_medium=guide_cta&utm_campaign=google-sheets-ref-error-fix&utm_content=en" target="_blank" rel="noopener noreferrer">Get the free starter pack ($0+)</a>
+              <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/sheets-na-query-cheatsheet-free?utm_source=sheetfix-local&utm_medium=guide_cta&utm_campaign=google-sheets-ref-error-fix&utm_content=en" target="_blank" rel="noopener noreferrer">Get the free starter pack ($0+)</a>
             </aside>
             <aside class="kit-cta">
               <div class="kit-cta-copy">
@@ -127,7 +134,7 @@
                 <h3>Sheets Error &amp; QUERY Fix Kit ($12)</h3>
                 <p>6-tab Excel &amp; Google Sheets troubleshooting + automation pack (252 verified live formulas, zero paid add-ons)</p>
               </div>
-              <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit?utm_source=sheetfix_local&utm_medium=guide_cta&utm_campaign=google-sheets-ref-error-fix&utm_content=en" target="_blank" rel="noopener noreferrer">Get the Full Fix Kit ($12)</a>
+              <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit?utm_source=sheetfix-local&utm_medium=guide_cta&utm_campaign=google-sheets-ref-error-fix&utm_content=en" target="_blank" rel="noopener noreferrer">Get the Full Fix Kit ($12)</a>
             </aside>
             <aside class="kit-cta">
               <div class="kit-cta-copy">
@@ -135,7 +142,7 @@
                 <h3>Ops Settlement, Budget &amp; KPI Dashboard Pack ($15)</h3>
                 <p>6-tab settlement workbook with 574 live formulas and 0 errors</p>
               </div>
-              <a class="btn pack3-cta-btn" href="https://jinkim6.gumroad.com/l/sheets-ops-settlement-dashboard-pack?utm_source=sheetfix_local&utm_medium=guide_cta&utm_campaign=pack3_settlement&utm_content=en" target="_blank" rel="noopener noreferrer">Get Pack #3 ($15)</a>
+              <a class="btn pack3-cta-btn" href="https://jinkim6.gumroad.com/l/sheets-ops-settlement-dashboard-pack?utm_source=sheetfix-local&utm_medium=guide_cta&utm_campaign=pack3_settlement&utm_content=en" target="_blank" rel="noopener noreferrer">Get Pack #3 ($15)</a>
             </aside>
             <aside class="kit-cta kit-cta-bundle">
               <div class="kit-cta-copy">
@@ -143,7 +150,7 @@
                 <h3>All-in-One Bundle ($29, Save $12 vs $41)</h3>
                 <p>Error Fix Kit + Apps Script Automation + Settlement & KPI Dashboard. Bought separately: $41</p>
               </div>
-              <a class="btn btn-primary bundle-cta-btn" href="https://jinkim6.gumroad.com/l/sheets-all-in-one-bundle?utm_source=sheetfix_local&utm_medium=guide_cta&utm_campaign=all_in_one_bundle&utm_content=en" target="_blank" rel="noopener noreferrer">Get the All-in-One Bundle ($29)</a>
+              <a class="btn btn-primary bundle-cta-btn" href="https://jinkim6.gumroad.com/l/sheets-all-in-one-bundle?utm_source=sheetfix-local&utm_medium=guide_cta&utm_campaign=all_in_one_bundle&utm_content=en" target="_blank" rel="noopener noreferrer">Get the All-in-One Bundle ($29)</a>
             </aside>
           </div>
         </section>
@@ -154,25 +161,15 @@
         <div>SheetFix Local is a browser-only utility. No uploads, accounts, or external APIs</div>
         <div class="footer-links">
           <span>Sister tools</span>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/devclean-local/" target="_blank" rel="noopener noreferrer">DevClean Local</a>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/imgclean-local/" target="_blank" rel="noopener noreferrer">ImgClean Local</a>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/pdf-local/" target="_blank" rel="noopener noreferrer">PDF Local</a>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/qr-local/" target="_blank" rel="noopener noreferrer">QRLocal</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/devclean-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">DevClean Local</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/imgclean-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">ImgClean Local</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/pdf-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">PDF Local</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/qr-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">QRLocal</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/kbeauty-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">K-Beauty Local</a>
+          <a class="footer-store" href="https://jinkim6.gumroad.com/?utm_source=sheetfix-local&utm_medium=footer_cta&utm_campaign=store_home&utm_content=en" target="_blank" rel="noopener noreferrer">Gumroad store</a>
         </div>
       </div>
     </footer>
-    <script>
-      document.querySelectorAll('[data-copy]').forEach((button) => {
-        button.addEventListener('click', async () => {
-          const text = button.getAttribute('data-copy') || '';
-          try {
-            await navigator.clipboard.writeText(text);
-            button.textContent = "Copied";
-          } catch {
-            button.textContent = "Copy failed";
-          }
-        });
-      });
-    </script>
+    <script src="/guide-copy.js"></script>
   </body>
 </html>

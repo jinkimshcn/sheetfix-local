@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'self'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>구글시트 IMPORTRANGE 오류·권한·새로고침 해결 가이드 · SheetFix Local</title>
     <meta name="description" content="구글시트 IMPORTRANGE #REF! 권한 오류, 잘못된 스프레드시트 키, 범위 문자열, 늦은 새로고침을 정리했습니다. 동작하는 IMPORTRANGE 수식을 복사하고 로컬에서 진단합니다" />
     <meta name="robots" content="index,follow" />
@@ -16,9 +18,13 @@
     <meta property="og:title" content="구글시트 IMPORTRANGE 오류·권한·새로고침 해결 가이드" />
     <meta property="og:description" content="구글시트 IMPORTRANGE #REF! 권한 오류, 잘못된 스프레드시트 키, 범위 문자열, 늦은 새로고침을 정리했습니다. 동작하는 IMPORTRANGE 수식을 복사하고 로컬에서 진단합니다" />
     <meta property="og:locale" content="ko_KR" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/sheetfix-local/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="구글시트 IMPORTRANGE 오류·권한·새로고침 해결 가이드" />
     <meta name="twitter:description" content="구글시트 IMPORTRANGE #REF! 권한 오류, 잘못된 스프레드시트 키, 범위 문자열, 늦은 새로고침을 정리했습니다. 동작하는 IMPORTRANGE 수식을 복사하고 로컬에서 진단합니다" />
+    <meta name="twitter:image" content="https://jinkimshcn.github.io/sheetfix-local/og-card.png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles.css" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","inLanguage":"ko","url":"https://jinkimshcn.github.io/sheetfix-local/guides/google-sheets-importrange-error-fix-kr/","mainEntity":[{"@type":"Question","name":"URL이 맞는데 IMPORTRANGE가 #REF!를 내는 이유는 무엇인가요","acceptedAnswer":{"@type":"Answer","text":"대상 파일이 원본 파일 접근 권한을 아직 받지 못했습니다. 칸을 열고 액세스 허용을 누른 뒤 첫 새로고침을 기다리세요"}},{"@type":"Question","name":"IMPORTRANGE에는 전체 URL과 스프레드시트 키 중 무엇을 쓰나요","acceptedAnswer":{"@type":"Answer","text":"둘 다 됩니다. 키는 /d/ 와 /edit 사이의 긴 id입니다. 범위 문자열은 Sheet1!A:C처럼 두 번째 인수에 넣습니다"}},{"@type":"Question","name":"가져오기는 되는데 IMPORTRANGE 위 QUERY가 실패하는 이유는 무엇인가요","acceptedAnswer":{"@type":"Answer","text":"IMPORTRANGE는 배열을 반환하므로 QUERY는 시트 문자 A, B, C 대신 Col1, Col2, Col3을 써야 합니다. 가져오기는 정상이어도 QUERY 감싸기는 실패할 수 있습니다"}}]}</script>
@@ -26,6 +32,7 @@
   </head>
   <body class="guide-page">
     <a class="skip" href="#guide-main">본문으로 건너뛰기</a>
+    <div id="status-live" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
     <header class="topbar">
       <div class="wrap topbar-inner">
         <div class="brand-block">
@@ -38,7 +45,7 @@
         </div>
       </div>
     </header>
-    <main class="wrap" id="guide-main">
+    <main class="wrap" id="guide-main" tabindex="-1">
       <article class="landing">
         <p class="landing-kicker">오류 해결 가이드</p>
         <h1>구글시트 IMPORTRANGE 오류·권한·새로고침 해결 가이드</h1>
@@ -73,9 +80,9 @@
             <table class="guide-table">
               <thead><tr><th>문제</th><th>수정 전</th><th>수정 후</th></tr></thead>
               <tbody>
-                <tr><td>아직 권한이 없는 경우</td><td><div class="copy-block"><pre>=IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;)">복사</button></div></td><td><div class="copy-block"><pre>=IFERROR(IMPORTRANGE(&quot;https://docs.google.com/spreadsheets/d/source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;액세스 허용 필요&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IFERROR(IMPORTRANGE(&quot;https://docs.google.com/spreadsheets/d/source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;액세스 허용 필요&quot;)">복사</button></div></td></tr>
-<tr><td>공백이 있는 탭 이름</td><td><div class="copy-block"><pre>=IMPORTRANGE(&quot;source-key&quot;,&quot;Sales Data!A:C&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IMPORTRANGE(&quot;source-key&quot;,&quot;Sales Data!A:C&quot;)">복사</button></div></td><td><div class="copy-block"><pre>=IMPORTRANGE(&quot;source-key&quot;,&quot;'Sales Data'!A:C&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IMPORTRANGE(&quot;source-key&quot;,&quot;'Sales Data'!A:C&quot;)">복사</button></div></td></tr>
-<tr><td>가져온 범위 위의 QUERY</td><td><div class="copy-block"><pre>=QUERY(IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;select A, C&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;select A, C&quot;,1)">복사</button></div></td><td><div class="copy-block"><pre>=QUERY(IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;select Col1, Col3&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;select Col1, Col3&quot;,1)">복사</button></div></td></tr>
+                <tr><td>아직 권한이 없는 경우</td><td><div class="copy-block"><pre>=IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;)" data-copied="복사했습니다" data-copy-failed="복사 실패">복사</button></div></td><td><div class="copy-block"><pre>=IFERROR(IMPORTRANGE(&quot;https://docs.google.com/spreadsheets/d/source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;액세스 허용 필요&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IFERROR(IMPORTRANGE(&quot;https://docs.google.com/spreadsheets/d/source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;액세스 허용 필요&quot;)" data-copied="복사했습니다" data-copy-failed="복사 실패">복사</button></div></td></tr>
+<tr><td>공백이 있는 탭 이름</td><td><div class="copy-block"><pre>=IMPORTRANGE(&quot;source-key&quot;,&quot;Sales Data!A:C&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IMPORTRANGE(&quot;source-key&quot;,&quot;Sales Data!A:C&quot;)" data-copied="복사했습니다" data-copy-failed="복사 실패">복사</button></div></td><td><div class="copy-block"><pre>=IMPORTRANGE(&quot;source-key&quot;,&quot;'Sales Data'!A:C&quot;)</pre><button class="btn copy-btn" type="button" data-copy="=IMPORTRANGE(&quot;source-key&quot;,&quot;'Sales Data'!A:C&quot;)" data-copied="복사했습니다" data-copy-failed="복사 실패">복사</button></div></td></tr>
+<tr><td>가져온 범위 위의 QUERY</td><td><div class="copy-block"><pre>=QUERY(IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;select A, C&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;select A, C&quot;,1)" data-copied="복사했습니다" data-copy-failed="복사 실패">복사</button></div></td><td><div class="copy-block"><pre>=QUERY(IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;select Col1, Col3&quot;,1)</pre><button class="btn copy-btn" type="button" data-copy="=QUERY(IMPORTRANGE(&quot;source-key&quot;,&quot;Sheet1!A:C&quot;),&quot;select Col1, Col3&quot;,1)" data-copied="복사했습니다" data-copy-failed="복사 실패">복사</button></div></td></tr>
               </tbody>
             </table>
           </div>
@@ -119,7 +126,7 @@
                 <h3>WorkFlowKR #N/A 치트시트 ($0+)</h3>
                 <p>바로 복사할 수 있는 #N/A와 QUERY 점검 항목을 무료로 받습니다</p>
               </div>
-              <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&utm_medium=guide_cta&utm_campaign=google-sheets-importrange-error-fix-kr&utm_content=kr" target="_blank" rel="noopener noreferrer">무료 스타터 팩 받기 ($0+)</a>
+              <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix-local&utm_medium=guide_cta&utm_campaign=google-sheets-importrange-error-fix-kr&utm_content=kr" target="_blank" rel="noopener noreferrer">무료 스타터 팩 받기 ($0+)</a>
             </aside>
             <aside class="kit-cta">
               <div class="kit-cta-copy">
@@ -127,7 +134,7 @@
                 <h3>WorkFlowKR 시트 오류 해결 + 업무 자동화 팩 ($9.90)</h3>
                 <p>6탭 Excel·Google Sheets 문제 해결과 자동화 팩 (검증된 라이브 수식 252개, 유료 애드온 없음)</p>
               </div>
-              <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix_local&utm_medium=guide_cta&utm_campaign=google-sheets-importrange-error-fix-kr&utm_content=kr" target="_blank" rel="noopener noreferrer">전체 자동화 팩 받기 ($9.90)</a>
+              <a class="btn btn-primary kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix-local&utm_medium=guide_cta&utm_campaign=google-sheets-importrange-error-fix-kr&utm_content=kr" target="_blank" rel="noopener noreferrer">전체 자동화 팩 받기 ($9.90)</a>
             </aside>
             <aside class="kit-cta">
               <div class="kit-cta-copy">
@@ -135,7 +142,7 @@
                 <h3>실무 정산·예산·KPI 대시보드 자동화팩 ($12.90)</h3>
                 <p>원화·부가세 10%·원천세 3.3%를 반영한 6탭 정산 워크북 (살아 있는 수식 574개, 오류 0건)</p>
               </div>
-              <a class="btn pack3-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-ops-settlement-dashboard-pack?utm_source=sheetfix_local&utm_medium=guide_cta&utm_campaign=pack3_settlement&utm_content=kr" target="_blank" rel="noopener noreferrer">Pack #3 받기 ($12.90)</a>
+              <a class="btn pack3-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-ops-settlement-dashboard-pack?utm_source=sheetfix-local&utm_medium=guide_cta&utm_campaign=pack3_settlement&utm_content=kr" target="_blank" rel="noopener noreferrer">Pack #3 받기 ($12.90)</a>
             </aside>
             <aside class="kit-cta kit-cta-bundle">
               <div class="kit-cta-copy">
@@ -143,7 +150,7 @@
                 <h3>올인원 번들 ($24.90, 개별 대비 $9.80 절약)</h3>
                 <p>오류 해결 + Apps Script 자동화 + 실무 정산·KPI 대시보드 3팩. 개별 합계 $34.70</p>
               </div>
-              <a class="btn btn-primary bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix_local&utm_medium=guide_cta&utm_campaign=all_in_one_bundle&utm_content=kr" target="_blank" rel="noopener noreferrer">올인원 번들 받기 ($24.90)</a>
+              <a class="btn btn-primary bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix-local&utm_medium=guide_cta&utm_campaign=all_in_one_bundle&utm_content=kr" target="_blank" rel="noopener noreferrer">올인원 번들 받기 ($24.90)</a>
             </aside>
           </div>
         </section>
@@ -154,25 +161,15 @@
         <div>SheetFix Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다</div>
         <div class="footer-links">
           <span>자매 도구</span>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/devclean-local/" target="_blank" rel="noopener noreferrer">DevClean Local</a>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/imgclean-local/" target="_blank" rel="noopener noreferrer">ImgClean Local</a>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/pdf-local/" target="_blank" rel="noopener noreferrer">PDF Local</a>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/qr-local/" target="_blank" rel="noopener noreferrer">QRLocal</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/devclean-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">DevClean Local</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/imgclean-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">ImgClean Local</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/pdf-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">PDF Local</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/qr-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">QRLocal</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/kbeauty-local/?utm_source=sheetfix-local&utm_medium=sister_cta&utm_campaign=footer" target="_blank" rel="noopener noreferrer">K-Beauty Local</a>
+          <a class="footer-store" href="https://jinkim6.gumroad.com/?utm_source=sheetfix-local&utm_medium=footer_cta&utm_campaign=store_home&utm_content=kr" target="_blank" rel="noopener noreferrer">Gumroad 스토어</a>
         </div>
       </div>
     </footer>
-    <script>
-      document.querySelectorAll('[data-copy]').forEach((button) => {
-        button.addEventListener('click', async () => {
-          const text = button.getAttribute('data-copy') || '';
-          try {
-            await navigator.clipboard.writeText(text);
-            button.textContent = "복사했습니다";
-          } catch {
-            button.textContent = "복사 실패";
-          }
-        });
-      });
-    </script>
+    <script src="/guide-copy.js"></script>
   </body>
 </html>

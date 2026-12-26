@@ -2,7 +2,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BUNDLE, FREE_PACK, GUIDES, PACK3, PAID_PACK, SITE, getGuide, sisterFooterLinksHtml } from '../src/guides-data.js';
-import { STORE, utmLang, withUtm } from '../src/lib/store.js';
+import { STORE, storeHomeHref, utmLang, withUtm } from '../src/lib/store.js';
+import { CSP_CONTENT, OG_IMAGE } from '../src/security.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -81,7 +82,7 @@ function renderGuide(guide) {
       const cells = row
         .map((cell, index) => {
           if (index === 0) return `<td>${escapeHtml(cell)}</td>`;
-          return `<td><div class="copy-block"><pre>${escapeHtml(cell)}</pre><button class="btn copy-btn" type="button" data-copy="${escapeHtml(cell)}">${copyLabel}</button></div></td>`;
+          return `<td><div class="copy-block"><pre>${escapeHtml(cell)}</pre><button class="btn copy-btn" type="button" data-copy="${escapeHtml(cell)}" data-copied="${isKo ? '복사했습니다' : 'Copied'}" data-copy-failed="${isKo ? '복사 실패' : 'Copy failed'}">${copyLabel}</button></div></td>`;
         })
         .join('');
       return `<tr>${cells}</tr>`;
@@ -106,6 +107,8 @@ function renderGuide(guide) {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="Content-Security-Policy" content="${CSP_CONTENT}" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>${escapeHtml(guide.title)} · SheetFix Local</title>
     <meta name="description" content="${escapeHtml(guide.description)}" />
     <meta name="robots" content="index,follow" />
@@ -119,9 +122,13 @@ function renderGuide(guide) {
     <meta property="og:title" content="${escapeHtml(guide.title)}" />
     <meta property="og:description" content="${escapeHtml(guide.description)}" />
     <meta property="og:locale" content="${isKo ? 'ko_KR' : 'en_US'}" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="${OG_IMAGE}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeHtml(guide.title)}" />
     <meta name="twitter:description" content="${escapeHtml(guide.description)}" />
+    <meta name="twitter:image" content="${OG_IMAGE}" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/src/styles.css" />
     <script type="application/ld+json">${JSON.stringify(faqLd)}</script>
@@ -129,6 +136,7 @@ function renderGuide(guide) {
   </head>
   <body class="guide-page">
     <a class="skip" href="#guide-main">${isKo ? '본문으로 건너뛰기' : 'Skip to guide'}</a>
+    <div id="status-live" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
     <header class="topbar">
       <div class="wrap topbar-inner">
         <div class="brand-block">
@@ -141,7 +149,7 @@ function renderGuide(guide) {
         </div>
       </div>
     </header>
-    <main class="wrap" id="guide-main">
+    <main class="wrap" id="guide-main" tabindex="-1">
       <article class="landing">
         <p class="landing-kicker">${isKo ? '오류 해결 가이드' : 'Troubleshooting guide'}</p>
         <h1>${escapeHtml(guide.h1)}</h1>
@@ -227,22 +235,11 @@ function renderGuide(guide) {
         <div class="footer-links">
           <span>${isKo ? '자매 도구' : 'Sister tools'}</span>
           ${sisterFooterLinksHtml()}
+          <a class="footer-store" href="${storeHomeHref(guide.lang)}" target="_blank" rel="noopener noreferrer">${isKo ? 'Gumroad 스토어' : 'Gumroad store'}</a>
         </div>
       </div>
     </footer>
-    <script>
-      document.querySelectorAll('[data-copy]').forEach((button) => {
-        button.addEventListener('click', async () => {
-          const text = button.getAttribute('data-copy') || '';
-          try {
-            await navigator.clipboard.writeText(text);
-            button.textContent = ${JSON.stringify(isKo ? '복사했습니다' : 'Copied')};
-          } catch {
-            button.textContent = ${JSON.stringify(isKo ? '복사 실패' : 'Copy failed')};
-          }
-        });
-      });
-    </script>
+    <script src="/guide-copy.js"></script>
   </body>
 </html>
 `;

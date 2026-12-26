@@ -14,6 +14,18 @@ export default defineConfig({
   root: '.',
   publicDir: 'public',
   appType: 'mpa',
+  plugins: [
+    {
+      name: 'strip-csp-during-vite-dev',
+      transformIndexHtml: {
+        order: 'pre',
+        handler(html, ctx) {
+          if (!ctx.server) return html;
+          return html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>\s*/g, '');
+        }
+      }
+    }
+  ],
   build: {
     outDir: 'dist',
     emptyOutDir: true,

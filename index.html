@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'self'" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="google-site-verification" content="mxK98tR5WlJCBDQMYTrxXlJ8VPRVt_---oWSYVXvLMU" />
     <title>SheetFix Local · CSV 한글 깨짐 복구, 시트 클리너, CSV JSON 변환, 수식 QUERY 오류 진단, Apps Script 코드 생성기, 정산·예산 수식 생성기 | Fix garbled CSV, convert CSV JSON, fix formula QUERY errors, generate Apps Script, build settlement formulas</title>
     <meta name="description" content="브라우저에서만 처리하는 CSV·수식·Apps Script·정산 도구. Excel 한글 깨짐, 앞자리 0, 구분자 오류, CSV JSON 변환, VLOOKUP #N/A, Google Sheets QUERY 오류 진단, 구글시트 Apps Script 코드 생성, 정산·예산 수식 생성. Browser-only CSV encoding fixer, sheet cleaner, converter, formula QUERY fixer, Apps Script generator, and settlement formula generator. Files never leave your device." />
@@ -19,10 +21,23 @@
     <meta property="og:description" content="파일을 서버에 올리지 않고 브라우저에서 CSV 인코딩, 시트 정리, CSV JSON 변환, 수식·QUERY 오류 진단, Apps Script 코드 생성, 정산·예산 수식 생성을 처리합니다. Fix encodings, clean sheets, convert CSV JSON, diagnose formula errors, and generate Apps Script plus settlement formulas entirely in the browser." />
     <meta property="og:locale" content="ko_KR" />
     <meta property="og:locale:alternate" content="en_US" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://jinkimshcn.github.io/sheetfix-local/og-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="SheetFix Local — browser-local CSV, formula, Apps Script, and settlement tools" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="SheetFix Local · Fix garbled CSV, clean sheets, convert CSV JSON, diagnose QUERY errors, generate Apps Script and settlement formulas" />
     <meta name="twitter:description" content="100% browser-local CSV encoding fixer, sheet cleaner, CSV JSON converter, formula QUERY fixer, Apps Script generator, and settlement formula generator. 파일이 서버로 전송되지 않습니다." />
+    <meta name="twitter:image" content="https://jinkimshcn.github.io/sheetfix-local/og-card.png" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+      html,body{margin:0;background:#0b0d11;color:#e7edf6;font-family:"IBM Plex Sans","Segoe UI","Noto Sans KR","Apple SD Gothic Neo",sans-serif}
+      .wrap{width:min(1248px,calc(100% - 32px));margin:0 auto}
+      .topbar{border-bottom:1px solid #2c3444;background:#0e1218;min-height:58px}
+      .tabs{display:flex;flex-wrap:nowrap;align-items:stretch;gap:6px;margin:22px 0 14px;min-height:48px;overflow-x:auto;overflow-y:hidden}
+      .tab{flex:0 0 auto;white-space:nowrap;min-height:44px;padding-left:10px;padding-right:10px}
+      .hero{padding:28px 0 10px}
+    </style>
     <link rel="stylesheet" href="/src/styles.css" />
     <noscript>
       <style>
@@ -235,6 +250,8 @@
   </head>
   <body>
     <a class="skip" href="#tool">Skip to tool</a>
+    <div id="status-live" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+    <div id="error-live" class="visually-hidden" role="alert" aria-atomic="true"></div>
     <header class="topbar">
       <div class="wrap topbar-inner">
         <div class="brand-block">
@@ -254,7 +271,7 @@
         <p data-i18n="tagline">Excel과 시트에서 깨진 CSV와 수식 오류를 고치고 Apps Script와 정산·예산 수식을 브라우저에서 바로 만듭니다</p>
       </section>
 
-      <div id="tool">
+      <div id="tool" tabindex="-1">
       <div class="tabs" role="tablist" aria-label="Tools">
         <button class="tab" id="tab-encoding" role="tab" aria-selected="true" aria-controls="panel-encoding" data-i18n="tabEncoding">CSV 한글·문자 깨짐 복구</button>
         <button class="tab" id="tab-cleaner" role="tab" aria-selected="false" aria-controls="panel-cleaner" data-i18n="tabCleaner">시트·CSV 클리너</button>
@@ -318,9 +335,9 @@
             <p data-i18n="encodingCtaBody">복구된 파일을 받았습니다. 다음에 CSV를 열 때 또 깨지지 않게 하려면, 무료 #N/A·오류 진단 치트시트로 가져오기 점검을 이어가세요.</p>
           </div>
           <div class="kit-cta-actions">
-            <a class="btn btn-primary kit-cta-primary kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&amp;utm_medium=result_cta&amp;utm_campaign=encoding_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="free" data-utm-medium="result_cta" data-utm-campaign="encoding_free" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
-            <a class="kit-cta-link kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix_local&amp;utm_medium=result_cta&amp;utm_campaign=encoding_paid&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="formula" data-utm-medium="result_cta" data-utm-campaign="encoding_paid" data-i18n="paidKitLink">오류해결 팩 ($9.90)</a>
-            <a class="kit-cta-subtle bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix_local&amp;utm_medium=result_cta&amp;utm_campaign=encoding_bundle&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="bundle" data-utm-medium="result_cta" data-utm-campaign="encoding_bundle" data-i18n="bundleLink">올인원 번들 ($24.90)</a>
+            <a class="btn btn-primary kit-cta-primary kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=encoding_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="free" data-utm-medium="result_cta" data-utm-campaign="encoding_free" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
+            <a class="kit-cta-link kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=encoding_paid&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="formula" data-utm-medium="result_cta" data-utm-campaign="encoding_paid" data-i18n="paidKitLink">오류해결 팩 ($9.90)</a>
+            <a class="kit-cta-subtle bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=encoding_bundle&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="bundle" data-utm-medium="result_cta" data-utm-campaign="encoding_bundle" data-i18n="bundleLink">올인원 번들 ($24.90)</a>
           </div>
         </aside>
       </section>
@@ -375,9 +392,9 @@
             <p data-i18n="cleanerCtaBody">중복·빈 줄 정리가 끝났습니다. 정리한 시트에서 자주 나는 #N/A·수식 오류는 무료 치트시트로 바로 확인할 수 있습니다.</p>
           </div>
           <div class="kit-cta-actions">
-            <a class="btn btn-primary kit-cta-primary kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&amp;utm_medium=result_cta&amp;utm_campaign=cleaner_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="free" data-utm-medium="result_cta" data-utm-campaign="cleaner_free" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
-            <a class="kit-cta-link kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix_local&amp;utm_medium=result_cta&amp;utm_campaign=cleaner_paid&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="formula" data-utm-medium="result_cta" data-utm-campaign="cleaner_paid" data-i18n="paidKitLink">오류해결 팩 ($9.90)</a>
-            <a class="kit-cta-subtle bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix_local&amp;utm_medium=result_cta&amp;utm_campaign=cleaner_bundle&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="bundle" data-utm-medium="result_cta" data-utm-campaign="cleaner_bundle" data-i18n="bundleLink">올인원 번들 ($24.90)</a>
+            <a class="btn btn-primary kit-cta-primary kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=cleaner_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="free" data-utm-medium="result_cta" data-utm-campaign="cleaner_free" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
+            <a class="kit-cta-link kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=cleaner_paid&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="formula" data-utm-medium="result_cta" data-utm-campaign="cleaner_paid" data-i18n="paidKitLink">오류해결 팩 ($9.90)</a>
+            <a class="kit-cta-subtle bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=cleaner_bundle&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="bundle" data-utm-medium="result_cta" data-utm-campaign="cleaner_bundle" data-i18n="bundleLink">올인원 번들 ($24.90)</a>
           </div>
         </aside>
       </section>
@@ -445,9 +462,9 @@
             <p data-i18n="convertCtaBody">변환이 끝났습니다. 변환한 데이터를 시트에 붙인 뒤 생기는 오류는 무료 #N/A 진단 치트시트로 점검해 보세요.</p>
           </div>
           <div class="kit-cta-actions">
-            <a class="btn btn-primary kit-cta-primary kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&amp;utm_medium=result_cta&amp;utm_campaign=convert_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="free" data-utm-medium="result_cta" data-utm-campaign="convert_free" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
-            <a class="kit-cta-link kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix_local&amp;utm_medium=result_cta&amp;utm_campaign=convert_paid&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="formula" data-utm-medium="result_cta" data-utm-campaign="convert_paid" data-i18n="paidKitLink">오류해결 팩 ($9.90)</a>
-            <a class="kit-cta-subtle bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix_local&amp;utm_medium=result_cta&amp;utm_campaign=convert_bundle&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="bundle" data-utm-medium="result_cta" data-utm-campaign="convert_bundle" data-i18n="bundleLink">올인원 번들 ($24.90)</a>
+            <a class="btn btn-primary kit-cta-primary kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=convert_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="free" data-utm-medium="result_cta" data-utm-campaign="convert_free" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
+            <a class="kit-cta-link kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=convert_paid&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="formula" data-utm-medium="result_cta" data-utm-campaign="convert_paid" data-i18n="paidKitLink">오류해결 팩 ($9.90)</a>
+            <a class="kit-cta-subtle bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=convert_bundle&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="bundle" data-utm-medium="result_cta" data-utm-campaign="convert_bundle" data-i18n="bundleLink">올인원 번들 ($24.90)</a>
           </div>
         </aside>
       </section>
@@ -499,9 +516,9 @@
             <p data-i18n="formulaCtaBody">오류 원인을 확인했습니다. 같은 유형의 오류를 다시 만나면 무료 치트시트로 원인을 빠르게 찾고, 자주 반복되면 6탭 오류해결 팩($9.90)을 참고하세요.</p>
           </div>
           <div class="kit-cta-actions">
-            <a class="btn btn-primary kit-cta-primary kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&amp;utm_medium=result_cta&amp;utm_campaign=formula_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="free" data-utm-medium="result_cta" data-utm-campaign="formula_free" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
-            <a class="kit-cta-link kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix_local&amp;utm_medium=result_cta&amp;utm_campaign=formula_paid&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="formula" data-utm-medium="result_cta" data-utm-campaign="formula_paid" data-i18n="paidKitLink">오류해결 팩 ($9.90)</a>
-            <a class="kit-cta-subtle bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix_local&amp;utm_medium=result_cta&amp;utm_campaign=formula_bundle&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="bundle" data-utm-medium="result_cta" data-utm-campaign="formula_bundle" data-i18n="bundleLink">올인원 번들 ($24.90)</a>
+            <a class="btn btn-primary kit-cta-primary kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=formula_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="free" data-utm-medium="result_cta" data-utm-campaign="formula_free" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
+            <a class="kit-cta-link kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=formula_paid&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="formula" data-utm-medium="result_cta" data-utm-campaign="formula_paid" data-i18n="paidKitLink">오류해결 팩 ($9.90)</a>
+            <a class="kit-cta-subtle bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=formula_bundle&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="bundle" data-utm-medium="result_cta" data-utm-campaign="formula_bundle" data-i18n="bundleLink">올인원 번들 ($24.90)</a>
           </div>
         </aside>
       </section>
@@ -570,14 +587,13 @@
         <ol class="steps" id="apps-script-checklist"></ol>
         <aside class="kit-cta kit-cta-result" id="kit-cta-apps-script" aria-labelledby="kit-cta-apps-script-title">
           <div class="kit-cta-copy">
-            <p class="kit-cta-kicker" data-i18n="kitKicker">유료 디지털 키트</p>
-            <h3 id="kit-cta-apps-script-title" data-i18n="scriptKitTitle">구글시트 Apps Script 0원 업무 자동화 팩 ($11.90)</h3>
-            <p data-i18n="scriptCtaBody">코드가 준비됐습니다. 폼 알림·정기 백업처럼 자주 쓰는 자동화는 완성 코드 10종 팩($11.90)에 정리돼 있습니다.</p>
+            <h3 id="kit-cta-apps-script-title" data-i18n="storeFreeTitle">무료 스타터 팩 ($0+)</h3>
+            <p data-i18n="scriptCtaBody">코드가 준비됐습니다. 먼저 무료 스타터 팩($0+)을 받은 뒤, 필요하면 완성 코드 10종 팩을 확인하세요.</p>
           </div>
           <div class="kit-cta-actions">
-            <a class="btn btn-primary kit-cta-primary script-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-apps-script-automation-pack?utm_source=sheetfix_local&amp;utm_medium=result_cta&amp;utm_campaign=script_paid&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="script" data-utm-medium="result_cta" data-utm-campaign="script_paid" data-i18n="scriptKitCta">완성 코드 10종 받기 ($11.90)</a>
-            <a class="kit-cta-link kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&amp;utm_medium=result_cta&amp;utm_campaign=script_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="free" data-utm-medium="result_cta" data-utm-campaign="script_free" data-i18n="freeStarterLink">무료 스타터 팩 ($0+)</a>
-            <a class="kit-cta-subtle bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix_local&amp;utm_medium=result_cta&amp;utm_campaign=script_bundle&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="bundle" data-utm-medium="result_cta" data-utm-campaign="script_bundle" data-i18n="bundleLink">올인원 번들 ($24.90)</a>
+            <a class="btn btn-primary kit-cta-primary kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=script_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="free" data-utm-medium="result_cta" data-utm-campaign="script_free" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
+            <a class="kit-cta-link script-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-apps-script-automation-pack?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=script_paid&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="script" data-utm-medium="result_cta" data-utm-campaign="script_paid" data-i18n="scriptKitCta">완성 코드 10종 받기 ($11.90)</a>
+            <a class="kit-cta-subtle bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=script_bundle&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="bundle" data-utm-medium="result_cta" data-utm-campaign="script_bundle" data-i18n="bundleLink">올인원 번들 ($24.90)</a>
           </div>
         </aside>
       </section>
@@ -675,14 +691,14 @@
         <ol class="steps" id="settlement-checklist"></ol>
         <aside class="kit-cta kit-cta-result" id="kit-cta-settlement" aria-labelledby="kit-cta-settlement-title">
           <div class="kit-cta-copy">
-            <p class="kit-cta-kicker" data-i18n="pack3Kicker">Pack #3 정산 대시보드</p>
-            <h3 id="kit-cta-settlement-title" data-i18n="settlementKitTitle">실무 정산·예산·KPI 대시보드 자동화팩 ($12.90)</h3>
-            <p data-i18n="settlementCtaBody">정산 수식이 만들어졌습니다. 월별 정산·예산·KPI를 한 파일에서 보려면 6탭 정산 대시보드 팩($12.90)을 확인하세요.</p>
+            <h3 id="kit-cta-settlement-title" data-i18n="storeFreeTitle">무료 스타터 팩 ($0+)</h3>
+            <p data-i18n="settlementCtaBody">정산 수식이 만들어졌습니다. 먼저 무료 스타터 팩($0+)으로 점검 항목을 받아 보세요. 시즌 옵션으로 2027 무료 연간 캘린더도 받을 수 있습니다.</p>
           </div>
           <div class="kit-cta-actions">
-            <a class="btn btn-primary kit-cta-primary pack3-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-ops-settlement-dashboard-pack?utm_source=sheetfix_local&amp;utm_medium=result_cta&amp;utm_campaign=settlement_paid&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="pack3" data-utm-medium="result_cta" data-utm-campaign="settlement_paid" data-i18n="pack3Cta">Pack #3 받기 ($12.90)</a>
-            <a class="kit-cta-link kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&amp;utm_medium=result_cta&amp;utm_campaign=settlement_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="free" data-utm-medium="result_cta" data-utm-campaign="settlement_free" data-i18n="freeStarterLink">무료 스타터 팩 ($0+)</a>
-            <a class="kit-cta-subtle bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix_local&amp;utm_medium=result_cta&amp;utm_campaign=settlement_bundle&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="bundle" data-utm-medium="result_cta" data-utm-campaign="settlement_bundle" data-i18n="bundleLink">올인원 번들 ($24.90)</a>
+            <a class="btn btn-primary kit-cta-primary kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=settlement_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="free" data-utm-medium="result_cta" data-utm-campaign="settlement_free" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
+            <a class="kit-cta-link calendar-cta-btn" href="https://jinkim6.gumroad.com/l/2027-kr-free-annual-calendar-sheets?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=settlement_calendar&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="calendar" data-utm-medium="result_cta" data-utm-campaign="settlement_calendar" data-i18n="calendarCta">2027 무료 연간 캘린더 ($0+)</a>
+            <a class="kit-cta-link pack3-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-ops-settlement-dashboard-pack?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=settlement_paid&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="pack3" data-utm-medium="result_cta" data-utm-campaign="settlement_paid" data-i18n="pack3Cta">Pack #3 받기 ($12.90)</a>
+            <a class="kit-cta-subtle bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=settlement_bundle&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="bundle" data-utm-medium="result_cta" data-utm-campaign="settlement_bundle" data-i18n="bundleLink">올인원 번들 ($24.90)</a>
           </div>
         </aside>
       </section>
@@ -698,7 +714,7 @@
               <h3 data-i18n="storeFreeTitle">무료 스타터 팩 ($0+)</h3>
               <p data-i18n="storeFreeBody">#N/A와 QUERY 점검 항목을 바로 복사할 수 있습니다</p>
             </div>
-            <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&amp;utm_medium=store_banner&amp;utm_campaign=store_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="free" data-utm-medium="store_banner" data-utm-campaign="store_free" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
+            <a class="btn btn-primary kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix-local&amp;utm_medium=store_banner&amp;utm_campaign=store_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="free" data-utm-medium="store_banner" data-utm-campaign="store_free" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
           </aside>
           <aside class="kit-cta">
             <div class="kit-cta-copy">
@@ -706,7 +722,7 @@
               <h3 data-i18n="kitTitle">WorkFlowKR 시트 오류 해결 + 업무 자동화 팩 ($9.90)</h3>
               <p data-i18n="storePack1Body">검증된 라이브 수식 252개, 유료 애드온 없음</p>
             </div>
-            <a class="btn kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix_local&amp;utm_medium=store_banner&amp;utm_campaign=store_error_fix&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="formula" data-utm-medium="store_banner" data-utm-campaign="store_error_fix" data-i18n="kitCta">전체 자동화 팩 받기 ($9.90)</a>
+            <a class="btn kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix-local&amp;utm_medium=store_banner&amp;utm_campaign=store_error_fix&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="formula" data-utm-medium="store_banner" data-utm-campaign="store_error_fix" data-i18n="kitCta">전체 자동화 팩 받기 ($9.90)</a>
           </aside>
           <aside class="kit-cta">
             <div class="kit-cta-copy">
@@ -714,7 +730,7 @@
               <h3 data-i18n="storePack2Title">Apps Script 자동화 팩 ($11.90)</h3>
               <p data-i18n="storePack2Body">알림, 웹훅, KPI 리포트, 독촉 메일, 주간 백업 코드 10종</p>
             </div>
-            <a class="btn script-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-apps-script-automation-pack?utm_source=sheetfix_local&amp;utm_medium=store_banner&amp;utm_campaign=store_script&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="script" data-utm-medium="store_banner" data-utm-campaign="store_script" data-i18n="scriptKitCta">완성 코드 10종 받기 ($11.90)</a>
+            <a class="btn script-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-apps-script-automation-pack?utm_source=sheetfix-local&amp;utm_medium=store_banner&amp;utm_campaign=store_script&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="script" data-utm-medium="store_banner" data-utm-campaign="store_script" data-i18n="scriptKitCta">완성 코드 10종 받기 ($11.90)</a>
           </aside>
           <aside class="kit-cta">
             <div class="kit-cta-copy">
@@ -722,7 +738,7 @@
               <h3 data-i18n="storePack3Title">Pack #3 정산·KPI 대시보드 ($12.90)</h3>
               <p data-i18n="storePack3Body">월별 KPI, 거래처 정산, 예산 대비 실적 6탭 워크북</p>
             </div>
-            <a class="btn pack3-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-ops-settlement-dashboard-pack?utm_source=sheetfix_local&amp;utm_medium=store_banner&amp;utm_campaign=store_settlement&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="pack3" data-utm-medium="store_banner" data-utm-campaign="store_settlement" data-i18n="pack3Cta">Pack #3 받기 ($12.90)</a>
+            <a class="btn pack3-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-ops-settlement-dashboard-pack?utm_source=sheetfix-local&amp;utm_medium=store_banner&amp;utm_campaign=store_settlement&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="pack3" data-utm-medium="store_banner" data-utm-campaign="store_settlement" data-i18n="pack3Cta">Pack #3 받기 ($12.90)</a>
           </aside>
           <aside class="kit-cta kit-cta-bundle">
             <div class="kit-cta-copy">
@@ -730,7 +746,7 @@
               <h3 data-i18n="storeBundleTitle">올인원 번들 ($24.90)</h3>
               <p data-i18n="storeBundleBody">3팩을 한 번에. 개별 구매 대비 $9.80 절약</p>
             </div>
-            <a class="btn btn-primary bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix_local&amp;utm_medium=store_banner&amp;utm_campaign=store_bundle&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="bundle" data-utm-medium="store_banner" data-utm-campaign="store_bundle" data-i18n="bundleCta">올인원 번들 받기 ($24.90)</a>
+            <a class="btn btn-primary bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix-local&amp;utm_medium=store_banner&amp;utm_campaign=store_bundle&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="bundle" data-utm-medium="store_banner" data-utm-campaign="store_bundle" data-i18n="bundleCta">올인원 번들 받기 ($24.90)</a>
           </aside>
         </div>
       </section>
@@ -1081,10 +1097,12 @@
         <div data-i18n="footerNote">SheetFix Local은 WorkFlowKR, SheetFixHQ와 함께 쓰는 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다</div>
         <div class="footer-links">
           <span data-i18n="footerSister">자매 도구</span>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/devclean-local/" target="_blank" rel="noopener noreferrer">DevClean Local</a>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/imgclean-local/" target="_blank" rel="noopener noreferrer">ImgClean Local</a>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/pdf-local/" target="_blank" rel="noopener noreferrer">PDF Local</a>
-          <a class="footer-sister" href="https://jinkimshcn.github.io/qr-local/" target="_blank" rel="noopener noreferrer">QRLocal</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/devclean-local/?utm_source=sheetfix-local&amp;utm_medium=sister_cta&amp;utm_campaign=footer" target="_blank" rel="noopener noreferrer">DevClean Local</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/imgclean-local/?utm_source=sheetfix-local&amp;utm_medium=sister_cta&amp;utm_campaign=footer" target="_blank" rel="noopener noreferrer">ImgClean Local</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/pdf-local/?utm_source=sheetfix-local&amp;utm_medium=sister_cta&amp;utm_campaign=footer" target="_blank" rel="noopener noreferrer">PDF Local</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/qr-local/?utm_source=sheetfix-local&amp;utm_medium=sister_cta&amp;utm_campaign=footer" target="_blank" rel="noopener noreferrer">QRLocal</a>
+          <a class="footer-sister" href="https://jinkimshcn.github.io/kbeauty-local/?utm_source=sheetfix-local&amp;utm_medium=sister_cta&amp;utm_campaign=footer" target="_blank" rel="noopener noreferrer">K-Beauty Local</a>
+          <a class="footer-store" href="https://jinkim6.gumroad.com/?utm_source=sheetfix-local&amp;utm_medium=footer_cta&amp;utm_campaign=store_home&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-store-home data-utm-medium="footer_cta" data-utm-campaign="store_home" data-i18n="footerStore">Gumroad 스토어</a>
         </div>
       </div>
     </footer>

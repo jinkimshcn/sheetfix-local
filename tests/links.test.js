@@ -33,6 +33,8 @@ function localTarget(fromFile, href) {
 
   if (pathOnly.startsWith('/')) {
     if (pathOnly === '/favicon.svg') return { file: join(root, 'public/favicon.svg') };
+    if (pathOnly === '/og-card.png') return { file: join(root, 'public/og-card.png') };
+    if (pathOnly === '/guide-copy.js') return { file: join(root, 'public/guide-copy.js') };
     if (pathOnly === '/src/styles.css') return { file: join(root, 'src/styles.css') };
     if (pathOnly === '/src/main.js') return { file: join(root, 'src/main.js') };
     return sitePathToFile(pathOnly);
@@ -49,6 +51,8 @@ function sitePathToFile(path) {
   if (clean === '/' || clean === '') return { file: join(root, 'index.html') };
   if (clean === '/sitemap.xml') return { file: join(root, 'public/sitemap.xml') };
   if (clean === '/robots.txt') return { file: join(root, 'public/robots.txt') };
+  if (clean === '/og-card.png') return { file: join(root, 'public/og-card.png') };
+  if (clean === '/guide-copy.js') return { file: join(root, 'public/guide-copy.js') };
   if (clean.startsWith('/guides/')) {
     const slug = clean.slice('/guides/'.length);
     return { file: join(root, 'guides', slug, 'index.html') };
