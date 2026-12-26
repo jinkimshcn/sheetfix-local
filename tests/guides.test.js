@@ -30,12 +30,15 @@ describe('static SEO guide pages', () => {
       assert.equal(html.includes(guide.h1.replaceAll('&', '&amp;')), true);
       assert.match(html, new RegExp(`href="\\.\\./\\.\\./\\?tab=${guide.tab}&lang=${guide.lang}"`));
       assert.match(html, /utm_source=sheetfix_local/);
-      assert.match(html, /utm_medium=seo_guide/);
+      assert.match(html, /utm_medium=guide_cta/);
       assert.match(html, new RegExp(`utm_campaign=${guide.slug}`));
+      assert.match(html, new RegExp(`utm_content=${guide.lang === 'en' ? 'en' : 'kr'}`));
+      assert.equal(html.includes('utm_medium=seo_guide'), false);
       assert.match(html, /target="_blank" rel="noopener noreferrer"/);
       assert.equal((html.match(/target="_blank"/g) || []).length, 5);
       assert.match(html, /utm_campaign=pack3_settlement/);
       assert.match(html, /utm_campaign=all_in_one_bundle/);
+      assert.equal((html.match(/utm_content=/g) || []).length, 4);
       assert.match(html, /https:\/\/devclean-local\.apps\.grok\.bot/);
       assert.equal(/fonts\.googleapis|googletagmanager|google-analytics|gtag\(/i.test(html), false);
       assert.equal(/<script[^>]+src="https?:/i.test(html), false);

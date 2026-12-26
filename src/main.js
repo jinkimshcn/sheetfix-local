@@ -78,20 +78,11 @@ function applyI18n() {
     const key = node.getAttribute('data-i18n-placeholder');
     if (dict[key]) node.setAttribute('placeholder', dict[key]);
   });
-  document.querySelectorAll('.kit-cta-btn').forEach((node) => {
-    node.setAttribute('href', storeHref('formula', state.lang, 'app_cta'));
-  });
-  document.querySelectorAll('.script-cta-btn').forEach((node) => {
-    node.setAttribute('href', storeHref('script', state.lang, 'app_cta'));
-  });
-  document.querySelectorAll('.kit-cta-free').forEach((node) => {
-    node.setAttribute('href', storeHref('free', state.lang, 'app_cta'));
-  });
-  document.querySelectorAll('.pack3-cta-btn').forEach((node) => {
-    node.setAttribute('href', storeHref('pack3', state.lang, 'app_cta'));
-  });
-  document.querySelectorAll('.bundle-cta-btn').forEach((node) => {
-    node.setAttribute('href', storeHref('bundle', state.lang, 'app_cta'));
+  document.querySelectorAll('[data-gumroad]').forEach((node) => {
+    const productId = node.getAttribute('data-gumroad');
+    const medium = node.getAttribute('data-utm-medium');
+    const campaign = node.getAttribute('data-utm-campaign');
+    node.setAttribute('href', storeHref(productId, state.lang, medium, campaign));
   });
 
   $('lang-toggle').setAttribute('aria-label', dict.langSwitchAria);

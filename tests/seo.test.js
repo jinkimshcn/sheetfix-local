@@ -100,7 +100,7 @@ describe('SEO markup and bilingual guides', () => {
       assert.equal(text.endsWith('.'), false, `Heading has a trailing period: ${text}`);
     }
     for (const lang of ['ko', 'en']) {
-      for (const key of ['guideTitle', 'faqTitle', 'jumpToTool', 'tabEncoding', 'tabCleaner', 'tabConverter', 'tabFormula', 'tabAppsScript', 'tabSettlement', 'formulaPresets', 'formulaInput', 'errorType', 'detectedCause', 'fixedFormula', 'copyFix', 'verifyChecklist', 'appsScriptTemplates', 'sheetName', 'recipientEmail', 'statusColumn', 'triggerValue', 'webhookPropertyKey', 'generatedCode', 'copyCode', 'downloadGs', 'setupChecklist', 'kitKicker', 'kitTitle', 'kitCta', 'scriptKitTitle', 'scriptKitCta', 'freeKitCta', 'pack3Title', 'pack3Cta', 'bundleTitle', 'bundleCta', 'storeTitle', 'settlementTasks', 'generatedFormulas', 'copyFormulas', 'settlementChecklist', 'seoGuidesTitle']) {
+      for (const key of ['guideTitle', 'faqTitle', 'jumpToTool', 'tabEncoding', 'tabCleaner', 'tabConverter', 'tabFormula', 'tabAppsScript', 'tabSettlement', 'formulaPresets', 'formulaInput', 'errorType', 'detectedCause', 'fixedFormula', 'copyFix', 'verifyChecklist', 'appsScriptTemplates', 'sheetName', 'recipientEmail', 'statusColumn', 'triggerValue', 'webhookPropertyKey', 'generatedCode', 'copyCode', 'downloadGs', 'setupChecklist', 'kitKicker', 'kitTitle', 'kitCta', 'scriptKitTitle', 'scriptKitCta', 'freeKitCta', 'pack3Title', 'pack3Cta', 'bundleTitle', 'bundleCta', 'storeTitle', 'settlementTasks', 'generatedFormulas', 'copyFormulas', 'settlementChecklist', 'seoGuidesTitle', 'paidKitLink', 'freeStarterLink', 'bundleLink', 'storeFreeTitle']) {
         assert.equal(STRINGS[lang][key].endsWith('.'), false, `${lang}.${key} has a trailing period`);
       }
     }
@@ -111,15 +111,37 @@ describe('SEO markup and bilingual guides', () => {
     const enHref = 'https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit';
     assert.equal((html.match(new RegExp(koHref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length, 5);
     assert.equal(html.includes(enHref), false);
-    assert.equal((html.match(/target="_blank"/g) || []).length, 29);
-    assert.equal((html.match(/rel="noopener noreferrer"/g) || []).length, 29);
+    assert.equal((html.match(/target="_blank"/g) || []).length, 24);
+    assert.equal((html.match(/rel="noopener noreferrer"/g) || []).length, 24);
     assert.equal((html.match(/https:\/\/jinkim6\.gumroad\.com\/l\/workflowkr-na-cheatsheet-free/g) || []).length, 7);
     assert.equal(html.includes('https://jinkim6.gumroad.com/l/sheets-na-query-cheatsheet-free'), false);
-    assert.equal((html.match(/utm_source=sheetfix_local/g) || []).length, 28);
-    assert.equal((html.match(/utm_medium=app_cta/g) || []).length, 28);
-    assert.equal((html.match(/utm_campaign=pack3_settlement/g) || []).length, 7);
-    assert.equal((html.match(/utm_campaign=all_in_one_bundle/g) || []).length, 7);
+    assert.equal((html.match(/utm_source=sheetfix_local/g) || []).length, 23);
+    assert.equal((html.match(/utm_medium=result_cta/g) || []).length, 18);
+    assert.equal((html.match(/utm_medium=store_banner/g) || []).length, 5);
+    assert.equal((html.match(/utm_medium=app_cta/g) || []).length, 0);
+    assert.equal((html.match(/utm_content=kr/g) || []).length, 23);
+    assert.equal((html.match(/utm_campaign=encoding_free/g) || []).length, 1);
+    assert.equal((html.match(/utm_campaign=cleaner_free/g) || []).length, 1);
+    assert.equal((html.match(/utm_campaign=convert_free/g) || []).length, 1);
+    assert.equal((html.match(/utm_campaign=formula_free/g) || []).length, 1);
+    assert.equal((html.match(/utm_campaign=script_paid/g) || []).length, 1);
+    assert.equal((html.match(/utm_campaign=settlement_paid/g) || []).length, 1);
+    assert.equal((html.match(/utm_campaign=store_bundle/g) || []).length, 1);
     assert.match(html, /id="store-banner"/);
+    assert.equal(html.indexOf('id="store-banner"') > html.indexOf('id="kit-cta-settlement"'), true);
+    assert.equal(html.indexOf('id="tool"') < html.indexOf('id="store-banner"'), true);
+    assert.ok(html.includes('복구된 파일을 받았습니다. 다음에 CSV를 열 때 또 깨지지 않게 하려면, 무료 #N/A·오류 진단 치트시트로 가져오기 점검을 이어가세요.'));
+    assert.ok(html.includes('중복·빈 줄 정리가 끝났습니다. 정리한 시트에서 자주 나는 #N/A·수식 오류는 무료 치트시트로 바로 확인할 수 있습니다.'));
+    assert.ok(html.includes('변환이 끝났습니다. 변환한 데이터를 시트에 붙인 뒤 생기는 오류는 무료 #N/A 진단 치트시트로 점검해 보세요.'));
+    assert.ok(html.includes('오류 원인을 확인했습니다. 같은 유형의 오류를 다시 만나면 무료 치트시트로 원인을 빠르게 찾고, 자주 반복되면 6탭 오류해결 팩($9.90)을 참고하세요.'));
+    assert.ok(html.includes('코드가 준비됐습니다. 폼 알림·정기 백업처럼 자주 쓰는 자동화는 완성 코드 10종 팩($11.90)에 정리돼 있습니다.'));
+    assert.ok(html.includes('정산 수식이 만들어졌습니다. 월별 정산·예산·KPI를 한 파일에서 보려면 6탭 정산 대시보드 팩($12.90)을 확인하세요.'));
+    assert.equal(STRINGS.en.encodingCtaBody, 'Your file is fixed. To catch import problems next time, grab the free #N/A & QUERY quick-fix starter.');
+    assert.equal(STRINGS.en.cleanerCtaBody, 'Cleanup done. If the cleaned sheet shows #N/A or formula errors, the free starter lists the usual fixes.');
+    assert.equal(STRINGS.en.convertCtaBody, 'Conversion finished. After pasting the result into a sheet, the free #N/A starter helps you check for formula errors.');
+    assert.equal(STRINGS.en.formulaCtaBody, 'Cause identified. Keep the free #N/A & QUERY starter handy for next time, or get the full Fix Kit ($12) if these errors keep coming back.');
+    assert.equal(STRINGS.en.scriptCtaBody, 'Your script is ready. For form alerts, reminders, and weekly backups, the 10-script automation pack ($14) has finished versions.');
+    assert.equal(STRINGS.en.settlementCtaBody, 'Formula generated. To track settlement, budget, and KPIs in one workbook, see the 6-tab settlement dashboard pack ($15).');
     assert.match(html, /https:\/\/devclean-local\.apps\.grok\.bot/);
     assert.equal(STRINGS.en.freeKitHref, 'https://jinkim6.gumroad.com/l/sheets-na-query-cheatsheet-free');
     assert.equal(STRINGS.ko.freeKitHref, 'https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free');
@@ -173,7 +195,7 @@ describe('SEO markup and bilingual guides', () => {
   });
 
   it('keeps bilingual Pack #3 and All-in-One Bundle CTAs', () => {
-    assert.equal((html.match(/https:\/\/jinkim6\.gumroad\.com\/l\/workflowkr-ops-settlement-dashboard-pack/g) || []).length, 7);
+    assert.equal((html.match(/https:\/\/jinkim6\.gumroad\.com\/l\/workflowkr-ops-settlement-dashboard-pack/g) || []).length, 2);
     assert.equal((html.match(/https:\/\/jinkim6\.gumroad\.com\/l\/workflowkr-all-in-one-bundle/g) || []).length, 7);
     assert.equal(html.includes('https://jinkim6.gumroad.com/l/sheets-ops-settlement-dashboard-pack'), false);
     assert.equal(html.includes('https://jinkim6.gumroad.com/l/sheets-all-in-one-bundle'), false);

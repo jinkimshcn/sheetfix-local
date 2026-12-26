@@ -578,13 +578,50 @@ a.btn {
   white-space: nowrap;
 }
 
+.kit-cta-result {
+  align-items: flex-start;
+}
+
+.kit-cta-result .kit-cta-copy p:last-child {
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.kit-cta-link,
+.kit-cta-subtle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  background: none;
+  border: 0;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.kit-cta-link {
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.kit-cta-subtle {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.kit-cta-result .kit-cta-actions {
+  align-items: flex-end;
+}
+
 .kit-cta-bundle {
   border-color: #3d6ea8;
   background: #132033;
 }
 
 .store-banner {
-  margin: 8px 0 18px;
+  margin: 28px 0 8px;
 }
 
 .store-banner h2 {
@@ -825,8 +862,20 @@ a.btn {
   .kit-cta-free,
   .pack3-cta-btn,
   .bundle-cta-btn,
-  .kit-cta-actions {
+  .kit-cta-actions,
+  .kit-cta-primary {
     width: 100%;
+    white-space: normal;
+  }
+
+  .kit-cta-result .kit-cta-actions {
+    align-items: stretch;
+  }
+
+  .kit-cta-link,
+  .kit-cta-subtle {
+    width: auto;
+    justify-content: flex-start;
     white-space: normal;
   }
 

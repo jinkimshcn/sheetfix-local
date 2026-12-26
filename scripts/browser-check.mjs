@@ -56,20 +56,26 @@ async function main() {
 
   const encodingCta = page.locator('#kit-cta-encoding');
   assert(await encodingCta.isVisible(), 'Encoding diagnosis CTA should be visible');
-  const encodingKitLink = encodingCta.locator('a.kit-cta-btn');
-  assert(await encodingKitLink.getAttribute('href') === 'https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix_local&utm_medium=app_cta&utm_campaign=error_fix_kit', 'Korean encoding CTA should point at the WorkFlowKR Gumroad pack');
-  assert(await encodingKitLink.getAttribute('target') === '_blank', 'Encoding CTA should open in a new tab');
-  assert(await encodingKitLink.getAttribute('rel') === 'noopener noreferrer', 'Encoding CTA should set noopener noreferrer');
-  assert((await encodingCta.locator('h3').innerText()) === 'WorkFlowKR 시트 오류 해결 + 업무 자동화 팩 ($9.90)', 'Korean kit title missing');
-  assert((await encodingKitLink.innerText()) === '전체 자동화 팩 받기 ($9.90)', 'Korean kit button missing');
   const encodingFreeLink = encodingCta.locator('a.kit-cta-free');
-  assert(await encodingFreeLink.getAttribute('href') === 'https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&utm_medium=app_cta&utm_campaign=starter_pack', 'Korean encoding free starter CTA missing');
-  assert(await encodingCta.locator('a.pack3-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/workflowkr-ops-settlement-dashboard-pack?utm_source=sheetfix_local&utm_medium=app_cta&utm_campaign=pack3_settlement', 'Korean encoding Pack #3 CTA missing');
-  assert(await encodingCta.locator('a.bundle-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix_local&utm_medium=app_cta&utm_campaign=all_in_one_bundle', 'Korean encoding bundle CTA missing');
+  const encodingKitLink = encodingCta.locator('a.kit-cta-btn');
+  assert(await encodingFreeLink.getAttribute('href') === 'https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&utm_medium=result_cta&utm_campaign=encoding_free&utm_content=kr', 'Korean encoding free starter CTA missing');
+  assert(await encodingKitLink.getAttribute('href') === 'https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix_local&utm_medium=result_cta&utm_campaign=encoding_paid&utm_content=kr', 'Korean encoding CTA should point at the WorkFlowKR Gumroad pack');
+  assert(await encodingFreeLink.getAttribute('target') === '_blank', 'Encoding CTA should open in a new tab');
+  assert(await encodingFreeLink.getAttribute('rel') === 'noopener noreferrer', 'Encoding CTA should set noopener noreferrer');
+  assert((await encodingCta.locator('h3').innerText()) === '무료 스타터 팩 ($0+)', 'Korean encoding starter title missing');
+  assert((await encodingCta.locator('[data-i18n="encodingCtaBody"]').innerText()) === '복구된 파일을 받았습니다. 다음에 CSV를 열 때 또 깨지지 않게 하려면, 무료 #N/A·오류 진단 치트시트로 가져오기 점검을 이어가세요.', 'Korean encoding CTA copy missing');
+  assert((await encodingFreeLink.innerText()) === '무료 스타터 팩 받기 ($0+)', 'Korean free starter button missing');
+  assert((await encodingKitLink.innerText()) === '오류해결 팩 ($9.90)', 'Korean encoding paid kit link missing');
+  assert(await encodingCta.locator('a.pack3-cta-btn').count() === 0, 'Encoding result CTA should not show Pack #3');
+  assert(await encodingCta.locator('a.bundle-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix_local&utm_medium=result_cta&utm_campaign=encoding_bundle&utm_content=kr', 'Korean encoding bundle CTA missing');
+  assert(await encodingCta.locator('a.kit-cta-primary').count() === 1, 'Encoding result CTA should have one primary button');
+  const toolBox = await page.locator('#tool').boundingBox();
+  const storeBox = await page.locator('#store-banner').boundingBox();
+  assert(toolBox && storeBox && storeBox.y > toolBox.y, 'Store banner should sit below the tool workspace');
   assert(await page.locator('#store-banner').isVisible(), 'Store banner should be visible');
   assert((await page.locator('#store-banner a.bundle-cta-btn').innerText()) === '올인원 번들 받기 ($24.90)', 'Korean store bundle button missing');
+  assert(await page.locator('#store-banner a.bundle-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix_local&utm_medium=store_banner&utm_campaign=store_bundle&utm_content=kr', 'Korean store banner bundle UTM missing');
   assert(await page.locator('a.footer-devclean').getAttribute('href') === 'https://devclean-local.apps.grok.bot', 'Footer DevClean Local link missing');
-  assert((await encodingFreeLink.innerText()) === '무료 스타터 팩 받기 ($0+)', 'Korean free starter button missing');
   assert(await page.locator('#seo-guides-ko').isVisible(), 'Korean SEO guides index should be visible');
   assert(!(await page.locator('#seo-guides-en').isVisible()), 'English SEO guides index should be hidden in Korean');
   await page.locator('#seo-guides-ko summary').click();
@@ -98,6 +104,8 @@ async function main() {
   assert(datesOff.includes('2026.01.05') || datesOff.includes('2026/1/5'), 'Turning dates off should keep original dates');
   await page.check('#toggle-dates');
   assert(await page.locator('#kit-cta-cleaner').isVisible(), 'Cleaner result CTA should be visible');
+  assert(await page.locator('#kit-cta-cleaner a.kit-cta-free').getAttribute('href') === 'https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&utm_medium=result_cta&utm_campaign=cleaner_free&utm_content=kr', 'Korean cleaner free starter CTA missing');
+  assert((await page.locator('#kit-cta-cleaner [data-i18n="cleanerCtaBody"]').innerText()) === '중복·빈 줄 정리가 끝났습니다. 정리한 시트에서 자주 나는 #N/A·수식 오류는 무료 치트시트로 바로 확인할 수 있습니다.', 'Korean cleaner CTA copy missing');
   assert(!(await page.locator('#kit-cta-encoding').isVisible()), 'Encoding CTA should hide with the encoding panel');
 
   await page.click('#tab-converter');
@@ -112,6 +120,8 @@ async function main() {
   const csvOut = await page.locator('#converter-output').inputValue();
   assert(csvOut.includes('김하늘') && csvOut.includes('이름'), `JSON to CSV round-trip failed: ${csvOut}`);
   assert(await page.locator('#kit-cta-converter').isVisible(), 'Converter result CTA should be visible');
+  assert(await page.locator('#kit-cta-converter a.kit-cta-free').getAttribute('href') === 'https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&utm_medium=result_cta&utm_campaign=convert_free&utm_content=kr', 'Korean converter free starter CTA missing');
+  assert((await page.locator('#kit-cta-converter [data-i18n="convertCtaBody"]').innerText()) === '변환이 끝났습니다. 변환한 데이터를 시트에 붙인 뒤 생기는 오류는 무료 #N/A 진단 치트시트로 점검해 보세요.', 'Korean converter CTA copy missing');
 
   await page.fill('#converter-input', '{"name": }');
   await page.selectOption('#converter-input-format', 'json');
@@ -128,7 +138,9 @@ async function main() {
   assert(koFix.includes('TRIM(SUBSTITUTE(') && koFix.includes('CHAR(160)'), `Korean VLOOKUP fix missing: ${koFix}`);
   assert((await page.locator('#formula-checklist li').count()) === 3, 'Korean formula checklist should have 3 steps');
   assert(await page.locator('#kit-cta-formula').isVisible(), 'Formula result CTA should be visible');
-  assert(await page.locator('#kit-cta-formula a.kit-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix_local&utm_medium=app_cta&utm_campaign=error_fix_kit', 'Korean formula CTA should point at the WorkFlowKR Gumroad pack');
+  assert(await page.locator('#kit-cta-formula a.kit-cta-free').getAttribute('href') === 'https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&utm_medium=result_cta&utm_campaign=formula_free&utm_content=kr', 'Korean formula free starter CTA missing');
+  assert(await page.locator('#kit-cta-formula a.kit-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix_local&utm_medium=result_cta&utm_campaign=formula_paid&utm_content=kr', 'Korean formula CTA should point at the WorkFlowKR Gumroad pack');
+  assert((await page.locator('#kit-cta-formula [data-i18n="formulaCtaBody"]').innerText()) === '오류 원인을 확인했습니다. 같은 유형의 오류를 다시 만나면 무료 치트시트로 원인을 빠르게 찾고, 자주 반복되면 6탭 오류해결 팩($9.90)을 참고하세요.', 'Korean formula CTA copy missing');
 
   await page.click('[data-preset-id="query-col1"]');
   const koQueryFix = await page.locator('#formula-fixes').innerText();
@@ -180,7 +192,10 @@ async function main() {
   assert(await appsScriptCta.isVisible(), 'Korean Apps Script CTA should be visible');
   assert((await appsScriptCta.locator('h3').innerText()) === '구글시트 Apps Script 0원 업무 자동화 팩 ($11.90)', 'Korean Apps Script kit title missing');
   assert((await appsScriptCta.locator('a.script-cta-btn').innerText()) === '완성 코드 10종 받기 ($11.90)', 'Korean Apps Script kit button missing');
-  assert(await appsScriptCta.locator('a.script-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/workflowkr-apps-script-automation-pack?utm_source=sheetfix_local&utm_medium=app_cta&utm_campaign=apps_script_pack', 'Korean Apps Script CTA should point at the WorkFlowKR Apps Script pack');
+  assert(await appsScriptCta.locator('a.script-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/workflowkr-apps-script-automation-pack?utm_source=sheetfix_local&utm_medium=result_cta&utm_campaign=script_paid&utm_content=kr', 'Korean Apps Script CTA should point at the WorkFlowKR Apps Script pack');
+  assert(await appsScriptCta.locator('a.kit-cta-free').getAttribute('href') === 'https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&utm_medium=result_cta&utm_campaign=script_free&utm_content=kr', 'Korean Apps Script free starter CTA missing');
+  assert((await appsScriptCta.locator('[data-i18n="scriptCtaBody"]').innerText()) === '코드가 준비됐습니다. 폼 알림·정기 백업처럼 자주 쓰는 자동화는 완성 코드 10종 팩($11.90)에 정리돼 있습니다.', 'Korean Apps Script CTA copy missing');
+  assert(await appsScriptCta.locator('a.pack3-cta-btn').count() === 0, 'Apps Script result CTA should not show Pack #3');
   assert(await appsScriptCta.locator('a.script-cta-btn').getAttribute('target') === '_blank', 'Apps Script CTA should open in a new tab');
   assert(await appsScriptCta.locator('a.script-cta-btn').getAttribute('rel') === 'noopener noreferrer', 'Apps Script CTA should set noopener noreferrer');
 
@@ -230,8 +245,10 @@ async function main() {
     return node && !node.classList.contains('hidden') && node.textContent.trim().length > 0;
   });
   assert(await page.locator('#kit-cta-settlement').isVisible(), 'Korean settlement CTA should be visible');
-  assert(await page.locator('#kit-cta-settlement a.pack3-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/workflowkr-ops-settlement-dashboard-pack?utm_source=sheetfix_local&utm_medium=app_cta&utm_campaign=pack3_settlement', 'Korean settlement Pack #3 CTA missing');
-  assert(await page.locator('#kit-cta-settlement a.bundle-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix_local&utm_medium=app_cta&utm_campaign=all_in_one_bundle', 'Korean settlement bundle CTA missing');
+  assert(await page.locator('#kit-cta-settlement a.pack3-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/workflowkr-ops-settlement-dashboard-pack?utm_source=sheetfix_local&utm_medium=result_cta&utm_campaign=settlement_paid&utm_content=kr', 'Korean settlement Pack #3 CTA missing');
+  assert(await page.locator('#kit-cta-settlement a.kit-cta-free').getAttribute('href') === 'https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix_local&utm_medium=result_cta&utm_campaign=settlement_free&utm_content=kr', 'Korean settlement free starter CTA missing');
+  assert(await page.locator('#kit-cta-settlement a.bundle-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix_local&utm_medium=result_cta&utm_campaign=settlement_bundle&utm_content=kr', 'Korean settlement bundle CTA missing');
+  assert((await page.locator('#kit-cta-settlement [data-i18n="settlementCtaBody"]').innerText()) === '정산 수식이 만들어졌습니다. 월별 정산·예산·KPI를 한 파일에서 보려면 6탭 정산 대시보드 팩($12.90)을 확인하세요.', 'Korean settlement CTA copy missing');
 
   await page.locator('#guide-settlement-ko .jump-btn').click();
   await page.waitForFunction(() => document.getElementById('tab-settlement').getAttribute('aria-selected') === 'true');
@@ -250,13 +267,14 @@ async function main() {
   assert(await page.locator('#guide-en').isVisible(), 'English troubleshooting guide should be visible');
   assert(!(await page.locator('#guide-ko').isVisible()), 'Korean troubleshooting guide should be hidden in English');
   assert((await page.locator('#guide-encoding-en h3').innerText()) === 'Fix garbled Excel CSV characters', 'English encoding guide heading missing');
-  assert((await page.locator('#kit-cta-converter h3').innerText()) === 'Sheets Error & QUERY Fix Kit ($12)', 'English kit title missing');
-  assert((await page.locator('#kit-cta-converter a.kit-cta-btn').innerText()) === 'Get the Full Fix Kit ($12)', 'English kit button missing');
-  assert(await page.locator('#kit-cta-converter a.kit-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit?utm_source=sheetfix_local&utm_medium=app_cta&utm_campaign=error_fix_kit', 'English CTA should point at the English Gumroad kit');
-  assert((await page.locator('#kit-cta-converter .kit-cta-copy p').nth(1).innerText()).includes('252 verified live formulas'), 'English kit description missing');
-  assert(await page.locator('#kit-cta-converter a.kit-cta-free').getAttribute('href') === 'https://jinkim6.gumroad.com/l/sheets-na-query-cheatsheet-free?utm_source=sheetfix_local&utm_medium=app_cta&utm_campaign=starter_pack', 'English free starter CTA missing');
-  assert(await page.locator('#kit-cta-converter a.bundle-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/sheets-all-in-one-bundle?utm_source=sheetfix_local&utm_medium=app_cta&utm_campaign=all_in_one_bundle', 'English converter bundle CTA missing');
+  assert((await page.locator('#kit-cta-converter h3').innerText()) === 'Free starter pack ($0+)', 'English converter starter title missing');
+  assert((await page.locator('#kit-cta-converter a.kit-cta-btn').innerText()) === 'Error Fix Kit ($12)', 'English kit link missing');
+  assert(await page.locator('#kit-cta-converter a.kit-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit?utm_source=sheetfix_local&utm_medium=result_cta&utm_campaign=convert_paid&utm_content=en', 'English CTA should point at the English Gumroad kit');
+  assert((await page.locator('#kit-cta-converter [data-i18n="convertCtaBody"]').innerText()) === 'Conversion finished. After pasting the result into a sheet, the free #N/A starter helps you check for formula errors.', 'English converter CTA copy missing');
+  assert(await page.locator('#kit-cta-converter a.kit-cta-free').getAttribute('href') === 'https://jinkim6.gumroad.com/l/sheets-na-query-cheatsheet-free?utm_source=sheetfix_local&utm_medium=result_cta&utm_campaign=convert_free&utm_content=en', 'English free starter CTA missing');
+  assert(await page.locator('#kit-cta-converter a.bundle-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/sheets-all-in-one-bundle?utm_source=sheetfix_local&utm_medium=result_cta&utm_campaign=convert_bundle&utm_content=en', 'English converter bundle CTA missing');
   assert((await page.locator('#store-banner a.bundle-cta-btn').innerText()) === 'Get the All-in-One Bundle ($29)', 'English store bundle button missing');
+  assert(await page.locator('#store-banner a.bundle-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/sheets-all-in-one-bundle?utm_source=sheetfix_local&utm_medium=store_banner&utm_campaign=store_bundle&utm_content=en', 'English store banner bundle UTM missing');
   assert((await page.locator('#kit-cta-converter a.kit-cta-free').innerText()) === 'Get the free starter pack ($0+)', 'English free starter button missing');
   assert(await page.locator('#seo-guides-en').isVisible(), 'English SEO guides index should be visible');
   assert(!(await page.locator('#seo-guides-ko').isVisible()), 'Korean SEO guides index should be hidden in English');
@@ -280,8 +298,10 @@ async function main() {
   await page.click('[data-preset-id="value-currency"]');
   const enValueFix = await page.locator('#formula-fixes').innerText();
   assert(enValueFix.includes('VALUE(SUBSTITUTE'), `English #VALUE! fix missing: ${enValueFix}`);
-  assert((await page.locator('#kit-cta-formula h3').innerText()) === 'Sheets Error & QUERY Fix Kit ($12)', 'English formula kit title missing');
-  assert(await page.locator('#kit-cta-formula a.kit-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit?utm_source=sheetfix_local&utm_medium=app_cta&utm_campaign=error_fix_kit', 'English formula CTA should point at the English Gumroad kit');
+  assert((await page.locator('#kit-cta-formula h3').innerText()) === 'Free starter pack ($0+)', 'English formula starter title missing');
+  assert(await page.locator('#kit-cta-formula a.kit-cta-free').getAttribute('href') === 'https://jinkim6.gumroad.com/l/sheets-na-query-cheatsheet-free?utm_source=sheetfix_local&utm_medium=result_cta&utm_campaign=formula_free&utm_content=en', 'English formula free starter CTA missing');
+  assert(await page.locator('#kit-cta-formula a.kit-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit?utm_source=sheetfix_local&utm_medium=result_cta&utm_campaign=formula_paid&utm_content=en', 'English formula CTA should point at the English Gumroad kit');
+  assert((await page.locator('#kit-cta-formula [data-i18n="formulaCtaBody"]').innerText()) === 'Cause identified. Keep the free #N/A & QUERY starter handy for next time, or get the full Fix Kit ($12) if these errors keep coming back.', 'English formula CTA copy missing');
   assert(await page.locator('#kit-cta-formula a.kit-cta-btn').getAttribute('target') === '_blank', 'Formula CTA should open in a new tab');
   assert(await page.locator('#kit-cta-formula a.kit-cta-btn').getAttribute('rel') === 'noopener noreferrer', 'Formula CTA should set noopener noreferrer');
 
@@ -309,7 +329,8 @@ async function main() {
   assert(enWebhook.includes("'SLACK_WEBHOOK'") && enWebhook.includes("'Done'"), `English webhook fields did not live-update: ${enWebhook}`);
   assert((await page.locator('#kit-cta-apps-script h3').innerText()) === 'Google Sheets Apps Script Zero-Cost Automation Pack ($14)', 'English Apps Script kit title missing');
   assert((await page.locator('#kit-cta-apps-script a.script-cta-btn').innerText()) === 'Get All 10 Scripts ($14)', 'English Apps Script kit button missing');
-  assert(await page.locator('#kit-cta-apps-script a.script-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/apps-script-zero-cost-automation-pack?utm_source=sheetfix_local&utm_medium=app_cta&utm_campaign=apps_script_pack', 'English Apps Script CTA should point at the English Apps Script pack');
+  assert(await page.locator('#kit-cta-apps-script a.script-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/apps-script-zero-cost-automation-pack?utm_source=sheetfix_local&utm_medium=result_cta&utm_campaign=script_paid&utm_content=en', 'English Apps Script CTA should point at the English Apps Script pack');
+  assert((await page.locator('#kit-cta-apps-script [data-i18n="scriptCtaBody"]').innerText()) === 'Your script is ready. For form alerts, reminders, and weekly backups, the 10-script automation pack ($14) has finished versions.', 'English Apps Script CTA copy missing');
   assert(await page.locator('#kit-cta-apps-script a.script-cta-btn').getAttribute('target') === '_blank', 'English Apps Script CTA should open in a new tab');
   assert(await page.locator('#kit-cta-apps-script a.script-cta-btn').getAttribute('rel') === 'noopener noreferrer', 'English Apps Script CTA should set noopener noreferrer');
   assert((await page.locator('#apps-script-copy').innerText()) === 'Copy Code', 'English Copy Code button missing');
@@ -333,7 +354,9 @@ async function main() {
   const enBudget = await page.locator('#settlement-formulas').innerText();
   assert(enBudget.includes('OVER BUDGET') && enBudget.includes('WATCH') && enBudget.includes('OK'), `English budget flags missing: ${enBudget}`);
   assert((await page.locator('#kit-cta-settlement a.pack3-cta-btn').innerText()) === 'Get Pack #3 ($15)', 'English Pack #3 button missing');
-  assert(await page.locator('#kit-cta-settlement a.bundle-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/sheets-all-in-one-bundle?utm_source=sheetfix_local&utm_medium=app_cta&utm_campaign=all_in_one_bundle', 'English settlement bundle CTA missing');
+  assert(await page.locator('#kit-cta-settlement a.pack3-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/sheets-ops-settlement-dashboard-pack?utm_source=sheetfix_local&utm_medium=result_cta&utm_campaign=settlement_paid&utm_content=en', 'English settlement Pack #3 CTA missing');
+  assert(await page.locator('#kit-cta-settlement a.bundle-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/sheets-all-in-one-bundle?utm_source=sheetfix_local&utm_medium=result_cta&utm_campaign=settlement_bundle&utm_content=en', 'English settlement bundle CTA missing');
+  assert((await page.locator('#kit-cta-settlement [data-i18n="settlementCtaBody"]').innerText()) === 'Formula generated. To track settlement, budget, and KPIs in one workbook, see the 6-tab settlement dashboard pack ($15).', 'English settlement CTA copy missing');
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.click('#tab-encoding');
@@ -341,20 +364,22 @@ async function main() {
   assert(await page.locator('#guide-en').isVisible(), 'Mobile English guide should stay visible');
   assert(await page.locator('#guide-delimiter-en .jump-btn').isVisible(), 'Mobile jump button missing');
   assert(await page.locator('#kit-cta-encoding').isVisible(), 'Mobile encoding CTA should stay visible');
-  assert(await page.locator('#kit-cta-encoding a.kit-cta-btn').isVisible(), 'Mobile encoding kit button missing');
+  assert(await page.locator('#kit-cta-encoding a.kit-cta-free').isVisible(), 'Mobile encoding starter button missing');
+  assert(await page.locator('#kit-cta-encoding a.kit-cta-btn').isVisible(), 'Mobile encoding kit link missing');
   await page.click('#tab-formula');
   assert(await page.locator('#formula-input').isVisible(), 'Mobile formula input missing');
   assert(await page.locator('[data-preset-id="query-unquoted"]').isVisible(), 'Mobile QUERY preset missing');
   assert(await page.locator('#kit-cta-formula').isVisible(), 'Mobile formula CTA should stay visible');
-  assert(await page.locator('#kit-cta-formula a.kit-cta-btn').isVisible(), 'Mobile kit button missing');
-  assert(await page.locator('#kit-cta-formula a.kit-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit?utm_source=sheetfix_local&utm_medium=app_cta&utm_campaign=error_fix_kit', 'Mobile English CTA should keep the English Gumroad kit URL');
+  assert(await page.locator('#kit-cta-formula a.kit-cta-free').isVisible(), 'Mobile formula starter button missing');
+  assert(await page.locator('#kit-cta-formula a.kit-cta-btn').isVisible(), 'Mobile kit link missing');
+  assert(await page.locator('#kit-cta-formula a.kit-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit?utm_source=sheetfix_local&utm_medium=result_cta&utm_campaign=formula_paid&utm_content=en', 'Mobile English CTA should keep the English Gumroad kit URL');
   await page.click('#tab-apps-script');
   assert(await page.locator('#apps-script-code').isVisible(), 'Mobile Apps Script code preview missing');
   assert(await page.locator('[data-script-template="weekly-backup"]').isVisible(), 'Mobile Apps Script template missing');
   assert(await page.locator('#apps-script-copy').isVisible(), 'Mobile Copy Code button missing');
   assert(await page.locator('#kit-cta-apps-script').isVisible(), 'Mobile Apps Script CTA should stay visible');
   assert(await page.locator('#kit-cta-apps-script a.script-cta-btn').isVisible(), 'Mobile Apps Script kit button missing');
-  assert(await page.locator('#kit-cta-apps-script a.script-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/apps-script-zero-cost-automation-pack?utm_source=sheetfix_local&utm_medium=app_cta&utm_campaign=apps_script_pack', 'Mobile English Apps Script CTA should keep the English pack URL');
+  assert(await page.locator('#kit-cta-apps-script a.script-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/apps-script-zero-cost-automation-pack?utm_source=sheetfix_local&utm_medium=result_cta&utm_campaign=script_paid&utm_content=en', 'Mobile English Apps Script CTA should keep the English pack URL');
   assert(await page.locator('#kit-cta-apps-script a.kit-cta-free').isVisible(), 'Mobile free starter CTA should stay visible');
   await page.click('#tab-settlement');
   assert(await page.locator('#settlement-formulas').isVisible(), 'Mobile settlement formula preview missing');
@@ -414,8 +439,9 @@ async function main() {
     assert((await page.locator('h1').innerText()).length > 0, `Guide h1 missing: ${slug}`);
     assert(await page.locator('link[rel="canonical"]').getAttribute('href') === `https://jinkimshcn.github.io/sheetfix-local/guides/${slug}/`, `Canonical missing: ${slug}`);
     assert(await page.locator('#guide-offer a[target="_blank"]').count() === 4, `Guide offer should have 4 Gumroad links: ${slug}`);
-    assert(await page.locator('#guide-offer a.bundle-cta-btn').getAttribute('href').then((href) => href.includes('utm_campaign=all_in_one_bundle')), `Guide bundle UTM missing: ${slug}`);
-    assert(await page.locator('#guide-offer a.pack3-cta-btn').getAttribute('href').then((href) => href.includes('utm_campaign=pack3_settlement')), `Guide Pack #3 UTM missing: ${slug}`);
+    assert(await page.locator('#guide-offer a.bundle-cta-btn').getAttribute('href').then((href) => href.includes('utm_medium=guide_cta') && href.includes('utm_campaign=all_in_one_bundle') && href.includes('utm_content=')), `Guide bundle UTM missing: ${slug}`);
+    assert(await page.locator('#guide-offer a.pack3-cta-btn').getAttribute('href').then((href) => href.includes('utm_medium=guide_cta') && href.includes('utm_campaign=pack3_settlement') && href.includes('utm_content=')), `Guide Pack #3 UTM missing: ${slug}`);
+    assert(await page.locator('#guide-offer a.kit-cta-free').getAttribute('href').then((href) => href.includes(`utm_campaign=${slug}`) && href.includes('utm_medium=guide_cta')), `Guide free starter UTM missing: ${slug}`);
     assert(await page.locator('a.footer-devclean').getAttribute('href') === 'https://devclean-local.apps.grok.bot', `Guide DevClean footer missing: ${slug}`);
   }
 
