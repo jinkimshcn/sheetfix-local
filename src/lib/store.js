@@ -1,5 +1,18 @@
 export const UTM_SOURCE = 'sheetfix_local';
-export const DEVCLEAN_HREF = 'https://devclean-local.apps.grok.bot';
+
+export const SISTER_TOOLS = Object.freeze([
+  { href: 'https://jinkimshcn.github.io/devclean-local/', name: 'DevClean Local' },
+  { href: 'https://jinkimshcn.github.io/imgclean-local/', name: 'ImgClean Local' },
+  { href: 'https://jinkimshcn.github.io/pdf-local/', name: 'PDF Local' },
+  { href: 'https://jinkimshcn.github.io/qr-local/', name: 'QRLocal' }
+]);
+
+export function sisterFooterLinksHtml() {
+  return SISTER_TOOLS.map(
+    (tool) =>
+      `<a class="footer-sister" href="${tool.href}" target="_blank" rel="noopener noreferrer">${tool.name}</a>`
+  ).join('\n          ');
+}
 
 export const STORE = {
   free: {

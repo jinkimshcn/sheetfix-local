@@ -659,7 +659,14 @@ a.btn {
   font-size: 15px;
 }
 
-.footer-devclean {
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 8px;
+}
+
+.footer-sister {
   color: var(--muted);
 }
 

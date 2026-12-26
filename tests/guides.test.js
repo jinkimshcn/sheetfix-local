@@ -35,11 +35,15 @@ describe('static SEO guide pages', () => {
       assert.match(html, new RegExp(`utm_content=${guide.lang === 'en' ? 'en' : 'kr'}`));
       assert.equal(html.includes('utm_medium=seo_guide'), false);
       assert.match(html, /target="_blank" rel="noopener noreferrer"/);
-      assert.equal((html.match(/target="_blank"/g) || []).length, 5);
+      assert.equal((html.match(/target="_blank"/g) || []).length, 8);
       assert.match(html, /utm_campaign=pack3_settlement/);
       assert.match(html, /utm_campaign=all_in_one_bundle/);
       assert.equal((html.match(/utm_content=/g) || []).length, 4);
-      assert.match(html, /https:\/\/devclean-local\.apps\.grok\.bot/);
+      assert.match(html, /https:\/\/jinkimshcn\.github\.io\/devclean-local\//);
+      assert.match(html, /https:\/\/jinkimshcn\.github\.io\/imgclean-local\//);
+      assert.match(html, /https:\/\/jinkimshcn\.github\.io\/pdf-local\//);
+      assert.match(html, /https:\/\/jinkimshcn\.github\.io\/qr-local\//);
+      assert.equal(html.includes(['apps', 'grok', 'bot'].join('.')), false);
       assert.equal(/fonts\.googleapis|googletagmanager|google-analytics|gtag\(/i.test(html), false);
       assert.equal(/<script[^>]+src="https?:/i.test(html), false);
 
