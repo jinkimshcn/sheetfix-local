@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GUIDES, SITE } from '../src/guides-data.js';
+import { GUIDES, SITE, SISTER_TOOLS } from '../src/guides-data.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const sitemap = readFileSync(join(root, 'public/sitemap.xml'), 'utf8');
@@ -20,7 +20,7 @@ function htmlFiles() {
 function localTarget(fromFile, href) {
   if (!href || href.startsWith('mailto:') || href.startsWith('data:') || href.startsWith('blob:')) return null;
   if (href.startsWith('https://jinkim6.gumroad.com/')) return null;
-  if (href.startsWith('https://devclean-local.apps.grok.bot')) return null;
+  if (SISTER_TOOLS.some((tool) => href === tool.href || href.startsWith(tool.href))) return null;
   if (href.startsWith(`${SITE}/`) || href === SITE || href === `${SITE}/` || href.startsWith(`${SITE}?`)) {
     const path = href.slice(SITE.length).split('?')[0].split('#')[0] || '/';
     return sitePathToFile(path);

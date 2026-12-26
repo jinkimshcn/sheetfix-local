@@ -75,7 +75,10 @@ async function main() {
   assert(await page.locator('#store-banner').isVisible(), 'Store banner should be visible');
   assert((await page.locator('#store-banner a.bundle-cta-btn').innerText()) === '올인원 번들 받기 ($24.90)', 'Korean store bundle button missing');
   assert(await page.locator('#store-banner a.bundle-cta-btn').getAttribute('href') === 'https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix_local&utm_medium=store_banner&utm_campaign=store_bundle&utm_content=kr', 'Korean store banner bundle UTM missing');
-  assert(await page.locator('a.footer-devclean').getAttribute('href') === 'https://devclean-local.apps.grok.bot', 'Footer DevClean Local link missing');
+  assert(await page.locator('a.footer-sister[href="https://jinkimshcn.github.io/devclean-local/"]').count() === 1, 'Footer DevClean Local link missing');
+  assert(await page.locator('a.footer-sister[href="https://jinkimshcn.github.io/imgclean-local/"]').count() === 1, 'Footer ImgClean Local link missing');
+  assert(await page.locator('a.footer-sister[href="https://jinkimshcn.github.io/pdf-local/"]').count() === 1, 'Footer PDF Local link missing');
+  assert(await page.locator('a.footer-sister[href="https://jinkimshcn.github.io/qr-local/"]').count() === 1, 'Footer QRLocal link missing');
   assert(await page.locator('#seo-guides-ko').isVisible(), 'Korean SEO guides index should be visible');
   assert(!(await page.locator('#seo-guides-en').isVisible()), 'English SEO guides index should be hidden in Korean');
   await page.locator('#seo-guides-ko summary').click();
@@ -442,7 +445,10 @@ async function main() {
     assert(await page.locator('#guide-offer a.bundle-cta-btn').getAttribute('href').then((href) => href.includes('utm_medium=guide_cta') && href.includes('utm_campaign=all_in_one_bundle') && href.includes('utm_content=')), `Guide bundle UTM missing: ${slug}`);
     assert(await page.locator('#guide-offer a.pack3-cta-btn').getAttribute('href').then((href) => href.includes('utm_medium=guide_cta') && href.includes('utm_campaign=pack3_settlement') && href.includes('utm_content=')), `Guide Pack #3 UTM missing: ${slug}`);
     assert(await page.locator('#guide-offer a.kit-cta-free').getAttribute('href').then((href) => href.includes(`utm_campaign=${slug}`) && href.includes('utm_medium=guide_cta')), `Guide free starter UTM missing: ${slug}`);
-    assert(await page.locator('a.footer-devclean').getAttribute('href') === 'https://devclean-local.apps.grok.bot', `Guide DevClean footer missing: ${slug}`);
+    assert(await page.locator('a.footer-sister[href="https://jinkimshcn.github.io/devclean-local/"]').count() === 1, `Guide DevClean footer missing: ${slug}`);
+    assert(await page.locator('a.footer-sister[href="https://jinkimshcn.github.io/imgclean-local/"]').count() === 1, `Guide ImgClean footer missing: ${slug}`);
+    assert(await page.locator('a.footer-sister[href="https://jinkimshcn.github.io/pdf-local/"]').count() === 1, `Guide PDF Local footer missing: ${slug}`);
+    assert(await page.locator('a.footer-sister[href="https://jinkimshcn.github.io/qr-local/"]').count() === 1, `Guide QRLocal footer missing: ${slug}`);
   }
 
   await page.goto(`${BASE}/guides/google-sheets-na-error-fix/`, { waitUntil: 'networkidle' });

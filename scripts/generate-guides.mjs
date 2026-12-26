@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BUNDLE, DEVCLEAN_HREF, FREE_PACK, GUIDES, PACK3, PAID_PACK, SITE, getGuide } from '../src/guides-data.js';
+import { BUNDLE, FREE_PACK, GUIDES, PACK3, PAID_PACK, SITE, getGuide, sisterFooterLinksHtml } from '../src/guides-data.js';
 import { STORE, utmLang, withUtm } from '../src/lib/store.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -222,7 +222,13 @@ function renderGuide(guide) {
       </article>
     </main>
     <footer class="footer">
-      <div class="wrap">${isKo ? 'SheetFix Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다' : 'SheetFix Local is a browser-only utility. No uploads, accounts, or external APIs'} · <a class="footer-devclean" href="${DEVCLEAN_HREF}" target="_blank" rel="noopener noreferrer">${isKo ? '자매 무료 도구 DevClean Local' : 'Sister free utility DevClean Local'}</a></div>
+      <div class="wrap">
+        <div>${isKo ? 'SheetFix Local은 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다' : 'SheetFix Local is a browser-only utility. No uploads, accounts, or external APIs'}</div>
+        <div class="footer-links">
+          <span>${isKo ? '자매 도구' : 'Sister tools'}</span>
+          ${sisterFooterLinksHtml()}
+        </div>
+      </div>
     </footer>
     <script>
       document.querySelectorAll('[data-copy]').forEach((button) => {

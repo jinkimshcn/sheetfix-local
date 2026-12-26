@@ -1,7 +1,7 @@
-import { DEVCLEAN_HREF, STORE } from './lib/store.js';
+import { SISTER_TOOLS, STORE, sisterFooterLinksHtml } from './lib/store.js';
 
 export const SITE = 'https://jinkimshcn.github.io/sheetfix-local';
-export { DEVCLEAN_HREF };
+export { SISTER_TOOLS, sisterFooterLinksHtml };
 
 export const FREE_PACK = {
   en: STORE.free.en.href,

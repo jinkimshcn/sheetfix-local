@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEVCLEAN_HREF, STORE, storeHref, utmLang, withUtm } from '../src/lib/store.js';
+import { SISTER_TOOLS, STORE, storeHref, utmLang, withUtm } from '../src/lib/store.js';
 
 describe('store catalog and UTM links', () => {
   it('keeps Pack #3 and All-in-One Bundle URLs for both languages', () => {
@@ -14,7 +14,15 @@ describe('store catalog and UTM links', () => {
     assert.equal(STORE.bundle.ko.price, '$24.90');
     assert.equal(STORE.bundle.en.save, '$12');
     assert.equal(STORE.bundle.ko.save, '$9.80');
-    assert.equal(DEVCLEAN_HREF, 'https://devclean-local.apps.grok.bot');
+    assert.deepEqual(
+      SISTER_TOOLS.map((tool) => tool.href),
+      [
+        'https://jinkimshcn.github.io/devclean-local/',
+        'https://jinkimshcn.github.io/imgclean-local/',
+        'https://jinkimshcn.github.io/pdf-local/',
+        'https://jinkimshcn.github.io/qr-local/'
+      ]
+    );
   });
 
   it('adds sheetfix_local UTM parameters including language content', () => {

@@ -111,8 +111,8 @@ describe('SEO markup and bilingual guides', () => {
     const enHref = 'https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit';
     assert.equal((html.match(new RegExp(koHref.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length, 5);
     assert.equal(html.includes(enHref), false);
-    assert.equal((html.match(/target="_blank"/g) || []).length, 24);
-    assert.equal((html.match(/rel="noopener noreferrer"/g) || []).length, 24);
+    assert.equal((html.match(/target="_blank"/g) || []).length, 27);
+    assert.equal((html.match(/rel="noopener noreferrer"/g) || []).length, 27);
     assert.equal((html.match(/https:\/\/jinkim6\.gumroad\.com\/l\/workflowkr-na-cheatsheet-free/g) || []).length, 7);
     assert.equal(html.includes('https://jinkim6.gumroad.com/l/sheets-na-query-cheatsheet-free'), false);
     assert.equal((html.match(/utm_source=sheetfix_local/g) || []).length, 23);
@@ -142,7 +142,13 @@ describe('SEO markup and bilingual guides', () => {
     assert.equal(STRINGS.en.formulaCtaBody, 'Cause identified. Keep the free #N/A & QUERY starter handy for next time, or get the full Fix Kit ($12) if these errors keep coming back.');
     assert.equal(STRINGS.en.scriptCtaBody, 'Your script is ready. For form alerts, reminders, and weekly backups, the 10-script automation pack ($14) has finished versions.');
     assert.equal(STRINGS.en.settlementCtaBody, 'Formula generated. To track settlement, budget, and KPIs in one workbook, see the 6-tab settlement dashboard pack ($15).');
-    assert.match(html, /https:\/\/devclean-local\.apps\.grok\.bot/);
+    assert.match(html, /https:\/\/jinkimshcn\.github\.io\/devclean-local\//);
+    assert.match(html, /https:\/\/jinkimshcn\.github\.io\/imgclean-local\//);
+    assert.match(html, /https:\/\/jinkimshcn\.github\.io\/pdf-local\//);
+    assert.match(html, /https:\/\/jinkimshcn\.github\.io\/qr-local\//);
+    assert.equal(html.includes(['apps', 'grok', 'bot'].join('.')), false);
+    assert.equal(STRINGS.ko.footerSister, '자매 도구');
+    assert.equal(STRINGS.en.footerSister, 'Sister tools');
     assert.equal(STRINGS.en.freeKitHref, 'https://jinkim6.gumroad.com/l/sheets-na-query-cheatsheet-free');
     assert.equal(STRINGS.ko.freeKitHref, 'https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free');
     assert.match(html, /id="seo-guides-ko"/);
