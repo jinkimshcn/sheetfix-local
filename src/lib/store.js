@@ -1,7 +1,5 @@
 export const UTM_SOURCE = 'sheetfix-local';
 
-export const STORE_HOME = 'https://jinkim6.gumroad.com/';
-
 export const SISTER_TOOLS = Object.freeze([
   { href: 'https://jinkimshcn.github.io/devclean-local/', name: 'DevClean Local' },
   { href: 'https://jinkimshcn.github.io/imgclean-local/', name: 'ImgClean Local' },
@@ -138,14 +136,6 @@ export function storeHref(productId, lang, medium, campaign) {
   return withUtm(localized.href, {
     medium,
     campaign: campaign || product.campaign,
-    content: utmLang(lang)
-  });
-}
-
-export function storeHomeHref(lang, medium = 'footer_cta', campaign = 'store_home') {
-  return withUtm(STORE_HOME, {
-    medium,
-    campaign,
     content: utmLang(lang)
   });
 }

@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { SISTER_TOOLS, STORE, homeFreeHref, homePaidHref, storeHomeHref, storeHref, utmLang, withUtm } from '../src/lib/store.js';
+import { SISTER_TOOLS, STORE, homeFreeHref, homePaidHref, storeHref, utmLang, withUtm } from '../src/lib/store.js';
 
 describe('store catalog and UTM links', () => {
   it('keeps Pack #3 and All-in-One Bundle URLs for both languages', () => {
@@ -77,6 +77,7 @@ describe('store catalog and UTM links', () => {
       homeFreeHref('en', 'footer_cta'),
       'https://jinkim6.gumroad.com/l/sheets-na-query-cheatsheet-free?utm_source=sheetfix-local&utm_medium=footer_cta&utm_campaign=secondary_free&utm_content=en'
     );
-    assert.equal(storeHomeHref('ko').startsWith('https://jinkim6.gumroad.com/?'), true);
+    assert.equal(homeFreeHref('ko', 'footer_cta').includes('jinkim6.gumroad.com/?'), false);
+    assert.equal(homeFreeHref('en', 'footer_cta').includes('jinkim6.gumroad.com/?'), false);
   });
 });

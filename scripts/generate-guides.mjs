@@ -1,8 +1,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BUNDLE, FREE_PACK, GUIDES, PACK3, PAID_PACK, SITE, getGuide, sisterFooterLinksHtml } from '../src/guides-data.js';
-import { STORE, storeHomeHref, utmLang, withUtm } from '../src/lib/store.js';
+import { GUIDES, PAID_PACK, SITE, getGuide, sisterFooterLinksHtml } from '../src/guides-data.js';
+import { homeFreeHref, utmLang, withUtm } from '../src/lib/store.js';
 import { CSP_CONTENT, OG_IMAGE } from '../src/security.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -19,21 +19,13 @@ function utm(href, slug, lang) {
   return withUtm(href, { medium: 'guide_cta', campaign: slug, content: utmLang(lang) });
 }
 
-function productUtm(href, campaign, lang) {
-  return withUtm(href, { medium: 'guide_cta', campaign, content: utmLang(lang) });
-}
-
 function renderGuide(guide) {
   const isKo = guide.lang === 'ko';
   const canonical = `${SITE}/guides/${guide.slug}/`;
   const pair = getGuide(guide.pair);
   const paid = PAID_PACK[guide.pack][guide.lang];
-  const pack3 = PACK3[guide.lang];
-  const bundle = BUNDLE[guide.lang];
-  const freeHref = utm(FREE_PACK[guide.lang], guide.slug, guide.lang);
   const paidHref = utm(paid.href, guide.slug, guide.lang);
-  const pack3Href = productUtm(pack3.href, STORE.pack3.campaign, guide.lang);
-  const bundleHref = productUtm(bundle.href, STORE.bundle.campaign, guide.lang);
+  const footerHref = homeFreeHref(guide.lang, 'footer_cta');
   const homeHref = isKo ? '../../?lang=ko' : '../../?lang=en';
   const toolHref = `../../?tab=${guide.tab}&lang=${guide.lang}`;
   const copyLabel = isKo ? '복사' : 'Copy';
@@ -191,16 +183,8 @@ function renderGuide(guide) {
           </ul>
         </section>
         <section class="guide-offer" id="guide-offer">
-          <h2>${isKo ? '무료 스타터 팩, 개별 키트, 올인원 번들' : 'Free starter pack, individual kits, and the All-in-One Bundle'}</h2>
+          <h2>${isKo ? '이 가이드에 맞는 유료 키트' : 'Paid kit for this guide'}</h2>
           <div class="offer-grid">
-            <aside class="kit-cta">
-              <div class="kit-cta-copy">
-                <p class="kit-cta-kicker">${isKo ? '무료 스타터 팩' : 'Free starter pack'}</p>
-                <h3>${isKo ? 'WorkFlowKR #N/A 치트시트 ($0+)' : 'Sheets #N/A & QUERY Cheat Sheet ($0+)'}</h3>
-                <p>${isKo ? '바로 복사할 수 있는 #N/A와 QUERY 점검 항목을 무료로 받습니다' : 'Get a free copy-ready #N/A and QUERY checklist before you buy the full kit'}</p>
-              </div>
-              <a class="btn kit-cta-free" href="${freeHref}" target="_blank" rel="noopener noreferrer">${isKo ? '무료 스타터 팩 받기 ($0+)' : 'Get the free starter pack ($0+)'}</a>
-            </aside>
             <aside class="kit-cta">
               <div class="kit-cta-copy">
                 <p class="kit-cta-kicker">${isKo ? '유료 디지털 키트' : 'Paid digital kit'}</p>
@@ -208,22 +192,6 @@ function renderGuide(guide) {
                 <p>${escapeHtml(guide.pack === 'script' ? (isKo ? '구글폼 알림, 웹훅, KPI 리포트, 독촉 메일, 주간 백업을 포함한 완성 코드 10종' : 'Ten finished scripts for form alerts, webhooks, KPI digests, overdue reminders, and weekly backups') : (isKo ? '6탭 Excel·Google Sheets 문제 해결과 자동화 팩 (검증된 라이브 수식 252개, 유료 애드온 없음)' : '6-tab Excel & Google Sheets troubleshooting + automation pack (252 verified live formulas, zero paid add-ons)'))}</p>
               </div>
               <a class="btn btn-primary kit-cta-btn" href="${paidHref}" target="_blank" rel="noopener noreferrer">${escapeHtml(guide.pack === 'script' ? (isKo ? `완성 코드 10종 받기 (${paid.price})` : `Get All 10 Scripts (${paid.price})`) : (isKo ? `전체 자동화 팩 받기 (${paid.price})` : `Get the Full Fix Kit (${paid.price})`))}</a>
-            </aside>
-            <aside class="kit-cta">
-              <div class="kit-cta-copy">
-                <p class="kit-cta-kicker">${isKo ? 'Pack #3 정산 대시보드' : 'Pack #3 settlement dashboard'}</p>
-                <h3>${escapeHtml(pack3.title)}</h3>
-                <p>${isKo ? '원화·부가세 10%·원천세 3.3%를 반영한 6탭 정산 워크북 (살아 있는 수식 574개, 오류 0건)' : '6-tab settlement workbook with 574 live formulas and 0 errors'}</p>
-              </div>
-              <a class="btn pack3-cta-btn" href="${pack3Href}" target="_blank" rel="noopener noreferrer">${isKo ? `Pack #3 받기 (${pack3.price})` : `Get Pack #3 (${pack3.price})`}</a>
-            </aside>
-            <aside class="kit-cta kit-cta-bundle">
-              <div class="kit-cta-copy">
-                <p class="kit-cta-kicker">${isKo ? '올인원 번들' : 'All-in-One Bundle'}</p>
-                <h3>${escapeHtml(bundle.title)}</h3>
-                <p>${isKo ? `오류 해결 + Apps Script 자동화 + 실무 정산·KPI 대시보드 3팩. 개별 합계 ${bundle.compare}` : `Error Fix Kit + Apps Script Automation + Settlement & KPI Dashboard. Bought separately: ${bundle.compare}`}</p>
-              </div>
-              <a class="btn btn-primary bundle-cta-btn" href="${bundleHref}" target="_blank" rel="noopener noreferrer">${isKo ? `올인원 번들 받기 (${bundle.price})` : `Get the All-in-One Bundle (${bundle.price})`}</a>
             </aside>
           </div>
         </section>
@@ -235,7 +203,7 @@ function renderGuide(guide) {
         <div class="footer-links">
           <span>${isKo ? '자매 도구' : 'Sister tools'}</span>
           ${sisterFooterLinksHtml()}
-          <a class="footer-store" href="${storeHomeHref(guide.lang)}" target="_blank" rel="noopener noreferrer">${isKo ? 'Gumroad 스토어' : 'Gumroad store'}</a>
+          <a class="footer-store" href="${footerHref}" target="_blank" rel="noopener noreferrer">${isKo ? '무료 스타터 팩 ($0+)' : 'Free starter pack ($0+)'}</a>
         </div>
       </div>
     </footer>

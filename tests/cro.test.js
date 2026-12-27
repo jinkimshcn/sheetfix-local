@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readdirSync } from 'node:fs';
 import { GUIDES, SITE } from '../src/guides-data.js';
 import { homeFreeHref, homePaidHref } from '../src/lib/store.js';
 
@@ -40,5 +41,23 @@ describe('homepage CTA compression and GSC crawl paths', () => {
     assert.match(robots, /Allow: \//);
     assert.match(robots, /Sitemap: https:\/\/jinkimshcn\.github\.io\/sheetfix-local\/sitemap\.xml/);
     assert.equal((sitemap.match(/<lastmod>2026-12-27<\/lastmod>/g) || []).length, 25);
+  });
+
+  it('keeps zero store-home links and at most two Gumroad links on every guide', () => {
+    const pages = [join(root, 'index.html')];
+    for (const name of readdirSync(join(root, 'guides'))) {
+      pages.push(join(root, 'guides', name, 'index.html'));
+    }
+    for (const file of pages) {
+      const page = readFileSync(file, 'utf8');
+      assert.equal(page.includes('https://jinkim6.gumroad.com/?'), false, `${file} still has a store-home link`);
+      assert.equal(page.includes('utm_campaign=store_home'), false, `${file} still has store_home campaign`);
+      if (file !== join(root, 'index.html')) {
+        assert.equal((page.match(/https:\/\/jinkim6\.gumroad\.com/g) || []).length <= 2, true, `${file} has more than 2 Gumroad links`);
+      }
+    }
+    assert.equal(html.includes('id="sitemap-index-ko"'), true);
+    assert.equal(html.includes('id="sitemap-index-en"'), true);
+    assert.match(html, /id="result-cta"[^>]*hidden/);
   });
 });

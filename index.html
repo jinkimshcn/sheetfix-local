@@ -44,7 +44,8 @@
         #guide-en.hidden,
         #faq-en.hidden,
         #seo-guides-en.hidden,
-        #editorial-en.hidden { display: block !important; }
+        #editorial-en.hidden,
+        #sitemap-index-en.hidden { display: block !important; }
       </style>
     </noscript>
     <script type="application/ld+json">
@@ -710,7 +711,7 @@
       </section>
       </div>
 
-      <aside class="kit-cta kit-cta-result" id="result-cta" aria-labelledby="result-cta-title">
+      <aside class="kit-cta kit-cta-result hidden" id="result-cta" aria-labelledby="result-cta-title" hidden>
         <div class="kit-cta-copy">
           <p class="kit-cta-kicker" data-i18n="kitKicker">유료 디지털 키트</p>
           <h2 id="result-cta-title" data-i18n="resultCtaTitle">결과를 받은 뒤 다음 단계</h2>
@@ -1208,35 +1209,43 @@
           </ul>
         </details>
 
-        <nav class="sitemap-index" id="sitemap-index" aria-labelledby="sitemap-index-title">
-          <h2 id="sitemap-index-title" data-i18n="sitemapIndexTitle">전체 오류 해결 가이드 목록</h2>
-          <p class="guide-lead" data-i18n="sitemapIndexLead">홈에서 바로 열 수 있는 한국어·영어 가이드입니다. 각 링크는 사이트맵에 있는 실제 페이지로 연결됩니다</p>
-          <ul class="seo-guide-list">
-            <li><a href="./guides/google-sheets-na-error-fix/">Fix #N/A Error in Google Sheets VLOOKUP &amp; XLOOKUP</a></li>
-            <li><a href="./guides/google-sheets-xlookup-guide/">XLOOKUP vs VLOOKUP and How to Fix #N/A After Migration</a></li>
-            <li><a href="./guides/google-sheets-query-parse-error/">Fix Google Sheets QUERY Formula Parse Error</a></li>
-            <li><a href="./guides/google-sheets-value-ref-error-fix/">Fix #VALUE!, #REF!, and #DIV/0! Errors in Sheets</a></li>
-            <li><a href="./guides/google-sheets-ref-error-fix/">Fix #REF! Error in Google Sheets Formulas</a></li>
-            <li><a href="./guides/google-sheets-value-error-fix/">Fix #VALUE! Error in Google Sheets Math Formulas</a></li>
-            <li><a href="./guides/google-sheets-name-error-fix/">Fix #NAME? Error in Google Sheets and Excel</a></li>
-            <li><a href="./guides/google-sheets-div0-error-fix/">Fix #DIV/0! Error in Google Sheets Averages and Rates</a></li>
-            <li><a href="./guides/google-sheets-importrange-error-fix/">Fix IMPORTRANGE Errors, Permissions, and Refresh in Sheets</a></li>
-            <li><a href="./guides/excel-csv-utf8-garbled-fix/">Fix Garbled UTF-8 Characters in Excel CSV Files</a></li>
-            <li><a href="./guides/google-sheets-remove-duplicates-csv/">Clean Duplicate Rows &amp; Blank Lines in CSV Locally</a></li>
-            <li><a href="./guides/google-sheets-apps-script-email-alert/">Free Google Sheets Apps Script Email &amp; Slack Alerts</a></li>
-            <li><a href="./guides/kr-sheets-na-error/">구글시트·엑셀 #N/A VLOOKUP 오류 10초 해결 가이드</a></li>
-            <li><a href="./guides/google-sheets-xlookup-guide-kr/">XLOOKUP과 VLOOKUP 차이와 #N/A 이전 가이드</a></li>
-            <li><a href="./guides/kr-sheets-query-error/">구글시트 QUERY 함수 구문 오류 해결 가이드</a></li>
-            <li><a href="./guides/kr-sheets-value-ref-error/">구글시트 #VALUE!·#REF!·#DIV/0! 오류 해결 가이드</a></li>
-            <li><a href="./guides/google-sheets-ref-error-fix-kr/">구글시트 #REF! 오류 원인과 해결 가이드</a></li>
-            <li><a href="./guides/google-sheets-value-error-fix-kr/">구글시트 #VALUE! 계산 오류 해결 가이드</a></li>
-            <li><a href="./guides/google-sheets-name-error-fix-kr/">구글시트·엑셀 #NAME? 함수 이름 오류 해결 가이드</a></li>
-            <li><a href="./guides/google-sheets-div0-error-fix-kr/">구글시트 #DIV/0! 나누기 오류 해결 가이드</a></li>
-            <li><a href="./guides/google-sheets-importrange-error-fix-kr/">구글시트 IMPORTRANGE 오류·권한·새로고침 해결 가이드</a></li>
-            <li><a href="./guides/kr-csv-utf8-encoding-fix/">엑셀 CSV 한글 깨짐(UTF-8 BOM / EUC-KR) 무료 해결</a></li>
-            <li><a href="./guides/kr-csv-duplicate-cleaner/">CSV 중복 행·빈 줄 서버 업로드 없이 로컬 정리</a></li>
-            <li><a href="./guides/kr-apps-script-auto-email/">구독료 0원 구글시트 Apps Script 이메일·웹훅 자동화</a></li>
-          </ul>
+        <nav class="sitemap-index" id="sitemap-index" aria-label="Sitemap guides">
+          <div id="sitemap-index-ko" lang="ko">
+            <h2 data-i18n="sitemapIndexTitle">오류 해결 가이드 목록</h2>
+            <p class="guide-lead" data-i18n="sitemapIndexLead">홈에서 바로 열 수 있는 한국어 가이드입니다. 각 링크는 사이트맵에 있는 실제 페이지로 연결됩니다</p>
+            <ul class="seo-guide-list">
+              <li><a href="./guides/kr-sheets-na-error/">구글시트·엑셀 #N/A VLOOKUP 오류 10초 해결 가이드</a></li>
+              <li><a href="./guides/google-sheets-xlookup-guide-kr/">XLOOKUP과 VLOOKUP 차이와 #N/A 이전 가이드</a></li>
+              <li><a href="./guides/kr-sheets-query-error/">구글시트 QUERY 함수 구문 오류 해결 가이드</a></li>
+              <li><a href="./guides/kr-sheets-value-ref-error/">구글시트 #VALUE!·#REF!·#DIV/0! 오류 해결 가이드</a></li>
+              <li><a href="./guides/google-sheets-ref-error-fix-kr/">구글시트 #REF! 오류 원인과 해결 가이드</a></li>
+              <li><a href="./guides/google-sheets-value-error-fix-kr/">구글시트 #VALUE! 계산 오류 해결 가이드</a></li>
+              <li><a href="./guides/google-sheets-name-error-fix-kr/">구글시트·엑셀 #NAME? 함수 이름 오류 해결 가이드</a></li>
+              <li><a href="./guides/google-sheets-div0-error-fix-kr/">구글시트 #DIV/0! 나누기 오류 해결 가이드</a></li>
+              <li><a href="./guides/google-sheets-importrange-error-fix-kr/">구글시트 IMPORTRANGE 오류·권한·새로고침 해결 가이드</a></li>
+              <li><a href="./guides/kr-csv-utf8-encoding-fix/">엑셀 CSV 한글 깨짐(UTF-8 BOM / EUC-KR) 무료 해결</a></li>
+              <li><a href="./guides/kr-csv-duplicate-cleaner/">CSV 중복 행·빈 줄 서버 업로드 없이 로컬 정리</a></li>
+              <li><a href="./guides/kr-apps-script-auto-email/">구독료 0원 구글시트 Apps Script 이메일·웹훅 자동화</a></li>
+            </ul>
+          </div>
+          <div id="sitemap-index-en" class="hidden" lang="en" hidden>
+            <h2>Troubleshooting guides</h2>
+            <p class="guide-lead">English guides you can open from the home page. Each link points at a real sitemap URL</p>
+            <ul class="seo-guide-list">
+              <li><a href="./guides/google-sheets-na-error-fix/">Fix #N/A Error in Google Sheets VLOOKUP &amp; XLOOKUP</a></li>
+              <li><a href="./guides/google-sheets-xlookup-guide/">XLOOKUP vs VLOOKUP and How to Fix #N/A After Migration</a></li>
+              <li><a href="./guides/google-sheets-query-parse-error/">Fix Google Sheets QUERY Formula Parse Error</a></li>
+              <li><a href="./guides/google-sheets-value-ref-error-fix/">Fix #VALUE!, #REF!, and #DIV/0! Errors in Sheets</a></li>
+              <li><a href="./guides/google-sheets-ref-error-fix/">Fix #REF! Error in Google Sheets Formulas</a></li>
+              <li><a href="./guides/google-sheets-value-error-fix/">Fix #VALUE! Error in Google Sheets Math Formulas</a></li>
+              <li><a href="./guides/google-sheets-name-error-fix/">Fix #NAME? Error in Google Sheets and Excel</a></li>
+              <li><a href="./guides/google-sheets-div0-error-fix/">Fix #DIV/0! Error in Google Sheets Averages and Rates</a></li>
+              <li><a href="./guides/google-sheets-importrange-error-fix/">Fix IMPORTRANGE Errors, Permissions, and Refresh in Sheets</a></li>
+              <li><a href="./guides/excel-csv-utf8-garbled-fix/">Fix Garbled UTF-8 Characters in Excel CSV Files</a></li>
+              <li><a href="./guides/google-sheets-remove-duplicates-csv/">Clean Duplicate Rows &amp; Blank Lines in CSV Locally</a></li>
+              <li><a href="./guides/google-sheets-apps-script-email-alert/">Free Google Sheets Apps Script Email &amp; Slack Alerts</a></li>
+            </ul>
+          </div>
         </nav>
       </section>
     </main>

@@ -35,10 +35,15 @@ describe('static SEO guide pages', () => {
       assert.match(html, new RegExp(`utm_content=${guide.lang === 'en' ? 'en' : 'kr'}`));
       assert.equal(html.includes('utm_medium=seo_guide'), false);
       assert.match(html, /target="_blank" rel="noopener noreferrer"/);
-      assert.equal((html.match(/target="_blank"/g) || []).length, 10);
-      assert.match(html, /utm_campaign=pack3_settlement/);
-      assert.match(html, /utm_campaign=all_in_one_bundle/);
-      assert.equal((html.match(/utm_content=/g) || []).length, 5);
+      assert.equal((html.match(/target="_blank"/g) || []).length, 7);
+      assert.equal((html.match(/https:\/\/jinkim6\.gumroad\.com/g) || []).length, 2);
+      assert.equal(html.includes('https://jinkim6.gumroad.com/?'), false);
+      assert.equal(html.includes('utm_campaign=store_home'), false);
+      assert.equal(html.includes('utm_campaign=pack3_settlement'), false);
+      assert.equal(html.includes('utm_campaign=all_in_one_bundle'), false);
+      assert.equal((html.match(/utm_content=/g) || []).length, 2);
+      assert.equal((html.match(/utm_medium=guide_cta/g) || []).length, 1);
+      assert.equal((html.match(/utm_medium=footer_cta/g) || []).length, 1);
       assert.match(html, /https:\/\/jinkimshcn\.github\.io\/devclean-local\//);
       assert.match(html, /https:\/\/jinkimshcn\.github\.io\/imgclean-local\//);
       assert.match(html, /https:\/\/jinkimshcn\.github\.io\/pdf-local\//);
@@ -76,19 +81,21 @@ describe('static SEO guide pages', () => {
     for (const guide of GUIDES) {
       const html = readFileSync(new URL(`../guides/${guide.slug}/index.html`, import.meta.url), 'utf8');
       if (guide.lang === 'en') {
-        assert.match(html, /sheets-na-query-cheatsheet-free/);
+        assert.equal(
+          html.includes('https://jinkim6.gumroad.com/l/sheets-na-query-cheatsheet-free?utm_source=sheetfix-local&utm_medium=footer_cta&utm_campaign=secondary_free&utm_content=en'),
+          true
+        );
         if (guide.pack === 'script') assert.match(html, /apps-script-zero-cost-automation-pack/);
         else assert.match(html, /sheets-error-query-fix-kit/);
-        assert.match(html, /sheets-ops-settlement-dashboard-pack/);
-        assert.match(html, /sheets-all-in-one-bundle/);
-        assert.match(html, /Save \$12/);
+        assert.equal(html.includes('workflowkr-'), false);
       } else {
-        assert.match(html, /workflowkr-na-cheatsheet-free/);
+        assert.equal(
+          html.includes('https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix-local&utm_medium=footer_cta&utm_campaign=secondary_free&utm_content=kr'),
+          true
+        );
         if (guide.pack === 'script') assert.match(html, /workflowkr-apps-script-automation-pack/);
         else assert.match(html, /workflowkr-sheets-automation-pack/);
-        assert.match(html, /workflowkr-ops-settlement-dashboard-pack/);
-        assert.match(html, /workflowkr-all-in-one-bundle/);
-        assert.match(html, /\$9\.80/);
+        assert.equal(html.includes('sheets-na-query-cheatsheet-free'), false);
       }
     }
   });

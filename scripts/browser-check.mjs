@@ -31,6 +31,11 @@ async function main() {
   });
 
   await page.goto(`${BASE}/?lang=ko`, { waitUntil: 'networkidle' });
+  assert(!(await page.locator('#result-cta').isVisible()), 'Result CTA should stay hidden before a tool result exists');
+  assert(await page.locator('#sitemap-index-ko').isVisible(), 'Korean sitemap index should be visible');
+  assert(!(await page.locator('#sitemap-index-en').isVisible()), 'English sitemap index should be hidden in Korean');
+  assert((await page.locator('#sitemap-index-ko a[href^="./guides/"]').count()) === 12, 'Korean sitemap index should list 12 guides');
+  assert((await page.locator('#sitemap-index a[href^="./guides/"]').count()) === 24, 'Homepage sitemap index should keep all 24 crawlable guide links');
 
   const badge = await page.locator('#privacy-badge').innerText();
   assert(badge.includes('100% 브라우저 로컬 처리'), `Korean privacy badge missing: ${badge}`);
@@ -77,7 +82,7 @@ async function main() {
   assert(await page.locator('a.footer-sister[href^="https://jinkimshcn.github.io/qr-local/"]').count() === 1, 'Footer QRLocal link missing');
   assert(await page.locator('a.footer-sister[href^="https://jinkimshcn.github.io/kbeauty-local/"]').count() === 1, 'Footer K-Beauty Local link missing');
   assert(await page.locator('a.footer-store').getAttribute('href') === 'https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix-local&utm_medium=footer_cta&utm_campaign=secondary_free&utm_content=kr', 'Korean footer free starter CTA missing');
-  assert(await page.locator('#sitemap-index a[href^="./guides/"]').count() === 24, 'Homepage sitemap index should list all 24 guides');
+  assert(await page.locator('#result-cta').isVisible(), 'Result CTA should appear after the encoding sample result');
   assert(await page.locator('#editorial-ko').isVisible(), 'Korean walkthrough editorial should be visible');
   assert(await page.locator('#seo-guides-ko').isVisible(), 'Korean SEO guides index should be visible');
   assert(!(await page.locator('#seo-guides-en').isVisible()), 'English SEO guides index should be hidden in Korean');
@@ -87,6 +92,7 @@ async function main() {
   assert((await page.locator('#seo-guides-ko a[href^="./guides/"]').count()) === 12, 'Korean SEO guides index should list 12 pages');
 
   await page.click('#tab-cleaner');
+  assert(!(await page.locator('#result-cta').isVisible()), 'Cleaner CTA should hide until a cleaner result exists');
   await page.click('#load-sample-cleaner');
   await page.waitForSelector('#cleaner-table table');
   const beforeCurrency = await page.locator('#cleaner-table').innerText();
@@ -257,6 +263,9 @@ async function main() {
   assert(await page.locator('a.footer-store').getAttribute('href') === 'https://jinkim6.gumroad.com/l/sheets-na-query-cheatsheet-free?utm_source=sheetfix-local&utm_medium=footer_cta&utm_campaign=secondary_free&utm_content=en', 'English footer free starter CTA missing');
   assert(await page.locator('a[href*="gumroad.com"]').count() === 3, 'English homepage should still render exactly 3 Gumroad links');
   assert(await page.locator('#editorial-en').isVisible(), 'English walkthrough editorial should be visible');
+  assert(await page.locator('#sitemap-index-en').isVisible(), 'English sitemap index should be visible');
+  assert(!(await page.locator('#sitemap-index-ko').isVisible()), 'Korean sitemap index should be hidden in English');
+  assert((await page.locator('#sitemap-index-en a[href^="./guides/"]').count()) === 12, 'English sitemap index should list 12 guides');
   assert(await page.locator('#seo-guides-en').isVisible(), 'English SEO guides index should be visible');
   assert(!(await page.locator('#seo-guides-ko').isVisible()), 'Korean SEO guides index should be hidden in English');
   await page.locator('#seo-guides-en summary').click();
@@ -401,10 +410,11 @@ async function main() {
     assert(response && response.ok(), `Guide page failed to load: ${slug}`);
     assert((await page.locator('h1').innerText()).length > 0, `Guide h1 missing: ${slug}`);
     assert(await page.locator('link[rel="canonical"]').getAttribute('href') === `https://jinkimshcn.github.io/sheetfix-local/guides/${slug}/`, `Canonical missing: ${slug}`);
-    assert(await page.locator('#guide-offer a[target="_blank"]').count() === 4, `Guide offer should have 4 Gumroad links: ${slug}`);
-    assert(await page.locator('#guide-offer a.bundle-cta-btn').getAttribute('href').then((href) => href.includes('utm_medium=guide_cta') && href.includes('utm_campaign=all_in_one_bundle') && href.includes('utm_content=')), `Guide bundle UTM missing: ${slug}`);
-    assert(await page.locator('#guide-offer a.pack3-cta-btn').getAttribute('href').then((href) => href.includes('utm_medium=guide_cta') && href.includes('utm_campaign=pack3_settlement') && href.includes('utm_content=')), `Guide Pack #3 UTM missing: ${slug}`);
-    assert(await page.locator('#guide-offer a.kit-cta-free').getAttribute('href').then((href) => href.includes(`utm_campaign=${slug}`) && href.includes('utm_medium=guide_cta')), `Guide free starter UTM missing: ${slug}`);
+    assert(await page.locator('a[href*="gumroad.com"]').count() <= 2, `Guide page should have at most 2 Gumroad links: ${slug}`);
+    assert(await page.locator('#guide-offer a[target="_blank"]').count() === 1, `Guide offer should have 1 paid Gumroad link: ${slug}`);
+    assert(await page.locator('#guide-offer a.kit-cta-btn').getAttribute('href').then((href) => href.includes(`utm_campaign=${slug}`) && href.includes('utm_medium=guide_cta')), `Guide paid UTM missing: ${slug}`);
+    assert(await page.locator('a.footer-store').getAttribute('href').then((href) => href.includes('utm_medium=footer_cta') && href.includes('utm_campaign=secondary_free') && !href.includes('jinkim6.gumroad.com/?')), `Guide footer free starter missing: ${slug}`);
+    assert(await page.locator('a[href*="jinkim6.gumroad.com/?"]').count() === 0, `Guide store-home link should be gone: ${slug}`);
     assert(await page.locator('a.footer-sister[href^="https://jinkimshcn.github.io/devclean-local/"]').count() === 1, `Guide DevClean footer missing: ${slug}`);
     assert(await page.locator('a.footer-sister[href^="https://jinkimshcn.github.io/imgclean-local/"]').count() === 1, `Guide ImgClean footer missing: ${slug}`);
     assert(await page.locator('a.footer-sister[href^="https://jinkimshcn.github.io/pdf-local/"]').count() === 1, `Guide PDF Local footer missing: ${slug}`);

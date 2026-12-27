@@ -62,19 +62,34 @@ async function measure(page, url, viewport, lang) {
   await page.waitForTimeout(400);
   const cls = await page.evaluate(() => window.__cls || 0);
   const gumroad = await page.$$eval('a[href*="gumroad.com"]', (nodes) => nodes.map((node) => node.getAttribute('href')));
-  const paid = await page.locator('#result-cta a.kit-cta-paid').getAttribute('href');
-  const free = await page.locator('#result-cta a.kit-cta-free').getAttribute('href');
   const footer = await page.locator('a.footer-store').getAttribute('href');
-  const paidCopy = await page.locator('#result-cta a.kit-cta-paid').innerText();
-  const freeCopy = await page.locator('#result-cta a.kit-cta-free').innerText();
   const expected = CTA[lang];
-  assert(paid === expected.paid, `${lang} paid href mismatch: ${paid}`);
-  assert(free === expected.free, `${lang} free href mismatch: ${free}`);
+  assert(await page.locator('#result-cta').isVisible() === false, `${lang} result CTA should be hidden before a result`);
   assert(footer === expected.footer, `${lang} footer href mismatch: ${footer}`);
-  assert(paidCopy === expected.paidCopy, `${lang} paid copy mismatch: ${paidCopy}`);
-  assert(freeCopy === expected.freeCopy, `${lang} free copy mismatch: ${freeCopy}`);
   assert(gumroad.length === 3, `${lang} Gumroad count ${gumroad.length}`);
   assert(gumroad.every((href) => href && !/^https:\/\/jinkim6\.gumroad\.com\/?(?:\?|$)/.test(href)), `${lang} store-home link present`);
+  const visibleIndex = lang === 'en' ? '#sitemap-index-en' : '#sitemap-index-ko';
+  const hiddenIndex = lang === 'en' ? '#sitemap-index-ko' : '#sitemap-index-en';
+  assert(await page.locator(visibleIndex).isVisible(), `${lang} sitemap index should be visible`);
+  assert(await page.locator(hiddenIndex).isVisible() === false, `${lang} opposite-language sitemap index should be hidden`);
+  const visibleTitles = await page.$$eval(`${visibleIndex} a`, (nodes) => nodes.map((node) => node.textContent.trim()));
+  assert(visibleTitles.length === 12, `${lang} visible sitemap titles ${visibleTitles.length}`);
+  if (lang === 'ko') {
+    assert(visibleTitles.every((title) => /[가-힣]/.test(title)), `KR view showed a non-Korean guide title: ${visibleTitles.join(' | ')}`);
+  } else {
+    assert(visibleTitles.every((title) => !/[가-힣]/.test(title)), `EN view showed a Korean guide title: ${visibleTitles.join(' | ')}`);
+  }
+  await page.click('#load-sample-encoding');
+  await page.waitForSelector('#encoding-table table');
+  assert(await page.locator('#result-cta').isVisible(), `${lang} result CTA should appear after a tool result`);
+  const paid = await page.locator('#result-cta a.kit-cta-paid').getAttribute('href');
+  const free = await page.locator('#result-cta a.kit-cta-free').getAttribute('href');
+  const paidCopy = await page.locator('#result-cta a.kit-cta-paid').innerText();
+  const freeCopy = await page.locator('#result-cta a.kit-cta-free').innerText();
+  assert(paid === expected.paid, `${lang} paid href mismatch: ${paid}`);
+  assert(free === expected.free, `${lang} free href mismatch: ${free}`);
+  assert(paidCopy === expected.paidCopy, `${lang} paid copy mismatch: ${paidCopy}`);
+  assert(freeCopy === expected.freeCopy, `${lang} free copy mismatch: ${freeCopy}`);
   assert(cls < 0.05, `${lang} ${viewport.width}x${viewport.height} CLS ${cls}`);
   return { status: response.status(), cls, gumroad: gumroad.length, paid, free, footer };
 }
@@ -188,6 +203,21 @@ async function main() {
     };
     assert(missing.length === 0, `Sitemap URLs missing from home: ${missing.join(', ')}`);
     assert(dead.length === 0, `Dead sitemap URLs: ${dead.join(', ')}`);
+
+    const guidePages = [];
+    for (const loc of sitemapLocs) {
+      if (loc.endsWith('/sheetfix-local/')) continue;
+      const path = loc.replace('https://jinkimshcn.github.io/sheetfix-local', '');
+      const html = await (await fetch(`${BASE}${path}`)).text();
+      const gumroad = [...html.matchAll(/https:\/\/jinkim6\.gumroad\.com[^"']*/g)].map((match) => match[0]);
+      assert(html.includes('https://jinkim6.gumroad.com/?') === false, `Store-home link remains on ${path}`);
+      assert(gumroad.length <= 2, `${path} has ${gumroad.length} Gumroad links`);
+      const lang = path.includes('-kr/') || path.includes('/kr-') ? 'kr' : 'en';
+      const footer = lang === 'kr' ? CTA.ko.footer : CTA.en.footer;
+      assert(html.includes(footer), `${path} footer is not the language-matched free starter`);
+      guidePages.push({ path, gumroad: gumroad.length });
+    }
+    report.guides = { pages: guidePages.length, maxGumroad: Math.max(...guidePages.map((page) => page.gumroad)), storeHome: 0 };
     console.log(JSON.stringify(report, null, 2));
   } finally {
     if (browser) await browser.close();

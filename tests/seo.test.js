@@ -138,6 +138,7 @@ describe('SEO markup and bilingual guides', () => {
     assert.equal((html.match(/utm_campaign=secondary_free/g) || []).length, 2);
     assert.equal((html.match(/utm_content=kr/g) || []).length, 3);
     assert.match(html, /id="result-cta"/);
+    assert.match(html, /id="result-cta"[^>]*hidden/);
     assert.equal(html.indexOf('id="tool"') < html.indexOf('id="result-cta"'), true);
     assert.equal(html.indexOf('id="result-cta"') < html.indexOf('id="guides"'), true);
     assert.match(html, /id="result-cta"[\s\S]*오류해결 팩 받기 \(\$9\.90\)/);
@@ -168,6 +169,9 @@ describe('SEO markup and bilingual guides', () => {
     assert.match(html, /href="\.\/guides\/google-sheets-ref-error-fix\/"/);
     assert.match(html, /href="\.\/guides\/google-sheets-xlookup-guide-kr\/"/);
     assert.equal((html.match(/id="sitemap-index"[\s\S]*?<\/nav>/)[0].match(/href="\.\/guides\/[^"]+\/"/g) || []).length, 24);
+    assert.equal((html.match(/id="sitemap-index-ko"[\s\S]*?<\/div>/)[0].match(/href="\.\/guides\/[^"]+\/"/g) || []).length, 12);
+    assert.equal((html.match(/id="sitemap-index-en"[\s\S]*?<\/div>/)[0].match(/href="\.\/guides\/[^"]+\/"/g) || []).length, 12);
+    assert.match(html, /id="sitemap-index-en"[^>]*hidden/);
     assert.match(html, /id="tab-formula"/);
     assert.match(html, /id="panel-formula"/);
     assert.match(html, /id="tab-apps-script"/);
