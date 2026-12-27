@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { SISTER_TOOLS, STORE, storeHomeHref, storeHref, utmLang, withUtm } from '../src/lib/store.js';
+import { SISTER_TOOLS, STORE, homeFreeHref, homePaidHref, storeHomeHref, storeHref, utmLang, withUtm } from '../src/lib/store.js';
 
 describe('store catalog and UTM links', () => {
   it('keeps Pack #3 and All-in-One Bundle URLs for both languages', () => {
@@ -50,5 +50,33 @@ describe('store catalog and UTM links', () => {
     );
     assert.equal(STORE.calendar.ko.href, 'https://jinkim6.gumroad.com/l/2027-kr-free-annual-calendar-sheets');
     assert.equal(STORE.calendar.en.href, 'https://jinkim6.gumroad.com/l/2027-free-annual-calendar-sheets');
+  });
+
+  it('builds exact homepage KR and EN paid, free, and footer CTA URLs', () => {
+    assert.equal(
+      homePaidHref('ko'),
+      'https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix-local&utm_medium=result_cta&utm_campaign=primary_paid&utm_content=kr'
+    );
+    assert.equal(
+      homePaidHref('en'),
+      'https://jinkim6.gumroad.com/l/sheets-error-query-fix-kit?utm_source=sheetfix-local&utm_medium=result_cta&utm_campaign=primary_paid&utm_content=en'
+    );
+    assert.equal(
+      homeFreeHref('ko'),
+      'https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix-local&utm_medium=result_cta&utm_campaign=secondary_free&utm_content=kr'
+    );
+    assert.equal(
+      homeFreeHref('en'),
+      'https://jinkim6.gumroad.com/l/sheets-na-query-cheatsheet-free?utm_source=sheetfix-local&utm_medium=result_cta&utm_campaign=secondary_free&utm_content=en'
+    );
+    assert.equal(
+      homeFreeHref('ko', 'footer_cta'),
+      'https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix-local&utm_medium=footer_cta&utm_campaign=secondary_free&utm_content=kr'
+    );
+    assert.equal(
+      homeFreeHref('en', 'footer_cta'),
+      'https://jinkim6.gumroad.com/l/sheets-na-query-cheatsheet-free?utm_source=sheetfix-local&utm_medium=footer_cta&utm_campaign=secondary_free&utm_content=en'
+    );
+    assert.equal(storeHomeHref('ko').startsWith('https://jinkim6.gumroad.com/?'), true);
   });
 });

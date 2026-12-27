@@ -581,9 +581,14 @@ th {
   letter-spacing: 0.04em;
 }
 
+.kit-cta h2,
 .kit-cta h3 {
   margin: 0 0 6px;
   font-size: 15px;
+}
+
+#result-cta {
+  margin-top: 18px;
 }
 
 .kit-cta p {
@@ -603,6 +608,7 @@ a.btn {
 .kit-cta-btn,
 .script-cta-btn,
 .kit-cta-free,
+.kit-cta-paid,
 .pack3-cta-btn,
 .bundle-cta-btn {
   flex: 0 0 auto;
@@ -765,6 +771,60 @@ a.btn {
 
 .seo-guide-list li + li {
   margin-top: 6px;
+}
+
+.editorial {
+  margin-top: 8px;
+}
+
+.editorial article {
+  margin-top: 22px;
+}
+
+.editorial h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.editorial h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.editorial p {
+  color: var(--muted);
+}
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.compare-table th,
+.compare-table td {
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.compare-table th {
+  background: var(--bg-soft);
+  color: var(--text);
+}
+
+.sitemap-index {
+  margin-top: 28px;
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+
+.sitemap-index h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
 }
 
 .guide-page .brand {
@@ -934,6 +994,7 @@ a.btn {
   .kit-cta-btn,
   .script-cta-btn,
   .kit-cta-free,
+  .kit-cta-paid,
   .pack3-cta-btn,
   .bundle-cta-btn,
   .kit-cta-actions,

@@ -161,7 +161,7 @@ export const STRINGS = {
     jumpToTool: '위 도구에서 바로 해결하기',
     footerNote: 'SheetFix Local은 WorkFlowKR, SheetFixHQ와 함께 쓰는 브라우저 전용 유틸리티입니다. 업로드, 계정, 외부 API가 없습니다',
     footerSister: '자매 도구',
-    footerStore: 'Gumroad 스토어',
+    footerStore: '무료 스타터 팩 ($0+)',
     langChanged: '언어를 한국어로 바꿨습니다',
     skipToTool: '도구로 건너뛰기',
     noNetwork: '네트워크 요청 없음',
@@ -184,7 +184,13 @@ export const STRINGS = {
     paidKitLink: '오류해결 팩 ($9.90)',
     freeStarterLink: '무료 스타터 팩 ($0+)',
     bundleLink: '올인원 번들 ($24.90)',
-    seoGuidesTitle: '오류 해결 가이드'
+    seoGuidesTitle: '오류 해결 가이드',
+    resultCtaTitle: '결과를 받은 뒤 다음 단계',
+    resultCtaBody: '도구 결과를 확인했다면, 같은 오류를 다시 만나지 않도록 유료 오류해결 팩 하나와 무료 $0+ 스타터만 고르면 됩니다',
+    primaryPaidCta: '오류해결 팩 받기 ($9.90)',
+    secondaryFreeCta: '무료 스타터 팩 받기 ($0+)',
+    sitemapIndexTitle: '전체 오류 해결 가이드 목록',
+    sitemapIndexLead: '홈에서 바로 열 수 있는 한국어·영어 가이드입니다. 각 링크는 사이트맵에 있는 실제 페이지로 연결됩니다'
   },
   en: {
     htmlLang: 'en',
@@ -348,7 +354,7 @@ export const STRINGS = {
     jumpToTool: 'Try this in the tool above',
     footerNote: 'SheetFix Local is a browser-only utility meant to sit alongside WorkFlowKR and SheetFixHQ. No uploads, accounts, or external APIs',
     footerSister: 'Sister tools',
-    footerStore: 'Gumroad store',
+    footerStore: 'Free starter pack ($0+)',
     langChanged: 'Language switched to English',
     skipToTool: 'Skip to tool',
     noNetwork: 'No network requests',
@@ -371,7 +377,13 @@ export const STRINGS = {
     paidKitLink: 'Error Fix Kit ($12)',
     freeStarterLink: 'Free starter pack ($0+)',
     bundleLink: 'All-in-One Bundle ($29)',
-    seoGuidesTitle: 'Guides'
+    seoGuidesTitle: 'Guides',
+    resultCtaTitle: 'Next step after this result',
+    resultCtaBody: 'After you review the tool output, pick one paid Fix Kit and the free $0+ starter',
+    primaryPaidCta: 'Get the Full Fix Kit ($12)',
+    secondaryFreeCta: 'Get the free starter pack ($0+)',
+    sitemapIndexTitle: 'All troubleshooting guides',
+    sitemapIndexLead: 'Korean and English guides you can open from the home page. Each link points at a real sitemap URL'
   }
 };
 

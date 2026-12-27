@@ -18,7 +18,7 @@ import {
   getSettlementTask,
   getSettlementTasks
 } from './lib/settlement.js';
-import { storeHomeHref, storeHref } from './lib/store.js';
+import { storeHref } from './lib/store.js';
 import { GARBLED_KOREAN_CSV_CP949, getCleanerSample, getConverterSample } from './lib/samples.js';
 
 const MAX_BYTES = 20 * 1024 * 1024;
@@ -92,9 +92,6 @@ function applyI18n() {
     const campaign = node.getAttribute('data-utm-campaign');
     node.setAttribute('href', storeHref(productId, state.lang, medium, campaign));
   });
-  document.querySelectorAll('[data-store-home]').forEach((node) => {
-    node.setAttribute('href', storeHomeHref(state.lang, node.getAttribute('data-utm-medium') || 'footer_cta', node.getAttribute('data-utm-campaign') || 'store_home'));
-  });
 
   $('lang-toggle').setAttribute('aria-label', dict.langSwitchAria);
   const skip = document.querySelector('.skip');
@@ -105,6 +102,10 @@ function applyI18n() {
   $('faq-en').classList.toggle('hidden', state.lang !== 'en');
   $('seo-guides-ko').classList.toggle('hidden', state.lang !== 'ko');
   $('seo-guides-en').classList.toggle('hidden', state.lang !== 'en');
+  const editorialKo = $('editorial-ko');
+  const editorialEn = $('editorial-en');
+  if (editorialKo) editorialKo.classList.toggle('hidden', state.lang !== 'ko');
+  if (editorialEn) editorialEn.classList.toggle('hidden', state.lang !== 'en');
 
   fillEncodingSelect();
   fillFormulaPresets();
