@@ -43,7 +43,9 @@
       <style>
         #guide-en.hidden,
         #faq-en.hidden,
-        #seo-guides-en.hidden { display: block !important; }
+        #seo-guides-en.hidden,
+        #editorial-en.hidden,
+        #sitemap-index-en.hidden { display: block !important; }
       </style>
     </noscript>
     <script type="application/ld+json">
@@ -163,6 +165,42 @@
               },
               {
                 "@type": "Question",
+                "name": "CP949 CSV를 Excel에서 열면 한글이 깨지는 실제 과정은 무엇인가요",
+                "inLanguage": "ko",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "거래처가 보낸 CP949 CSV를 Excel에서 더블클릭하면 김하늘 같은 이름이 源€?섎뒛처럼 보입니다. 파일에 UTF-8 BOM이 없고 Excel이 시스템 코드 페이지로 읽기 때문입니다. SheetFix Local에서 원본 인코딩을 EUC-KR / CP949로 확인한 뒤 Excel용 UTF-8 BOM CSV로 저장하면 Excel이 UTF-8로 다시 읽습니다"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "같아 보이는 조회 키가 #N/A가 되는 실제 이유는 무엇인가요",
+                "inLanguage": "ko",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "직원 시트와 조회 키에 모두 김하늘이 보여도 키 끝에 CHAR(160) NBSP가 있으면 VLOOKUP은 #N/A를 반환합니다. TRIM만으로는 NBSP가 남습니다. SheetFix Local 수식 진단기는 TRIM과 SUBSTITUTE로 NBSP를 지운 INDEX MATCH 수식을 만들어 줍니다"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "QUERY에서 Col1을 쓰면 왜 실패하나요",
+                "inLanguage": "ko",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "시트 범위 QUERY는 Col1 대신 A, B, C 열 문자를 써야 합니다. 문자열은 작은따옴표로 감싸고 날짜는 date YYYY-MM-DD 형식을 씁니다. select Col1 where Col2 = 영업 같은 식은 열 문자와 따옴표를 고친 뒤에야 실행됩니다"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "온라인 변환기와 100% 브라우저 로컬 처리는 어떻게 다른가요",
+                "inLanguage": "ko",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "온라인 변환기는 파일을 서버로 보냅니다. SheetFix Local은 FileReader, TextDecoder, Blob만 쓰고 Content-Security-Policy의 connect-src none으로 네트워크 요청을 막습니다. 계정 로그인과 쿠키가 없고, 탭을 닫으면 이 페이지의 데이터도 사라집니다"
+                }
+              },
+              {
+                "@type": "Question",
                 "name": "Why does Excel garble UTF-8 CSV files",
                 "inLanguage": "en",
                 "acceptedAnswer": {
@@ -240,6 +278,42 @@
                 "acceptedAnswer": {
                   "@type": "Answer",
                   "text": "The Settlement and Budget Formula Generator reads only the sheet name, column ranges, fee rate, and tax rate you type, then builds SUMIFS, IFERROR, INDEX MATCH, ROUND, and EOMONTH formulas in this tab. It never uploads transactions or files, and there is no external API or account login"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What actually happens when Excel opens a CP949 CSV",
+                "inLanguage": "en",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "If a vendor CSV saved as CP949 is opened by double-clicking in Excel, names such as Kim Ha-neul can turn into mojibake because the file has no UTF-8 BOM and Excel guesses the system code page. Open the file in SheetFix Local, confirm EUC-KR / CP949, then download Excel-safe UTF-8 BOM CSV so Excel reads UTF-8"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why can a lookup key that looks identical still return #N/A",
+                "inLanguage": "en",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "The employee sheet and the lookup key can both show the same name and still fail when CHAR(160) NBSP sits at the end of the key. TRIM leaves NBSP in place. SheetFix Local Formula Fixer builds an INDEX MATCH formula that removes NBSP with TRIM and SUBSTITUTE"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why does QUERY fail when the formula uses Col1",
+                "inLanguage": "en",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "QUERY on a sheet range needs column letters A, B, and C rather than Col1. Strings need single quotes and dates need the date YYYY-MM-DD literal. A statement such as select Col1 where Col2 = Sales runs only after the column letters and quotes are corrected"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How is 100% browser-local processing different from an online converter",
+                "inLanguage": "en",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "An online converter uploads the file to a server. SheetFix Local uses only FileReader, TextDecoder, and Blob, and Content-Security-Policy connect-src none blocks network requests. There is no account login or cookie, and closing the tab discards the data on this page"
                 }
               }
             ]
@@ -329,17 +403,6 @@
             <pre class="raw" id="encoding-raw"></pre>
           </div>
         </div>
-        <aside class="kit-cta kit-cta-result" id="kit-cta-encoding" aria-labelledby="kit-cta-encoding-title">
-          <div class="kit-cta-copy">
-            <h3 id="kit-cta-encoding-title" data-i18n="storeFreeTitle">무료 스타터 팩 ($0+)</h3>
-            <p data-i18n="encodingCtaBody">복구된 파일을 받았습니다. 다음에 CSV를 열 때 또 깨지지 않게 하려면, 무료 #N/A·오류 진단 치트시트로 가져오기 점검을 이어가세요.</p>
-          </div>
-          <div class="kit-cta-actions">
-            <a class="btn btn-primary kit-cta-primary kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=encoding_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="free" data-utm-medium="result_cta" data-utm-campaign="encoding_free" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
-            <a class="kit-cta-link kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=encoding_paid&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="formula" data-utm-medium="result_cta" data-utm-campaign="encoding_paid" data-i18n="paidKitLink">오류해결 팩 ($9.90)</a>
-            <a class="kit-cta-subtle bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=encoding_bundle&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="bundle" data-utm-medium="result_cta" data-utm-campaign="encoding_bundle" data-i18n="bundleLink">올인원 번들 ($24.90)</a>
-          </div>
-        </aside>
       </section>
 
       <section class="panel" id="panel-cleaner" role="tabpanel" aria-labelledby="tab-cleaner">
@@ -386,17 +449,6 @@
         <h3 data-i18n="cleanedPreview">정리된 표</h3>
         <div class="table-wrap" id="cleaner-table"></div>
         <p class="error hidden" id="cleaner-error"></p>
-        <aside class="kit-cta kit-cta-result" id="kit-cta-cleaner" aria-labelledby="kit-cta-cleaner-title">
-          <div class="kit-cta-copy">
-            <h3 id="kit-cta-cleaner-title" data-i18n="storeFreeTitle">무료 스타터 팩 ($0+)</h3>
-            <p data-i18n="cleanerCtaBody">중복·빈 줄 정리가 끝났습니다. 정리한 시트에서 자주 나는 #N/A·수식 오류는 무료 치트시트로 바로 확인할 수 있습니다.</p>
-          </div>
-          <div class="kit-cta-actions">
-            <a class="btn btn-primary kit-cta-primary kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=cleaner_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="free" data-utm-medium="result_cta" data-utm-campaign="cleaner_free" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
-            <a class="kit-cta-link kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=cleaner_paid&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="formula" data-utm-medium="result_cta" data-utm-campaign="cleaner_paid" data-i18n="paidKitLink">오류해결 팩 ($9.90)</a>
-            <a class="kit-cta-subtle bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=cleaner_bundle&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="bundle" data-utm-medium="result_cta" data-utm-campaign="cleaner_bundle" data-i18n="bundleLink">올인원 번들 ($24.90)</a>
-          </div>
-        </aside>
       </section>
 
       <section class="panel" id="panel-converter" role="tabpanel" aria-labelledby="tab-converter">
@@ -456,17 +508,6 @@
         </div>
         <p class="error hidden" id="converter-error"></p>
         <div class="table-wrap" id="converter-table" style="margin-top:12px"></div>
-        <aside class="kit-cta kit-cta-result" id="kit-cta-converter" aria-labelledby="kit-cta-converter-title">
-          <div class="kit-cta-copy">
-            <h3 id="kit-cta-converter-title" data-i18n="storeFreeTitle">무료 스타터 팩 ($0+)</h3>
-            <p data-i18n="convertCtaBody">변환이 끝났습니다. 변환한 데이터를 시트에 붙인 뒤 생기는 오류는 무료 #N/A 진단 치트시트로 점검해 보세요.</p>
-          </div>
-          <div class="kit-cta-actions">
-            <a class="btn btn-primary kit-cta-primary kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=convert_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="free" data-utm-medium="result_cta" data-utm-campaign="convert_free" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
-            <a class="kit-cta-link kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=convert_paid&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="formula" data-utm-medium="result_cta" data-utm-campaign="convert_paid" data-i18n="paidKitLink">오류해결 팩 ($9.90)</a>
-            <a class="kit-cta-subtle bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=convert_bundle&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="bundle" data-utm-medium="result_cta" data-utm-campaign="convert_bundle" data-i18n="bundleLink">올인원 번들 ($24.90)</a>
-          </div>
-        </aside>
       </section>
 
       <section class="panel" id="panel-formula" role="tabpanel" aria-labelledby="tab-formula">
@@ -510,17 +551,6 @@
           <ol class="steps" id="formula-checklist"></ol>
         </div>
         <p class="empty" id="formula-empty" data-i18n="emptyFormula">수식을 붙여 넣거나 예시를 불러오면 원인과 수정안이 나타납니다</p>
-        <aside class="kit-cta kit-cta-result" id="kit-cta-formula" aria-labelledby="kit-cta-formula-title">
-          <div class="kit-cta-copy">
-            <h3 id="kit-cta-formula-title" data-i18n="storeFreeTitle">무료 스타터 팩 ($0+)</h3>
-            <p data-i18n="formulaCtaBody">오류 원인을 확인했습니다. 같은 유형의 오류를 다시 만나면 무료 치트시트로 원인을 빠르게 찾고, 자주 반복되면 6탭 오류해결 팩($9.90)을 참고하세요.</p>
-          </div>
-          <div class="kit-cta-actions">
-            <a class="btn btn-primary kit-cta-primary kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=formula_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="free" data-utm-medium="result_cta" data-utm-campaign="formula_free" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
-            <a class="kit-cta-link kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=formula_paid&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="formula" data-utm-medium="result_cta" data-utm-campaign="formula_paid" data-i18n="paidKitLink">오류해결 팩 ($9.90)</a>
-            <a class="kit-cta-subtle bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=formula_bundle&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="bundle" data-utm-medium="result_cta" data-utm-campaign="formula_bundle" data-i18n="bundleLink">올인원 번들 ($24.90)</a>
-          </div>
-        </aside>
       </section>
 
       <section class="panel" id="panel-apps-script" role="tabpanel" aria-labelledby="tab-apps-script">
@@ -585,17 +615,6 @@
         </div>
         <h3 data-i18n="setupChecklist">Apps Script 설정 순서</h3>
         <ol class="steps" id="apps-script-checklist"></ol>
-        <aside class="kit-cta kit-cta-result" id="kit-cta-apps-script" aria-labelledby="kit-cta-apps-script-title">
-          <div class="kit-cta-copy">
-            <h3 id="kit-cta-apps-script-title" data-i18n="storeFreeTitle">무료 스타터 팩 ($0+)</h3>
-            <p data-i18n="scriptCtaBody">코드가 준비됐습니다. 먼저 무료 스타터 팩($0+)을 받은 뒤, 필요하면 완성 코드 10종 팩을 확인하세요.</p>
-          </div>
-          <div class="kit-cta-actions">
-            <a class="btn btn-primary kit-cta-primary kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=script_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="free" data-utm-medium="result_cta" data-utm-campaign="script_free" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
-            <a class="kit-cta-link script-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-apps-script-automation-pack?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=script_paid&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="script" data-utm-medium="result_cta" data-utm-campaign="script_paid" data-i18n="scriptKitCta">완성 코드 10종 받기 ($11.90)</a>
-            <a class="kit-cta-subtle bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=script_bundle&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="bundle" data-utm-medium="result_cta" data-utm-campaign="script_bundle" data-i18n="bundleLink">올인원 번들 ($24.90)</a>
-          </div>
-        </aside>
       </section>
 
       <section class="panel" id="panel-settlement" role="tabpanel" aria-labelledby="tab-settlement">
@@ -689,69 +708,137 @@
         </div>
         <h3 data-i18n="settlementChecklist">붙여 넣은 뒤 확인 순서</h3>
         <ol class="steps" id="settlement-checklist"></ol>
-        <aside class="kit-cta kit-cta-result" id="kit-cta-settlement" aria-labelledby="kit-cta-settlement-title">
-          <div class="kit-cta-copy">
-            <h3 id="kit-cta-settlement-title" data-i18n="storeFreeTitle">무료 스타터 팩 ($0+)</h3>
-            <p data-i18n="settlementCtaBody">정산 수식이 만들어졌습니다. 먼저 무료 스타터 팩($0+)으로 점검 항목을 받아 보세요. 시즌 옵션으로 2027 무료 연간 캘린더도 받을 수 있습니다.</p>
-          </div>
-          <div class="kit-cta-actions">
-            <a class="btn btn-primary kit-cta-primary kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=settlement_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="free" data-utm-medium="result_cta" data-utm-campaign="settlement_free" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
-            <a class="kit-cta-link calendar-cta-btn" href="https://jinkim6.gumroad.com/l/2027-kr-free-annual-calendar-sheets?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=settlement_calendar&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="calendar" data-utm-medium="result_cta" data-utm-campaign="settlement_calendar" data-i18n="calendarCta">2027 무료 연간 캘린더 ($0+)</a>
-            <a class="kit-cta-link pack3-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-ops-settlement-dashboard-pack?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=settlement_paid&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="pack3" data-utm-medium="result_cta" data-utm-campaign="settlement_paid" data-i18n="pack3Cta">Pack #3 받기 ($12.90)</a>
-            <a class="kit-cta-subtle bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=settlement_bundle&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="bundle" data-utm-medium="result_cta" data-utm-campaign="settlement_bundle" data-i18n="bundleLink">올인원 번들 ($24.90)</a>
-          </div>
-        </aside>
       </section>
       </div>
 
-      <section class="store-banner" id="store-banner" aria-labelledby="store-banner-title">
-        <h2 id="store-banner-title" data-i18n="storeTitle">무료 스타터부터 올인원 번들까지</h2>
-        <p class="lead" data-i18n="storeLead">무료 $0+ 스타터 팩, 개별 유료 키트, Pack #3, 그리고 할인이 적용된 올인원 번들을 고를 수 있습니다</p>
-        <div class="store-grid">
-          <aside class="kit-cta">
-            <div class="kit-cta-copy">
-              <p class="kit-cta-kicker" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</p>
-              <h3 data-i18n="storeFreeTitle">무료 스타터 팩 ($0+)</h3>
-              <p data-i18n="storeFreeBody">#N/A와 QUERY 점검 항목을 바로 복사할 수 있습니다</p>
-            </div>
-            <a class="btn btn-primary kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix-local&amp;utm_medium=store_banner&amp;utm_campaign=store_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="free" data-utm-medium="store_banner" data-utm-campaign="store_free" data-i18n="freeKitCta">무료 스타터 팩 받기 ($0+)</a>
-          </aside>
-          <aside class="kit-cta">
-            <div class="kit-cta-copy">
-              <p class="kit-cta-kicker" data-i18n="kitKicker">유료 디지털 키트</p>
-              <h3 data-i18n="kitTitle">WorkFlowKR 시트 오류 해결 + 업무 자동화 팩 ($9.90)</h3>
-              <p data-i18n="storePack1Body">검증된 라이브 수식 252개, 유료 애드온 없음</p>
-            </div>
-            <a class="btn kit-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix-local&amp;utm_medium=store_banner&amp;utm_campaign=store_error_fix&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="formula" data-utm-medium="store_banner" data-utm-campaign="store_error_fix" data-i18n="kitCta">전체 자동화 팩 받기 ($9.90)</a>
-          </aside>
-          <aside class="kit-cta">
-            <div class="kit-cta-copy">
-              <p class="kit-cta-kicker" data-i18n="kitKicker">유료 디지털 키트</p>
-              <h3 data-i18n="storePack2Title">Apps Script 자동화 팩 ($11.90)</h3>
-              <p data-i18n="storePack2Body">알림, 웹훅, KPI 리포트, 독촉 메일, 주간 백업 코드 10종</p>
-            </div>
-            <a class="btn script-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-apps-script-automation-pack?utm_source=sheetfix-local&amp;utm_medium=store_banner&amp;utm_campaign=store_script&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="script" data-utm-medium="store_banner" data-utm-campaign="store_script" data-i18n="scriptKitCta">완성 코드 10종 받기 ($11.90)</a>
-          </aside>
-          <aside class="kit-cta">
-            <div class="kit-cta-copy">
-              <p class="kit-cta-kicker" data-i18n="pack3Kicker">Pack #3 정산 대시보드</p>
-              <h3 data-i18n="storePack3Title">Pack #3 정산·KPI 대시보드 ($12.90)</h3>
-              <p data-i18n="storePack3Body">월별 KPI, 거래처 정산, 예산 대비 실적 6탭 워크북</p>
-            </div>
-            <a class="btn pack3-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-ops-settlement-dashboard-pack?utm_source=sheetfix-local&amp;utm_medium=store_banner&amp;utm_campaign=store_settlement&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="pack3" data-utm-medium="store_banner" data-utm-campaign="store_settlement" data-i18n="pack3Cta">Pack #3 받기 ($12.90)</a>
-          </aside>
-          <aside class="kit-cta kit-cta-bundle">
-            <div class="kit-cta-copy">
-              <p class="kit-cta-kicker" data-i18n="bundleKicker">올인원 번들</p>
-              <h3 data-i18n="storeBundleTitle">올인원 번들 ($24.90)</h3>
-              <p data-i18n="storeBundleBody">3팩을 한 번에. 개별 구매 대비 $9.80 절약</p>
-            </div>
-            <a class="btn btn-primary bundle-cta-btn" href="https://jinkim6.gumroad.com/l/workflowkr-all-in-one-bundle?utm_source=sheetfix-local&amp;utm_medium=store_banner&amp;utm_campaign=store_bundle&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="bundle" data-utm-medium="store_banner" data-utm-campaign="store_bundle" data-i18n="bundleCta">올인원 번들 받기 ($24.90)</a>
-          </aside>
+      <aside class="kit-cta kit-cta-result hidden" id="result-cta" aria-labelledby="result-cta-title" hidden>
+        <div class="kit-cta-copy">
+          <p class="kit-cta-kicker" data-i18n="kitKicker">유료 디지털 키트</p>
+          <h2 id="result-cta-title" data-i18n="resultCtaTitle">결과를 받은 뒤 다음 단계</h2>
+          <p data-i18n="resultCtaBody">도구 결과를 확인했다면, 같은 오류를 다시 만나지 않도록 유료 오류해결 팩 하나와 무료 $0+ 스타터만 고르면 됩니다</p>
         </div>
-      </section>
+        <div class="kit-cta-actions">
+          <a class="btn btn-primary kit-cta-primary kit-cta-paid" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=primary_paid&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="formula" data-utm-medium="result_cta" data-utm-campaign="primary_paid" data-i18n="primaryPaidCta">오류해결 팩 받기 ($9.90)</a>
+          <a class="btn kit-cta-free" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=secondary_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="free" data-utm-medium="result_cta" data-utm-campaign="secondary_free" data-i18n="secondaryFreeCta">무료 스타터 팩 받기 ($0+)</a>
+        </div>
+      </aside>
 
       <section class="below" id="guides">
+
+        <div class="editorial" id="editorial-ko" lang="ko">
+          <h2>실무에서 자주 막히는 CSV·#N/A·QUERY 점검</h2>
+          <p class="guide-lead">아래 사례는 도구를 쓰기 전에 원인부터 확인하려는 사람을 위한 짧은 워크스루입니다. 각 항목은 위 도구의 해당 탭에서 바로 재현할 수 있습니다</p>
+
+          <article id="walkthrough-encoding-ko">
+            <h3>실무 사례: CP949 CSV가 Excel에서 깨지는 과정</h3>
+            <p>거래처가 보낸 거래처.csv를 Excel에서 더블클릭하면 김하늘 같은 이름이 源€?섎뒛처럼 보입니다. 파일 앞부분에 UTF-8 BOM EF BB BF가 없고, 한국어 Windows Excel이 시스템 코드 페이지인 CP949로 읽기 때문입니다. UTF-8로 저장된 한글 바이트는 CP949 해석과 맞지 않습니다</p>
+            <ol class="steps">
+              <li>CSV 한글·문자 깨짐 복구 탭에서 깨진 한글 CSV 샘플을 불러오거나 실제 파일을 엽니다</li>
+              <li>감지된 인코딩이 EUC-KR / CP949인지, 표 미리보기에 김하늘과 이름이 보이는지 확인합니다</li>
+              <li>Excel용 UTF-8 BOM CSV 받기를 누른 뒤 Excel에서 데이터 가져오기로 다시 엽니다. BOM이 있으면 Excel이 UTF-8로 읽습니다</li>
+            </ol>
+            <p>관련 가이드: <a href="./guides/kr-csv-utf8-encoding-fix/">엑셀 CSV 한글 깨짐(UTF-8 BOM / EUC-KR) 무료 해결</a></p>
+          </article>
+
+          <article id="walkthrough-na-ko">
+            <h3>실무 사례: 같아 보이는 키가 #N/A가 되는 이유</h3>
+            <p>직원 시트 A열과 조회 키에 모두 김하늘이 보이는데 VLOOKUP이 #N/A를 반환하면, 키 끝에 CHAR(160) NBSP나 앞뒤 공백이 붙어 있는 경우가 많습니다. TRIM만으로는 NBSP가 남습니다. 텍스트 1042와 숫자 1042처럼 자료형이 달라도 화면에는 같아 보입니다</p>
+            <ol class="steps">
+              <li>수식·QUERY 오류 진단기 탭에서 VLOOKUP NBSP 예시를 누르거나 깨진 수식을 붙여 넣습니다</li>
+              <li>원인 목록에 CHAR(160) 또는 공백이 있는지 확인합니다</li>
+              <li>TRIM(SUBSTITUTE(...,CHAR(160),""))를 적용한 INDEX MATCH 수식을 복사해 시트에 붙여 넣습니다</li>
+            </ol>
+            <p>관련 가이드: <a href="./guides/kr-sheets-na-error/">구글시트·엑셀 #N/A VLOOKUP 오류 10초 해결 가이드</a></p>
+          </article>
+
+          <article id="walkthrough-query-ko">
+            <h3>실무 사례: QUERY에서 Col1을 쓰면 실패하는 이유</h3>
+            <p>시트 범위에 =QUERY(A1:C20,"select Col1 where Col2 = 영업")를 넣으면 구문 오류가 납니다. Google Sheets QUERY는 시트 범위에서 Col1 대신 A, B, C 열 문자를 쓰고, 문자열은 작은따옴표로 감싸야 합니다. 날짜 비교는 date 'YYYY-MM-DD' 형식이 필요합니다</p>
+            <ol class="steps">
+              <li>수식·QUERY 오류 진단기 탭에서 QUERY Col1 예시를 불러옵니다</li>
+              <li>고친 수식에 WHERE A = '영업'처럼 열 문자와 작은따옴표가 들어갔는지 확인합니다</li>
+              <li>수식을 복사해 Google Sheets에 붙여 넣고 확인 순서대로 결과를 점검합니다</li>
+            </ol>
+            <p>관련 가이드: <a href="./guides/kr-sheets-query-error/">구글시트 QUERY 함수 구문 오류 해결 가이드</a></p>
+          </article>
+
+          <article id="local-compare-ko">
+            <h3>온라인 변환기와 100% 브라우저 로컬 처리 비교</h3>
+            <p>급여, CRM, 고객 명단 CSV는 이름, 연락처, 계좌, 내부 코드가 들어 있을 수 있습니다. 처리 위치가 어디인지에 따라 파일이 기기 밖으로 나가는지가 달라집니다</p>
+            <div class="table-wrap">
+              <table class="compare-table">
+                <thead>
+                  <tr><th>항목</th><th>온라인 변환기</th><th>SheetFix Local</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>파일 위치</td><td>서버로 업로드</td><td>이 브라우저 탭 안에서만 읽음</td></tr>
+                  <tr><td>네트워크</td><td>변환 요청이 외부로 나감</td><td>CSP connect-src none, 네트워크 요청 없음</td></tr>
+                  <tr><td>계정·쿠키</td><td>로그인이나 추적 쿠키가 있을 수 있음</td><td>계정, 쿠키, 트래커 없음</td></tr>
+                  <tr><td>처리 API</td><td>원격 서버</td><td>FileReader, TextDecoder, Blob</td></tr>
+                  <tr><td>탭을 닫은 뒤</td><td>서버에 사본이 남을 수 있음</td><td>이 페이지의 데이터도 함께 사라짐</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+
+        <div class="editorial hidden" id="editorial-en" lang="en">
+          <h2>CSV, #N/A, and QUERY walkthroughs from real sheets</h2>
+          <p class="guide-lead">These short walkthroughs show the cause first, then the matching SheetFix Local tab. Each case can be reproduced with the sample data above</p>
+
+          <article id="walkthrough-encoding-en">
+            <h3>Walkthrough: CP949 CSV garbled after Excel opens it</h3>
+            <p>A vendor file named vendors.csv can look fine in a text editor and still turn Hangul names into mojibake after Excel opens it by double-click. The file has no UTF-8 BOM bytes EF BB BF, so Excel on Korean Windows reads it as CP949. UTF-8 Hangul bytes do not match that code page</p>
+            <ol class="steps">
+              <li>Open the garbled CSV in the Fix Garbled CSV tab, or load the sample file</li>
+              <li>Confirm the detected encoding is EUC-KR / CP949 and that Hangul names appear in the table preview</li>
+              <li>Download Excel-safe UTF-8 BOM CSV, then reopen it in Excel through Data import. The BOM tells Excel to read UTF-8</li>
+            </ol>
+            <p>Related guide: <a href="./guides/excel-csv-utf8-garbled-fix/">Fix Garbled UTF-8 Characters in Excel CSV Files</a></p>
+          </article>
+
+          <article id="walkthrough-na-en">
+            <h3>Walkthrough: identical-looking keys that still return #N/A</h3>
+            <p>The employee sheet and the lookup key can both display the same name while VLOOKUP still returns #N/A. CHAR(160) NBSP or a trailing space on the key is a common cause. TRIM leaves NBSP in place. A text 1042 and a numeric 1042 also look identical on screen</p>
+            <ol class="steps">
+              <li>Open the Formula &amp; QUERY Fixer tab and load the VLOOKUP NBSP example, or paste the broken formula</li>
+              <li>Check the cause list for CHAR(160) or hidden spaces</li>
+              <li>Copy the INDEX MATCH formula that applies TRIM(SUBSTITUTE(...,CHAR(160),"")) and paste it into the sheet</li>
+            </ol>
+            <p>Related guide: <a href="./guides/google-sheets-na-error-fix/">Fix #N/A Error in Google Sheets VLOOKUP &amp; XLOOKUP</a></p>
+          </article>
+
+          <article id="walkthrough-query-en">
+            <h3>Walkthrough: QUERY fails when the formula uses Col1</h3>
+            <p>Pasting =QUERY(A1:C20,"select Col1 where Col2 = Sales") on a sheet range raises a parse error. QUERY on a sheet range uses column letters A, B, and C rather than Col1, and string filters need single quotes. Date comparisons need the date 'YYYY-MM-DD' literal</p>
+            <ol class="steps">
+              <li>Open the Formula &amp; QUERY Fixer tab and load the QUERY Col1 example</li>
+              <li>Confirm the fixed formula uses a column letter and single quotes, such as WHERE A = 'Sales'</li>
+              <li>Copy the formula into Google Sheets and follow the verification checklist</li>
+            </ol>
+            <p>Related guide: <a href="./guides/google-sheets-query-parse-error/">Fix Google Sheets QUERY Formula Parse Error</a></p>
+          </article>
+
+          <article id="local-compare-en">
+            <h3>Why 100% browser-local processing differs from an online converter</h3>
+            <p>Payroll, CRM, and customer CSV files can contain names, phone numbers, accounts, and internal codes. Where the file is processed decides whether it leaves the device</p>
+            <div class="table-wrap">
+              <table class="compare-table">
+                <thead>
+                  <tr><th>Item</th><th>Online converter</th><th>SheetFix Local</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>File location</td><td>Uploaded to a server</td><td>Read only in this browser tab</td></tr>
+                  <tr><td>Network</td><td>Conversion request leaves the device</td><td>CSP connect-src none, no network requests</td></tr>
+                  <tr><td>Account and cookies</td><td>Login or tracking cookies may be present</td><td>No account, cookies, or trackers</td></tr>
+                  <tr><td>Processing APIs</td><td>Remote server</td><td>FileReader, TextDecoder, Blob</td></tr>
+                  <tr><td>After the tab closes</td><td>A server copy may remain</td><td>Data on this page is discarded</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+
         <div class="guide" id="guide-ko" lang="ko">
           <h2>CSV와 수식 문제 해결 가이드</h2>
           <p class="guide-lead">Excel과 시트에서 자주 깨지는 CSV와 수식 문제를 원인부터 정리했습니다. 각 항목의 버튼은 위 도구의 해당 탭으로 이동합니다</p>
@@ -996,6 +1083,22 @@
             <summary>정산·예산 수식 생성기는 시트 데이터를 서버로 보내나요</summary>
             <p>정산·예산 수식 생성기는 시트 이름, 열 범위, 수수료율, 세율만 이 탭 안에서 읽어 SUMIFS, IFERROR, INDEX MATCH, ROUND, EOMONTH 수식을 만듭니다. 거래 금액이나 파일을 업로드하지 않으며 외부 API와 계정 로그인이 없습니다</p>
           </details>
+          <details>
+            <summary>CP949 CSV를 Excel에서 열면 한글이 깨지는 실제 과정은 무엇인가요</summary>
+            <p>거래처가 보낸 CP949 CSV를 Excel에서 더블클릭하면 김하늘 같은 이름이 源€?섎뒛처럼 보입니다. 파일에 UTF-8 BOM이 없고 Excel이 시스템 코드 페이지로 읽기 때문입니다. SheetFix Local에서 원본 인코딩을 EUC-KR / CP949로 확인한 뒤 Excel용 UTF-8 BOM CSV로 저장하면 Excel이 UTF-8로 다시 읽습니다</p>
+          </details>
+          <details>
+            <summary>같아 보이는 조회 키가 #N/A가 되는 실제 이유는 무엇인가요</summary>
+            <p>직원 시트와 조회 키에 모두 김하늘이 보여도 키 끝에 CHAR(160) NBSP가 있으면 VLOOKUP은 #N/A를 반환합니다. TRIM만으로는 NBSP가 남습니다. SheetFix Local 수식 진단기는 TRIM과 SUBSTITUTE로 NBSP를 지운 INDEX MATCH 수식을 만들어 줍니다</p>
+          </details>
+          <details>
+            <summary>QUERY에서 Col1을 쓰면 왜 실패하나요</summary>
+            <p>시트 범위 QUERY는 Col1 대신 A, B, C 열 문자를 써야 합니다. 문자열은 작은따옴표로 감싸고 날짜는 date YYYY-MM-DD 형식을 씁니다. select Col1 where Col2 = 영업 같은 식은 열 문자와 따옴표를 고친 뒤에야 실행됩니다</p>
+          </details>
+          <details>
+            <summary>온라인 변환기와 100% 브라우저 로컬 처리는 어떻게 다른가요</summary>
+            <p>온라인 변환기는 파일을 서버로 보냅니다. SheetFix Local은 FileReader, TextDecoder, Blob만 쓰고 Content-Security-Policy의 connect-src none으로 네트워크 요청을 막습니다. 계정 로그인과 쿠키가 없고, 탭을 닫으면 이 페이지의 데이터도 사라집니다</p>
+          </details>
         </div>
         <div class="faq hidden" id="faq-en" lang="en">
           <h2>FAQ</h2>
@@ -1038,6 +1141,22 @@
           <details>
             <summary>Does the settlement formula generator upload sheet data</summary>
             <p>The Settlement and Budget Formula Generator reads only the sheet name, column ranges, fee rate, and tax rate you type, then builds SUMIFS, IFERROR, INDEX MATCH, ROUND, and EOMONTH formulas in this tab. It never uploads transactions or files, and there is no external API or account login</p>
+          </details>
+          <details>
+            <summary>What actually happens when Excel opens a CP949 CSV</summary>
+            <p>If a vendor CSV saved as CP949 is opened by double-clicking in Excel, names such as Kim Ha-neul can turn into mojibake because the file has no UTF-8 BOM and Excel guesses the system code page. Open the file in SheetFix Local, confirm EUC-KR / CP949, then download Excel-safe UTF-8 BOM CSV so Excel reads UTF-8</p>
+          </details>
+          <details>
+            <summary>Why can a lookup key that looks identical still return #N/A</summary>
+            <p>The employee sheet and the lookup key can both show the same name and still fail when CHAR(160) NBSP sits at the end of the key. TRIM leaves NBSP in place. SheetFix Local Formula Fixer builds an INDEX MATCH formula that removes NBSP with TRIM and SUBSTITUTE</p>
+          </details>
+          <details>
+            <summary>Why does QUERY fail when the formula uses Col1</summary>
+            <p>QUERY on a sheet range needs column letters A, B, and C rather than Col1. Strings need single quotes and dates need the date YYYY-MM-DD literal. A statement such as select Col1 where Col2 = Sales runs only after the column letters and quotes are corrected</p>
+          </details>
+          <details>
+            <summary>How is 100% browser-local processing different from an online converter</summary>
+            <p>An online converter uploads the file to a server. SheetFix Local uses only FileReader, TextDecoder, and Blob, and Content-Security-Policy connect-src none blocks network requests. There is no account login or cookie, and closing the tab discards the data on this page</p>
           </details>
         </div>
 
@@ -1089,6 +1208,45 @@
             <li><a href="./guides/google-sheets-apps-script-email-alert/">Free Google Sheets Apps Script Email &amp; Slack Alerts</a></li>
           </ul>
         </details>
+
+        <nav class="sitemap-index" id="sitemap-index" aria-label="Sitemap guides">
+          <div id="sitemap-index-ko" lang="ko">
+            <h2 data-i18n="sitemapIndexTitle">오류 해결 가이드 목록</h2>
+            <p class="guide-lead" data-i18n="sitemapIndexLead">홈에서 바로 열 수 있는 한국어 가이드입니다. 각 링크는 사이트맵에 있는 실제 페이지로 연결됩니다</p>
+            <ul class="seo-guide-list">
+              <li><a href="./guides/kr-sheets-na-error/">구글시트·엑셀 #N/A VLOOKUP 오류 10초 해결 가이드</a></li>
+              <li><a href="./guides/google-sheets-xlookup-guide-kr/">XLOOKUP과 VLOOKUP 차이와 #N/A 이전 가이드</a></li>
+              <li><a href="./guides/kr-sheets-query-error/">구글시트 QUERY 함수 구문 오류 해결 가이드</a></li>
+              <li><a href="./guides/kr-sheets-value-ref-error/">구글시트 #VALUE!·#REF!·#DIV/0! 오류 해결 가이드</a></li>
+              <li><a href="./guides/google-sheets-ref-error-fix-kr/">구글시트 #REF! 오류 원인과 해결 가이드</a></li>
+              <li><a href="./guides/google-sheets-value-error-fix-kr/">구글시트 #VALUE! 계산 오류 해결 가이드</a></li>
+              <li><a href="./guides/google-sheets-name-error-fix-kr/">구글시트·엑셀 #NAME? 함수 이름 오류 해결 가이드</a></li>
+              <li><a href="./guides/google-sheets-div0-error-fix-kr/">구글시트 #DIV/0! 나누기 오류 해결 가이드</a></li>
+              <li><a href="./guides/google-sheets-importrange-error-fix-kr/">구글시트 IMPORTRANGE 오류·권한·새로고침 해결 가이드</a></li>
+              <li><a href="./guides/kr-csv-utf8-encoding-fix/">엑셀 CSV 한글 깨짐(UTF-8 BOM / EUC-KR) 무료 해결</a></li>
+              <li><a href="./guides/kr-csv-duplicate-cleaner/">CSV 중복 행·빈 줄 서버 업로드 없이 로컬 정리</a></li>
+              <li><a href="./guides/kr-apps-script-auto-email/">구독료 0원 구글시트 Apps Script 이메일·웹훅 자동화</a></li>
+            </ul>
+          </div>
+          <div id="sitemap-index-en" class="hidden" lang="en" hidden>
+            <h2>Troubleshooting guides</h2>
+            <p class="guide-lead">English guides you can open from the home page. Each link points at a real sitemap URL</p>
+            <ul class="seo-guide-list">
+              <li><a href="./guides/google-sheets-na-error-fix/">Fix #N/A Error in Google Sheets VLOOKUP &amp; XLOOKUP</a></li>
+              <li><a href="./guides/google-sheets-xlookup-guide/">XLOOKUP vs VLOOKUP and How to Fix #N/A After Migration</a></li>
+              <li><a href="./guides/google-sheets-query-parse-error/">Fix Google Sheets QUERY Formula Parse Error</a></li>
+              <li><a href="./guides/google-sheets-value-ref-error-fix/">Fix #VALUE!, #REF!, and #DIV/0! Errors in Sheets</a></li>
+              <li><a href="./guides/google-sheets-ref-error-fix/">Fix #REF! Error in Google Sheets Formulas</a></li>
+              <li><a href="./guides/google-sheets-value-error-fix/">Fix #VALUE! Error in Google Sheets Math Formulas</a></li>
+              <li><a href="./guides/google-sheets-name-error-fix/">Fix #NAME? Error in Google Sheets and Excel</a></li>
+              <li><a href="./guides/google-sheets-div0-error-fix/">Fix #DIV/0! Error in Google Sheets Averages and Rates</a></li>
+              <li><a href="./guides/google-sheets-importrange-error-fix/">Fix IMPORTRANGE Errors, Permissions, and Refresh in Sheets</a></li>
+              <li><a href="./guides/excel-csv-utf8-garbled-fix/">Fix Garbled UTF-8 Characters in Excel CSV Files</a></li>
+              <li><a href="./guides/google-sheets-remove-duplicates-csv/">Clean Duplicate Rows &amp; Blank Lines in CSV Locally</a></li>
+              <li><a href="./guides/google-sheets-apps-script-email-alert/">Free Google Sheets Apps Script Email &amp; Slack Alerts</a></li>
+            </ul>
+          </div>
+        </nav>
       </section>
     </main>
 
@@ -1102,7 +1260,7 @@
           <a class="footer-sister" href="https://jinkimshcn.github.io/pdf-local/?utm_source=sheetfix-local&amp;utm_medium=sister_cta&amp;utm_campaign=footer" target="_blank" rel="noopener noreferrer">PDF Local</a>
           <a class="footer-sister" href="https://jinkimshcn.github.io/qr-local/?utm_source=sheetfix-local&amp;utm_medium=sister_cta&amp;utm_campaign=footer" target="_blank" rel="noopener noreferrer">QRLocal</a>
           <a class="footer-sister" href="https://jinkimshcn.github.io/kbeauty-local/?utm_source=sheetfix-local&amp;utm_medium=sister_cta&amp;utm_campaign=footer" target="_blank" rel="noopener noreferrer">K-Beauty Local</a>
-          <a class="footer-store" href="https://jinkim6.gumroad.com/?utm_source=sheetfix-local&amp;utm_medium=footer_cta&amp;utm_campaign=store_home&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-store-home data-utm-medium="footer_cta" data-utm-campaign="store_home" data-i18n="footerStore">Gumroad 스토어</a>
+          <a class="footer-store" href="https://jinkim6.gumroad.com/l/workflowkr-na-cheatsheet-free?utm_source=sheetfix-local&amp;utm_medium=footer_cta&amp;utm_campaign=secondary_free&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="free" data-utm-medium="footer_cta" data-utm-campaign="secondary_free" data-i18n="footerStore">무료 스타터 팩 ($0+)</a>
         </div>
       </div>
     </footer>

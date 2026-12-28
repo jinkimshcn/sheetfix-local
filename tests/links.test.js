@@ -78,6 +78,13 @@ describe('sitemap and internal links', () => {
     }
     assert.equal((homepage.match(/id="seo-guides-ko"[\s\S]*?<\/details>/)[0].match(/href="\.\/guides\//g) || []).length, 12);
     assert.equal((homepage.match(/id="seo-guides-en"[\s\S]*?<\/details>/)[0].match(/href="\.\/guides\//g) || []).length, 12);
+    const sitemapIndex = homepage.match(/id="sitemap-index"[\s\S]*?<\/nav>/)[0];
+    assert.equal((sitemapIndex.match(/href="\.\/guides\//g) || []).length, 24);
+    assert.equal((homepage.match(/id="sitemap-index-ko"[\s\S]*?<\/div>/)[0].match(/href="\.\/guides\//g) || []).length, 12);
+    assert.equal((homepage.match(/id="sitemap-index-en"[\s\S]*?<\/div>/)[0].match(/href="\.\/guides\//g) || []).length, 12);
+    for (const guide of GUIDES) {
+      assert.equal(sitemapIndex.includes(`href="./guides/${guide.slug}/"`), true, `sitemap index missing ${guide.slug}`);
+    }
   });
 
   it('has zero broken internal links across the homepage and guide pages', () => {

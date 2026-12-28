@@ -9,7 +9,8 @@
     "build": "node scripts/generate-guides.mjs && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "test": "node scripts/generate-guides.mjs && node --test tests/*.test.js",
-    "test:browser": "node scripts/browser-check.mjs"
+    "test:browser": "node scripts/browser-check.mjs",
+    "test:cro": "node scripts/cro-gsc-check.mjs"
   },
   "devDependencies": {
     "playwright": "^1.66.1",

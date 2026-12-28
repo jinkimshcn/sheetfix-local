@@ -1,7 +1,5 @@
 export const UTM_SOURCE = 'sheetfix-local';
 
-export const STORE_HOME = 'https://jinkim6.gumroad.com/';
-
 export const SISTER_TOOLS = Object.freeze([
   { href: 'https://jinkimshcn.github.io/devclean-local/', name: 'DevClean Local' },
   { href: 'https://jinkimshcn.github.io/imgclean-local/', name: 'ImgClean Local' },
@@ -142,12 +140,19 @@ export function storeHref(productId, lang, medium, campaign) {
   });
 }
 
-export function storeHomeHref(lang, medium = 'footer_cta', campaign = 'store_home') {
-  return withUtm(STORE_HOME, {
-    medium,
-    campaign,
-    content: utmLang(lang)
-  });
+export const HOME_CTA = Object.freeze({
+  paid: Object.freeze({ productId: 'formula', medium: 'result_cta', campaign: 'primary_paid' }),
+  free: Object.freeze({ productId: 'free', medium: 'result_cta', campaign: 'secondary_free' }),
+  footer: Object.freeze({ productId: 'free', medium: 'footer_cta', campaign: 'secondary_free' })
+});
+
+export function homePaidHref(lang) {
+  return storeHref(HOME_CTA.paid.productId, lang, HOME_CTA.paid.medium, HOME_CTA.paid.campaign);
+}
+
+export function homeFreeHref(lang, medium = HOME_CTA.free.medium) {
+  const campaign = medium === HOME_CTA.footer.medium ? HOME_CTA.footer.campaign : HOME_CTA.free.campaign;
+  return storeHref(HOME_CTA.free.productId, lang, medium, campaign);
 }
 
 export function storeProduct(productId, lang) {
