@@ -36,6 +36,10 @@ describe('first screen, example action, and local-only markup', () => {
     assert.match(css, /--sticky-header:\s*79px/);
     assert.match(main, /try-example/);
     assert.match(main, /runCurrentExample/);
+    assert.match(html, /id="apps-script-actions"/);
+    assert.match(html, /id="settlement-actions"/);
+    assert.match(main, /'apps-script': 'apps-script-actions'/);
+    assert.match(main, /settlement: 'settlement-actions'/);
   });
 
   it('does not add trackers, remote fonts, or extra Gumroad links', () => {

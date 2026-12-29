@@ -175,8 +175,8 @@ const RESULT_CTA_ANCHORS = {
   cleaner: 'cleaner-output',
   converter: 'converter-output-panel',
   formula: 'formula-result',
-  'apps-script': 'apps-script-code',
-  settlement: 'settlement-formulas'
+  'apps-script': 'apps-script-actions',
+  settlement: 'settlement-actions'
 };
 
 function placeResultCta() {
