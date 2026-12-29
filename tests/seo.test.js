@@ -185,11 +185,11 @@ describe('SEO markup and bilingual guides', () => {
 
   it('adds unique below-the-fold walkthroughs and a local-processing comparison', () => {
     const required = [
-      '실무 사례: CP949 CSV가 Excel에서 깨지는 과정',
+      '실무 사례: CP949 CSV를 UTF-8로 열면 한글이 깨지는 과정',
       '실무 사례: 같아 보이는 키가 #N/A가 되는 이유',
       '실무 사례: QUERY에서 Col1을 쓰면 실패하는 이유',
       '온라인 변환기와 100% 브라우저 로컬 처리 비교',
-      'Walkthrough: CP949 CSV garbled after Excel opens it',
+      'Walkthrough: Windows-1252 CSV garbled when opened as UTF-8',
       'Walkthrough: identical-looking keys that still return #N/A',
       'Walkthrough: QUERY fails when the formula uses Col1',
       'Why 100% browser-local processing differs from an online converter',

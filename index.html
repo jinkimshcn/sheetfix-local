@@ -177,11 +177,11 @@
               },
               {
                 "@type": "Question",
-                "name": "CP949 CSV를 Excel에서 열면 한글이 깨지는 실제 과정은 무엇인가요",
+                "name": "CP949 CSV를 UTF-8로 열면 한글이 깨지는 실제 과정은 무엇인가요",
                 "inLanguage": "ko",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "거래처가 보낸 CP949 CSV를 Excel에서 더블클릭하면 김하늘 같은 이름이 源€?섎뒛처럼 보입니다. 파일에 UTF-8 BOM이 없고 Excel이 시스템 코드 페이지로 읽기 때문입니다. SheetFix Local에서 원본 인코딩을 EUC-KR / CP949로 확인한 뒤 Excel용 UTF-8 BOM CSV로 저장하면 Excel이 UTF-8로 다시 읽습니다"
+                  "text": "거래처가 CP949로 저장한 CSV를 UTF-8로 읽는 프로그램에서 열면 김하늘 같은 이름이 깨진 글자로 보입니다. 파일은 UTF-8이 아니라 EUC-KR / CP949 바이트입니다. SheetFix Local에서 원본 인코딩을 EUC-KR / CP949로 확인한 뒤 Excel용 UTF-8 BOM CSV로 저장하면 Excel이 UTF-8로 읽습니다"
                 }
               },
               {
@@ -217,7 +217,7 @@
                 "inLanguage": "en",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Excel often opens a CSV with the system ANSI code page unless the file starts with a UTF-8 BOM. On Korean Windows that page is CP949, so UTF-8 Hangul looks garbled. Elsewhere Excel may guess Windows-1252 or Shift-JIS. Open the file in SheetFix Local and download Excel-safe UTF-8 BOM CSV so Excel reads it as UTF-8"
+                  "text": "Excel often opens a CSV with the system ANSI code page unless the file starts with a UTF-8 BOM. A Windows-1252 file opened as UTF-8 turns accented letters such as é into replacement characters. Elsewhere Excel may guess Shift-JIS or another local code page. Open the file in SheetFix Local and download Excel-safe UTF-8 BOM CSV so Excel reads it as UTF-8"
                 }
               },
               {
@@ -235,7 +235,7 @@
                 "inLanguage": "en",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "European and some Korean export files use a semicolon or tab instead of a comma. If Excel expects a comma, the whole line stays in column A. The SheetFix Local converter can auto-detect or manually choose comma, semicolon, or tab. The sheet cleaner can also remove blank rows, duplicate rows, and hidden spaces or NBSP"
+                  "text": "European and some regional export files use a semicolon or tab instead of a comma. If Excel expects a comma, the whole line stays in column A. The SheetFix Local converter can auto-detect or manually choose comma, semicolon, or tab. The sheet cleaner can also remove blank rows, duplicate rows, and hidden spaces or NBSP"
                 }
               },
               {
@@ -294,11 +294,11 @@
               },
               {
                 "@type": "Question",
-                "name": "What actually happens when Excel opens a CP949 CSV",
+                "name": "What actually happens when a Windows-1252 CSV is opened as UTF-8",
                 "inLanguage": "en",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "If a vendor CSV saved as CP949 is opened by double-clicking in Excel, names such as Kim Ha-neul can turn into mojibake because the file has no UTF-8 BOM and Excel guesses the system code page. Open the file in SheetFix Local, confirm EUC-KR / CP949, then download Excel-safe UTF-8 BOM CSV so Excel reads UTF-8"
+                  "text": "If a vendor CSV saved as Windows-1252 is opened by a UTF-8 reader, names such as José Álvarez turn into replacement characters because the accented bytes are not valid UTF-8. Open the file in SheetFix Local, confirm Windows-1252, then download Excel-safe UTF-8 BOM CSV so Excel reads UTF-8"
                 }
               },
               {
@@ -396,7 +396,7 @@
           </div>
           <div class="field">
             <span class="stat-label" data-i18n="detected">감지됨</span>
-            <div class="row">
+            <div class="row encoding-meta is-empty" id="encoding-meta">
               <span class="badge" id="encoding-detected">—</span>
               <span class="badge" id="encoding-size">0 B</span>
               <span class="badge" id="encoding-dims">0 × 0</span>
@@ -735,7 +735,7 @@
         <div class="kit-cta-copy">
           <p class="kit-cta-kicker" data-i18n="kitKicker">유료 디지털 키트</p>
           <h2 id="result-cta-title" data-i18n="resultCtaTitle">결과를 받은 뒤 다음 단계</h2>
-          <p data-i18n="resultCtaBody">도구 결과를 확인했다면, 같은 오류를 다시 만나지 않도록 유료 오류해결 팩 하나와 무료 $0+ 스타터만 고르면 됩니다</p>
+          <p data-i18n="resultCtaBody">결과를 시트에 반영한 뒤에는, #N/A와 QUERY 점검 항목이 들어 있는 무료 스타터 팩($0+)이나 검증된 라이브 수식 252개가 들어 있는 오류해결 팩($9.90)을 참고할 수 있습니다</p>
         </div>
         <div class="kit-cta-actions">
           <a class="btn btn-primary kit-cta-primary kit-cta-paid" href="https://jinkim6.gumroad.com/l/workflowkr-sheets-automation-pack?utm_source=sheetfix-local&amp;utm_medium=result_cta&amp;utm_campaign=primary_paid&amp;utm_content=kr" target="_blank" rel="noopener noreferrer" data-gumroad="formula" data-utm-medium="result_cta" data-utm-campaign="primary_paid" data-i18n="primaryPaidCta">오류해결 팩 받기 ($9.90)</a>
@@ -750,10 +750,10 @@
           <p class="guide-lead">아래 사례는 도구를 쓰기 전에 원인부터 확인하려는 사람을 위한 짧은 워크스루입니다. 각 항목은 위 도구의 해당 탭에서 바로 재현할 수 있습니다</p>
 
           <article id="walkthrough-encoding-ko">
-            <h3>실무 사례: CP949 CSV가 Excel에서 깨지는 과정</h3>
-            <p>거래처가 보낸 거래처.csv를 Excel에서 더블클릭하면 김하늘 같은 이름이 源€?섎뒛처럼 보입니다. 파일 앞부분에 UTF-8 BOM EF BB BF가 없고, 한국어 Windows Excel이 시스템 코드 페이지인 CP949로 읽기 때문입니다. UTF-8로 저장된 한글 바이트는 CP949 해석과 맞지 않습니다</p>
+            <h3>실무 사례: CP949 CSV를 UTF-8로 열면 한글이 깨지는 과정</h3>
+            <p>거래처가 CP949로 저장한 거래처.csv를 UTF-8로 읽는 프로그램에서 열면 김하늘 같은 이름이 깨진 글자로 보입니다. 이 파일은 UTF-8이 아니라 EUC-KR / CP949 바이트로 저장되어 있어서 UTF-8 해석과 맞지 않습니다. 위 도구의 깨진 한글 CSV 샘플이 바로 이 파일입니다</p>
             <ol class="steps">
-              <li>CSV 한글·문자 깨짐 복구 탭에서 깨진 한글 CSV 샘플을 불러오거나 실제 파일을 엽니다</li>
+              <li>CSV 한글·문자 깨짐 복구 탭에서 예시로 바로 고쳐보기를 누르거나 실제 파일을 엽니다</li>
               <li>감지된 인코딩이 EUC-KR / CP949인지, 표 미리보기에 김하늘과 이름이 보이는지 확인합니다</li>
               <li>Excel용 UTF-8 BOM CSV 받기를 누른 뒤 Excel에서 데이터 가져오기로 다시 엽니다. BOM이 있으면 Excel이 UTF-8로 읽습니다</li>
             </ol>
@@ -804,14 +804,14 @@
 
         <div class="editorial hidden" id="editorial-en" lang="en">
           <h2>CSV, #N/A, and QUERY walkthroughs from real sheets</h2>
-          <p class="guide-lead">These short walkthroughs show the cause first, then the matching SheetFix Local tab. Each case can be reproduced with the sample data above</p>
+          <p class="guide-lead">These short walkthroughs show the cause first, then the matching SheetFix Local tab. The encoding case uses the Windows-1252 sample on the Fix Garbled CSV tab</p>
 
           <article id="walkthrough-encoding-en">
-            <h3>Walkthrough: CP949 CSV garbled after Excel opens it</h3>
-            <p>A vendor file named vendors.csv can look fine in a text editor and still turn Hangul names into mojibake after Excel opens it by double-click. The file has no UTF-8 BOM bytes EF BB BF, so Excel on Korean Windows reads it as CP949. UTF-8 Hangul bytes do not match that code page</p>
+            <h3>Walkthrough: Windows-1252 CSV garbled when opened as UTF-8</h3>
+            <p>A vendor file named vendors.csv was saved as Windows-1252. Names such as José Álvarez, Zürich, and Café order use accented letters. A UTF-8 reader cannot decode those Windows-1252 bytes, so letters such as é turn into replacement characters. Try an example on this page loads that same file</p>
             <ol class="steps">
-              <li>Open the garbled CSV in the Fix Garbled CSV tab, or load the sample file</li>
-              <li>Confirm the detected encoding is EUC-KR / CP949 and that Hangul names appear in the table preview</li>
+              <li>Open the Fix Garbled CSV tab and click Try an example, or open the vendor file</li>
+              <li>Confirm the detected encoding is Windows-1252 and that José Álvarez appears in the table preview</li>
               <li>Download Excel-safe UTF-8 BOM CSV, then reopen it in Excel through Data import. The BOM tells Excel to read UTF-8</li>
             </ol>
             <p>Related guide: <a href="./guides/excel-csv-utf8-garbled-fix/">Fix Garbled UTF-8 Characters in Excel CSV Files</a></p>
@@ -874,7 +874,7 @@
 
           <article id="guide-encoding-ko">
             <h3>Excel CSV 한글 깨짐 해결</h3>
-            <p>UTF-8 CSV를 Excel에서 열었더니 한글이 깨져 보인다면, 파일 내용보다 Excel이 인코딩을 잘못 고른 경우가 많습니다. 한국어 Windows의 Excel은 BOM이 없는 CSV를 시스템 기본 코드 페이지인 CP949로 읽는 경우가 많습니다. UTF-8 한글 바이트는 CP949와 맞지 않아 글자가 깨집니다. 다른 지역에서는 Windows-1252나 Shift-JIS로 잘못 읽어 비슷한 문제가 생깁니다. 반대로 Excel이 CP949로 저장한 CSV를 Mac이나 웹에서 UTF-8로 열어도 한글이 깨집니다</p>
+            <p>CP949로 저장된 CSV를 UTF-8로 읽는 프로그램에서 열면 한글이 깨져 보입니다. 파일 바이트가 UTF-8이 아니라 EUC-KR / CP949이기 때문입니다. 반대로 BOM이 없는 UTF-8 CSV를 Excel이 시스템 코드 페이지로 읽어도 글자가 깨질 수 있습니다. 다른 지역에서는 Windows-1252나 Shift-JIS 파일이 같은 방식으로 깨집니다</p>
             <h4>SheetFix Local로 고치는 3단계</h4>
             <ol class="steps">
               <li>위 도구의 CSV 한글·문자 깨짐 복구 탭에서 깨진 CSV를 열거나 샘플을 불러옵니다</li>
@@ -975,11 +975,11 @@
 
           <article id="guide-encoding-en">
             <h3>Fix garbled Excel CSV characters</h3>
-            <p>If Hangul or accented text looks broken after Excel opens a UTF-8 CSV, Excel usually guessed the wrong encoding. Excel on Korean Windows often reads a CSV without a BOM as CP949, the system ANSI code page. UTF-8 Hangul bytes do not match CP949, so the characters turn into mojibake. Elsewhere Excel may guess Windows-1252 or Shift-JIS and produce the same kind of damage. The reverse also happens: a CP949 CSV saved by Excel looks broken when a Mac or browser reads it as UTF-8</p>
+            <p>If accented text looks broken after a CSV is opened, the reader usually guessed the wrong encoding. A Windows-1252 file opened as UTF-8 turns letters such as é into replacement characters. Excel may also guess the system ANSI code page when a UTF-8 CSV has no BOM. Elsewhere Excel may guess Shift-JIS and produce the same kind of damage</p>
             <h4>3-step fix with SheetFix Local</h4>
             <ol class="steps">
               <li>Open the garbled CSV in the Fix Garbled CSV tab above, or load the sample file</li>
-              <li>Confirm the source encoding is EUC-KR / CP949 and that Hangul appears in the table preview. Switch to Shift-JIS, GBK, or Windows-1252 if the file came from another locale</li>
+              <li>Confirm the source encoding is Windows-1252 and that José Álvarez appears in the table preview. Switch to Shift-JIS, GBK, or EUC-KR / CP949 if the file came from another locale</li>
               <li>Click Download Excel-safe UTF-8 BOM CSV. The BOM tells Excel to read the file as UTF-8. Use Copy TSV for Sheets when you want to paste straight into Google Sheets</li>
             </ol>
             <button class="btn btn-primary jump-btn" type="button" data-jump-tab="encoding">Try this in the tool above</button>
@@ -1000,7 +1000,7 @@
 
           <article id="guide-delimiter-en">
             <h3>Fix delimiter mismatch and broken columns</h3>
-            <p>European and some Korean export files use a semicolon (;) or a tab instead of a comma. If Excel expects a comma, the whole line stays in column A. Quoted commas, escaped quotes, and line breaks inside a field can shift columns even further</p>
+            <p>European and some regional export files use a semicolon (;) or a tab instead of a comma. If Excel expects a comma, the whole line stays in column A. Quoted commas, escaped quotes, and line breaks inside a field can shift columns even further</p>
             <p>The CSV ↔ JSON converter auto-detects the delimiter and also lets you choose comma, semicolon, or tab. After the columns split correctly, the Sheet & CSV Cleaner can trim spaces and hidden NBSP, drop blank rows, and remove exact duplicate rows</p>
             <h4>How to split the columns again</h4>
             <ol class="steps">
@@ -1104,8 +1104,8 @@
             <p>정산·예산 수식 생성기는 시트 이름, 열 범위, 수수료율, 세율만 이 탭 안에서 읽어 SUMIFS, IFERROR, INDEX MATCH, ROUND, EOMONTH 수식을 만듭니다. 거래 금액이나 파일을 업로드하지 않으며 외부 API와 계정 로그인이 없습니다</p>
           </details>
           <details>
-            <summary>CP949 CSV를 Excel에서 열면 한글이 깨지는 실제 과정은 무엇인가요</summary>
-            <p>거래처가 보낸 CP949 CSV를 Excel에서 더블클릭하면 김하늘 같은 이름이 源€?섎뒛처럼 보입니다. 파일에 UTF-8 BOM이 없고 Excel이 시스템 코드 페이지로 읽기 때문입니다. SheetFix Local에서 원본 인코딩을 EUC-KR / CP949로 확인한 뒤 Excel용 UTF-8 BOM CSV로 저장하면 Excel이 UTF-8로 다시 읽습니다</p>
+            <summary>CP949 CSV를 UTF-8로 열면 한글이 깨지는 실제 과정은 무엇인가요</summary>
+            <p>거래처가 CP949로 저장한 CSV를 UTF-8로 읽는 프로그램에서 열면 김하늘 같은 이름이 깨진 글자로 보입니다. 파일은 UTF-8이 아니라 EUC-KR / CP949 바이트입니다. SheetFix Local에서 원본 인코딩을 EUC-KR / CP949로 확인한 뒤 Excel용 UTF-8 BOM CSV로 저장하면 Excel이 UTF-8로 읽습니다</p>
           </details>
           <details>
             <summary>같아 보이는 조회 키가 #N/A가 되는 실제 이유는 무엇인가요</summary>
@@ -1124,7 +1124,7 @@
           <h2>FAQ</h2>
           <details open>
             <summary>Why does Excel garble UTF-8 CSV files</summary>
-            <p>Excel often opens a CSV with the system ANSI code page unless the file starts with a UTF-8 BOM. On Korean Windows that page is CP949, so UTF-8 Hangul looks garbled. Elsewhere Excel may guess Windows-1252 or Shift-JIS. Open the file in SheetFix Local and download Excel-safe UTF-8 BOM CSV so Excel reads it as UTF-8</p>
+            <p>Excel often opens a CSV with the system ANSI code page unless the file starts with a UTF-8 BOM. A Windows-1252 file opened as UTF-8 turns accented letters such as é into replacement characters. Elsewhere Excel may guess Shift-JIS or another local code page. Open the file in SheetFix Local and download Excel-safe UTF-8 BOM CSV so Excel reads it as UTF-8</p>
           </details>
           <details>
             <summary>Why do leading zeros disappear and long IDs become 1.23E+11</summary>
@@ -1132,7 +1132,7 @@
           </details>
           <details>
             <summary>Why does a CSV land entirely in column A</summary>
-            <p>European and some Korean export files use a semicolon or tab instead of a comma. If Excel expects a comma, the whole line stays in column A. The SheetFix Local converter can auto-detect or manually choose comma, semicolon, or tab. The sheet cleaner can also remove blank rows, duplicate rows, and hidden spaces or NBSP</p>
+            <p>European and some regional export files use a semicolon or tab instead of a comma. If Excel expects a comma, the whole line stays in column A. The SheetFix Local converter can auto-detect or manually choose comma, semicolon, or tab. The sheet cleaner can also remove blank rows, duplicate rows, and hidden spaces or NBSP</p>
           </details>
           <details>
             <summary>Why should payroll or customer CSV files stay off unknown online converters</summary>
@@ -1163,8 +1163,8 @@
             <p>The Settlement and Budget Formula Generator reads only the sheet name, column ranges, fee rate, and tax rate you type, then builds SUMIFS, IFERROR, INDEX MATCH, ROUND, and EOMONTH formulas in this tab. It never uploads transactions or files, and there is no external API or account login</p>
           </details>
           <details>
-            <summary>What actually happens when Excel opens a CP949 CSV</summary>
-            <p>If a vendor CSV saved as CP949 is opened by double-clicking in Excel, names such as Kim Ha-neul can turn into mojibake because the file has no UTF-8 BOM and Excel guesses the system code page. Open the file in SheetFix Local, confirm EUC-KR / CP949, then download Excel-safe UTF-8 BOM CSV so Excel reads UTF-8</p>
+            <summary>What actually happens when a Windows-1252 CSV is opened as UTF-8</summary>
+            <p>If a vendor CSV saved as Windows-1252 is opened by a UTF-8 reader, names such as José Álvarez turn into replacement characters because the accented bytes are not valid UTF-8. Open the file in SheetFix Local, confirm Windows-1252, then download Excel-safe UTF-8 BOM CSV so Excel reads UTF-8</p>
           </details>
           <details>
             <summary>Why can a lookup key that looks identical still return #N/A</summary>

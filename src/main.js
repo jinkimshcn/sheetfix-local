@@ -261,6 +261,7 @@ function refreshEncodingView() {
   $('encoding-scores').replaceChildren();
 
   if (!bytes || !detected) {
+    $('encoding-meta').classList.add('is-empty');
     $('encoding-detected').textContent = '—';
     $('encoding-size').textContent = '0 B';
     $('encoding-dims').textContent = '0 × 0';
@@ -284,6 +285,7 @@ function refreshEncodingView() {
   state.encoding.rows = rows;
 
   const detectedMeta = ENCODINGS.find((item) => item.id === detected.encoding);
+  $('encoding-meta').classList.remove('is-empty');
   $('encoding-detected').textContent = `${t('detected')}: ${detectedMeta ? detectedMeta.label : detected.encoding}`;
   $('encoding-size').textContent = formatBytes(bytes.length);
   $('encoding-dims').textContent = `${rows.length} ${t('rows')} × ${rows[0] ? rows[0].length : 0} ${t('cols')}`;
