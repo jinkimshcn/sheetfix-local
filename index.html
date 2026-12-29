@@ -34,9 +34,21 @@
       html,body{margin:0;background:#0b0d11;color:#e7edf6;font-family:"IBM Plex Sans","Segoe UI","Noto Sans KR","Apple SD Gothic Neo",sans-serif}
       .wrap{width:min(1248px,calc(100% - 32px));margin:0 auto}
       .topbar{border-bottom:1px solid #2c3444;background:#0e1218;min-height:58px}
-      .tabs{display:flex;flex-wrap:nowrap;align-items:stretch;gap:6px;margin:22px 0 14px;min-height:48px;overflow-x:auto;overflow-y:hidden}
+      .tabs{display:flex;flex-wrap:nowrap;align-items:stretch;gap:6px;margin:14px 0 12px;min-height:48px;overflow-x:auto;overflow-y:hidden}
       .tab{flex:0 0 auto;white-space:nowrap;min-height:44px;padding-left:10px;padding-right:10px}
-      .hero{padding:28px 0 10px}
+      .hero{padding:18px 0 6px}
+      .hero h1{margin:0 0 8px;min-height:2.5em;font-size:clamp(24px,3.4vw,34px);line-height:1.25}
+      .hero-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;min-height:44px}
+      .lang-btn{min-width:76px}
+      @media (max-width:860px){
+        .topbar{min-height:78px}
+        .topbar-inner{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px;padding:3px 0;min-height:78px}
+        .brand-block{display:contents}
+        .brand{grid-column:1;grid-row:1}
+        .top-actions{grid-column:2;grid-row:1}
+        .privacy{grid-column:1/-1;grid-row:2;min-height:22px;white-space:nowrap}
+        .hero h1{min-height:3.75em}
+      }
     </style>
     <link rel="stylesheet" href="/src/styles.css" />
     <noscript>
@@ -330,10 +342,9 @@
       <div class="wrap topbar-inner">
         <div class="brand-block">
           <div class="brand" data-i18n="brand">SheetFix Local</div>
-          <div class="privacy" id="privacy-badge" data-i18n="privacyBadge">100% 브라우저 로컬 처리 · 파일이 서버로 전송되지 않습니다</div>
+          <div class="privacy" id="privacy-badge" data-i18n="privacyBadge">100% 브라우저 로컬 처리</div>
         </div>
         <div class="top-actions">
-          <span class="badge" data-i18n="noNetwork">네트워크 요청 없음</span>
           <button class="lang-btn" id="lang-toggle" type="button" data-i18n="langSwitch" aria-label="Switch to English">EN</button>
         </div>
       </div>
@@ -341,8 +352,18 @@
 
     <main class="wrap">
       <section class="hero">
-        <h1 data-i18n="brand">SheetFix Local</h1>
-        <p data-i18n="tagline">Excel과 시트에서 깨진 CSV와 수식 오류를 고치고 Apps Script와 정산·예산 수식을 브라우저에서 바로 만듭니다</p>
+        <p class="hero-kicker" data-i18n="heroKicker">브라우저 전용 CSV·수식 도구</p>
+        <h1 data-i18n="heroTitle">깨진 CSV와 수식 오류를 브라우저에서 바로 고칩니다</h1>
+        <p data-i18n="tagline">파일을 올리지 않고 인코딩을 복구하고, #N/A와 QUERY 원인을 확인한 뒤 고친 수식을 복사합니다</p>
+        <ul class="trust-row">
+          <li data-i18n="trustNoUpload">업로드 없음</li>
+          <li data-i18n="trustNoSignup">가입 없음</li>
+          <li data-i18n="noNetwork">네트워크 요청 없음</li>
+        </ul>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="try-example" type="button" data-i18n="tryExample">예시로 바로 고쳐보기</button>
+          <button class="btn" id="hero-open-file" type="button" data-i18n="openMyFile">내 파일 열기</button>
+        </div>
       </section>
 
       <div id="tool" tabindex="-1">
@@ -360,13 +381,11 @@
         <p class="lead" data-i18n="encodingLead">CP949, Shift-JIS, GBK 파일을 UTF-8로 되돌리고 Excel에서 다시 열 수 있게 저장합니다</p>
         <div class="dropzone" id="encoding-drop">
           <strong data-i18n="dropTitle">CSV 또는 TXT 파일을 놓거나 선택하세요</strong>
-          <span data-i18n="dropHint">파일은 이 기기 안에서만 읽습니다</span>
           <div class="row">
             <label class="file-btn">
               <span data-i18n="pickFile">파일 선택</span>
               <input id="encoding-file" type="file" accept=".csv,.txt,text/csv,text/plain" hidden />
             </label>
-            <button class="btn btn-primary" id="load-sample-encoding" type="button" data-i18n="loadGarbledSample">깨진 한글 CSV 샘플 불러오기</button>
           </div>
         </div>
         <div class="grid-2" style="margin-top:14px">
@@ -386,8 +405,8 @@
             <p class="error hidden" id="encoding-error"></p>
           </div>
         </div>
-        <div class="toolbar">
-          <button class="btn btn-primary" id="encoding-download-bom" type="button" data-i18n="downloadBom">Excel용 UTF-8 BOM CSV 받기</button>
+        <div class="toolbar" id="encoding-output">
+          <button class="btn" id="encoding-download-bom" type="button" data-i18n="downloadBom">Excel용 UTF-8 BOM CSV 받기</button>
           <button class="btn" id="encoding-download-utf8" type="button" data-i18n="downloadUtf8">UTF-8 CSV 받기</button>
           <button class="btn" id="encoding-copy-tsv" type="button" data-i18n="copyTsv">시트용 TSV 복사</button>
           <span class="ok hidden" id="encoding-copy-status"></span>
@@ -397,6 +416,7 @@
             <h3 data-i18n="tablePreview">표 미리보기</h3>
             <div class="table-wrap" id="encoding-table"></div>
             <p class="empty" id="encoding-empty" data-i18n="emptyPreview">파일을 불러오면 여기에 미리보기가 나타납니다</p>
+            <p class="ok hidden" id="encoding-ready" data-i18n="encodingReady">샘플을 복구했습니다. 표에서 글자가 읽히는지 확인한 뒤 Excel용 파일을 받으세요</p>
           </div>
           <div class="preview-block">
             <h3 data-i18n="rawPreview">원문 미리보기</h3>
@@ -419,7 +439,6 @@
               <span data-i18n="pickFile">파일 선택</span>
               <input id="cleaner-file" type="file" accept=".csv,.txt,text/csv,text/plain" hidden />
             </label>
-            <button class="btn btn-primary" id="load-sample-cleaner" type="button" data-i18n="loadMessySample">지저분한 샘플 불러오기</button>
           </div>
         </div>
         <div class="checks">
@@ -441,13 +460,15 @@
           <span class="badge" id="stat-dates">날짜 0</span>
           <span class="badge" id="stat-currency">통화 0</span>
         </div>
-        <div class="toolbar">
-          <button class="btn btn-primary" id="cleaner-copy-tsv" type="button" data-i18n="copyTsv">시트용 TSV 복사</button>
-          <button class="btn" id="cleaner-download-bom" type="button" data-i18n="downloadBom">Excel용 UTF-8 BOM CSV 받기</button>
-          <span class="ok hidden" id="cleaner-copy-status"></span>
+        <div id="cleaner-output">
+          <div class="toolbar">
+            <button class="btn btn-primary" id="cleaner-copy-tsv" type="button" data-i18n="copyTsv">시트용 TSV 복사</button>
+            <button class="btn" id="cleaner-download-bom" type="button" data-i18n="downloadBom">Excel용 UTF-8 BOM CSV 받기</button>
+            <span class="ok hidden" id="cleaner-copy-status"></span>
+          </div>
+          <h3 data-i18n="cleanedPreview">정리된 표</h3>
+          <div class="table-wrap" id="cleaner-table"></div>
         </div>
-        <h3 data-i18n="cleanedPreview">정리된 표</h3>
-        <div class="table-wrap" id="cleaner-table"></div>
         <p class="error hidden" id="cleaner-error"></p>
       </section>
 
@@ -490,20 +511,19 @@
             </div>
           </div>
         </div>
-        <div class="toolbar">
-          <button class="btn btn-primary" id="load-sample-converter" type="button" data-i18n="loadConvertSample">변환 샘플 불러오기</button>
-          <button class="btn" id="converter-copy" type="button" data-i18n="copyOutput">출력 복사</button>
-          <button class="btn" id="converter-download" type="button" data-i18n="downloadOutput">출력 받기</button>
-          <span class="ok hidden" id="converter-copy-status"></span>
-        </div>
         <div class="grid-2">
           <div class="field">
             <label for="converter-input" data-i18n="inputLabel">입력</label>
             <textarea id="converter-input"></textarea>
           </div>
-          <div class="field">
+          <div class="field" id="converter-output-panel">
             <label for="converter-output" data-i18n="outputLabel">출력</label>
             <textarea id="converter-output" class="output" readonly></textarea>
+            <div class="toolbar">
+              <button class="btn" id="converter-copy" type="button" data-i18n="copyOutput">출력 복사</button>
+              <button class="btn" id="converter-download" type="button" data-i18n="downloadOutput">출력 받기</button>
+              <span class="ok hidden" id="converter-copy-status"></span>
+            </div>
           </div>
         </div>
         <p class="error hidden" id="converter-error"></p>

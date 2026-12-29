@@ -1,4 +1,5 @@
 :root {
+  --sticky-header: 59px;
   color-scheme: dark;
   --bg: #0b0d11;
   --bg-elev: #12161e;
@@ -26,6 +27,8 @@ html, body {
   color: var(--text);
   font-family: var(--sans);
   line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 body {
@@ -95,6 +98,7 @@ button, input, select, textarea {
   padding: 4px 10px;
   font-size: 12px;
   font-family: var(--mono);
+  max-width: 100%;
 }
 
 .top-actions {
@@ -114,31 +118,75 @@ button, input, select, textarea {
   min-width: 44px;
 }
 
+.lang-btn {
+  min-width: 76px;
+}
+
 .lang-btn:hover, .btn:hover, .tab:hover, .file-btn:hover {
   border-color: var(--accent);
 }
 
 .btn-primary {
-  background: #173154;
-  border-color: #3d6ea8;
+  background: #24548f;
+  border-color: #6aa4e0;
+  color: #f4f8ff;
+  font-weight: 650;
 }
 
 .btn-primary:hover { border-color: var(--accent); }
 
 .hero {
-  padding: 28px 0 10px;
+  padding: 18px 0 6px;
+}
+
+.hero-kicker {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.03em;
 }
 
 .hero h1 {
   margin: 0 0 8px;
-  font-size: clamp(26px, 4vw, 36px);
-  line-height: 1.2;
+  min-height: 2.5em;
+  font-size: clamp(24px, 3.4vw, 34px);
+  line-height: 1.25;
+  max-width: 28ch;
 }
 
-.hero p {
+.hero p:not(.hero-kicker) {
   margin: 0;
+  min-height: 3em;
   color: var(--muted);
-  max-width: 68ch;
+  max-width: 62ch;
+}
+
+.trust-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.trust-row li {
+  border: 1px solid #2f5a45;
+  background: #102018;
+  color: var(--accent-2);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-family: var(--mono);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  min-height: 44px;
 }
 
 .tabs {
@@ -146,7 +194,7 @@ button, input, select, textarea {
   flex-wrap: nowrap;
   align-items: stretch;
   gap: 6px;
-  margin: 22px 0 14px;
+  margin: 14px 0 12px;
   min-height: 48px;
   overflow-x: auto;
   overflow-y: hidden;
@@ -301,14 +349,21 @@ textarea.invalid, .output.invalid {
   font-size: 16px;
 }
 
-#tool {
-  scroll-margin-top: 84px;
+#tool,
+#encoding-output,
+#cleaner-output,
+#converter-output-panel,
+#formula-result,
+#apps-script-code,
+#settlement-formulas {
+  scroll-margin-top: var(--sticky-header);
 }
 
 .table-wrap {
   overflow: auto;
   border: 1px solid var(--line);
   border-radius: 8px;
+  min-height: 88px;
   max-height: 360px;
   background: #0d1118;
 }
@@ -375,7 +430,14 @@ th {
   margin: 8px 0 0;
 }
 
-.empty { color: var(--muted); }
+.empty {
+  color: var(--muted);
+  border: 1px dashed var(--line-strong);
+  background: #0f141c;
+  border-radius: 8px;
+  padding: 14px 12px;
+  min-height: 72px;
+}
 .warn { color: var(--warn); }
 .error { color: var(--danger); }
 .ok { color: var(--accent-2); }
@@ -1018,16 +1080,53 @@ a.btn {
     grid-template-columns: 1fr;
   }
 
+  :root { --sticky-header: 79px; }
+
+  .topbar { min-height: 78px; }
+
   .topbar-inner {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 10px 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 3px 0;
+    gap: 2px 8px;
+    min-height: 78px;
   }
 
-  .privacy { white-space: normal; }
+  .brand-block { display: contents; }
 
-  #tool {
-    scroll-margin-top: 154px;
+  .brand { grid-column: 1; grid-row: 1; }
+
+  .privacy {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    white-space: nowrap;
+    border-radius: 999px;
+    min-height: 22px;
+    padding: 2px 8px;
+  }
+
+  .top-actions {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .hero h1 {
+    max-width: none;
+    min-height: 3.75em;
+  }
+
+  .hero p:not(.hero-kicker) { min-height: 4.5em; }
+
+  #tool,
+  #encoding-output,
+  #cleaner-output,
+  #converter-output-panel,
+  #formula-result,
+  #apps-script-code,
+  #settlement-formulas {
+    scroll-margin-top: var(--sticky-header);
   }
 }
 
@@ -1035,6 +1134,8 @@ a.btn {
   .wrap { width: min(1120px, calc(100% - 20px)); }
   .panel { padding: 14px; }
   .btn, .file-btn, .jump-btn, .preset-btn, .copy-btn { width: 100%; }
+  .hero-actions .btn { width: 100%; }
   .tab { width: auto; }
   .row, .toolbar, .tabs { width: 100%; }
+  .hero { padding-top: 14px; }
 }

@@ -38,7 +38,7 @@ describe('browser crawl of homepage and guides', () => {
   it('loads all 24 guide pages with zero console errors and working internal links', async () => {
     const vite = spawn(
       process.execPath,
-      [join(root, 'node_modules/vite/bin/vite.js'), '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'],
+      [join(root, 'node_modules/vite/bin/vite.js'), '--host', '127.0.0.1', '--port', String(PORT), '--strictPort', '--bypass-lock'],
       {
         cwd: root,
         stdio: ['ignore', 'pipe', 'pipe']

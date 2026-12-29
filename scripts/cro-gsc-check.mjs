@@ -79,7 +79,7 @@ async function measure(page, url, viewport, lang) {
   } else {
     assert(visibleTitles.every((title) => !/[가-힣]/.test(title)), `EN view showed a Korean guide title: ${visibleTitles.join(' | ')}`);
   }
-  await page.click('#load-sample-encoding');
+  await page.click('#try-example');
   await page.waitForSelector('#encoding-table table');
   assert(await page.locator('#result-cta').isVisible(), `${lang} result CTA should appear after a tool result`);
   const paid = await page.locator('#result-cta a.kit-cta-paid').getAttribute('href');

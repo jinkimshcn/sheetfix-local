@@ -19,7 +19,7 @@ import {
   getSettlementTasks
 } from './lib/settlement.js';
 import { storeHref } from './lib/store.js';
-import { GARBLED_KOREAN_CSV_CP949, getCleanerSample, getConverterSample } from './lib/samples.js';
+import { getCleanerSample, getConverterSample, getEncodingSample } from './lib/samples.js';
 
 const MAX_BYTES = 20 * 1024 * 1024;
 const PREVIEW_ROWS = 80;
@@ -267,6 +267,7 @@ function refreshEncodingView() {
     $('encoding-table').replaceChildren();
     $('encoding-raw').textContent = '';
     $('encoding-empty').classList.remove('hidden');
+    $('encoding-ready').classList.add('hidden');
     $('encoding-warn').classList.add('hidden');
     syncResultCta();
     return;
@@ -297,8 +298,67 @@ function refreshEncodingView() {
   renderTable($('encoding-table'), rows);
   $('encoding-raw').textContent = text;
   $('encoding-empty').classList.toggle('hidden', rows.length > 0);
+  $('encoding-ready').classList.toggle('hidden', rows.length === 0);
   $('encoding-warn').classList.toggle('hidden', countReplacement(text) === 0);
   syncResultCta();
+}
+
+function revealResult(node) {
+  if (!node) return;
+  node.scrollIntoView({
+    behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    block: 'start'
+  });
+}
+
+function runEncodingExample() {
+  const sample = getEncodingSample(state.lang);
+  setTab('encoding');
+  loadEncodingBytes(sample.bytes, sample.fileName);
+  revealResult($('encoding-output') || $('encoding-table'));
+  announce(t('encodingReady'));
+}
+
+function runCleanerExample() {
+  setTab('cleaner');
+  $('cleaner-input').value = getCleanerSample(state.lang);
+  refreshCleanerView();
+  revealResult($('cleaner-output'));
+}
+
+function runConverterExample() {
+  setTab('converter');
+  $('converter-input').value = getConverterSample(state.lang);
+  $('converter-input-format').value = 'csv';
+  $('converter-output-format').value = 'json';
+  refreshConverterView();
+  revealResult($('converter-output-panel'));
+}
+
+function runCurrentExample() {
+  const tab = currentTab();
+  if (tab === 'cleaner') {
+    runCleanerExample();
+    return;
+  }
+  if (tab === 'converter') {
+    runConverterExample();
+    return;
+  }
+  if (tab === 'formula') {
+    const first = getFormulaPresets(state.lang)[0];
+    if (first) loadFormulaPreset(first.id);
+    return;
+  }
+  if (tab === 'apps-script') {
+    revealResult($('apps-script-code'));
+    return;
+  }
+  if (tab === 'settlement') {
+    revealResult($('settlement-formulas'));
+    return;
+  }
+  runEncodingExample();
 }
 
 function cleanerOptions() {
@@ -418,6 +478,7 @@ function loadFormulaPreset(id) {
   $('formula-error-type').value = preset.errorType;
   fillFormulaPresets();
   refreshFormulaView();
+  revealResult($('formula-result'));
 }
 
 function refreshFormulaView() {
@@ -503,6 +564,7 @@ function selectAppsScriptTemplate(id) {
   state.appsScript.templateId = getAppsScriptTemplate(id).id;
   fillAppsScriptTemplates();
   refreshAppsScriptView();
+  revealResult($('apps-script-code'));
 }
 
 function readAppsScriptInputs() {
@@ -598,6 +660,7 @@ function selectSettlementTask(id) {
   hideCopyStatuses();
   fillSettlementTasks();
   refreshSettlementView();
+  revealResult($('settlement-formulas'));
 }
 
 function readSettlementInputs() {
@@ -732,6 +795,10 @@ function bindUi() {
     if (state.formula.presetId && $('formula-input').value === getFormulaPreset(previous, state.formula.presetId)) {
       $('formula-input').value = getFormulaPreset(state.lang, state.formula.presetId);
     }
+    if (state.encoding.fileName === getEncodingSample(previous).fileName) {
+      const sample = getEncodingSample(state.lang);
+      loadEncodingBytes(sample.bytes, sample.fileName);
+    }
     applyAppsScriptDefaults(state.lang, { previousLang: previous });
     applySettlementDefaults(state.lang, { previousLang: previous });
     hideCopyStatuses();
@@ -774,8 +841,10 @@ function bindUi() {
     }
   });
 
-  $('load-sample-encoding').addEventListener('click', () => {
-    loadEncodingBytes(GARBLED_KOREAN_CSV_CP949, 'garbled-korean-cp949.csv');
+  $('try-example').addEventListener('click', runCurrentExample);
+  $('hero-open-file').addEventListener('click', () => {
+    setTab('encoding');
+    $('encoding-file').click();
   });
 
   $('encoding-select').addEventListener('change', () => {
@@ -803,10 +872,6 @@ function bindUi() {
     $(id).addEventListener('change', refreshCleanerView);
   }
 
-  $('load-sample-cleaner').addEventListener('click', () => {
-    $('cleaner-input').value = getCleanerSample(state.lang);
-    refreshCleanerView();
-  });
 
   $('cleaner-file').addEventListener('change', async (event) => {
     const file = event.target.files && event.target.files[0];
@@ -838,12 +903,6 @@ function bindUi() {
     $(id).addEventListener(id === 'converter-input' ? 'input' : 'change', refreshConverterView);
   }
 
-  $('load-sample-converter').addEventListener('click', () => {
-    $('converter-input').value = getConverterSample(state.lang);
-    $('converter-input-format').value = 'csv';
-    $('converter-output-format').value = 'json';
-    refreshConverterView();
-  });
 
   $('converter-copy').addEventListener('click', () => {
     if (!state.converter.result || !state.converter.result.ok) return;

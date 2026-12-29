@@ -39,12 +39,17 @@ async function main() {
 
   const badge = await page.locator('#privacy-badge').innerText();
   assert(badge.includes('100% 브라우저 로컬 처리'), `Korean privacy badge missing: ${badge}`);
-  assert(await page.locator('h1').innerText() === 'SheetFix Local', 'App title missing');
+  assert(await page.locator('h1').innerText() === '깨진 CSV와 수식 오류를 브라우저에서 바로 고칩니다', 'Korean benefit headline missing');
+  assert(await page.locator('#try-example').isVisible(), 'Hero try-example button missing');
+  await page.click('#try-example');
+  await page.waitForSelector('#encoding-table table');
+  assert((await page.locator('#encoding-table').innerText()).includes('김하늘'), 'Hero try-example should recover the garbled CSV sample');
+  assert(await page.locator('#encoding-ready').isVisible(), 'Encoding success line should appear after the example');
   assert(await page.locator('#guide-ko').isVisible(), 'Korean troubleshooting guide should be visible');
   assert(!(await page.locator('#guide-en').isVisible()), 'English troubleshooting guide should be hidden in Korean');
   assert((await page.locator('#guide-encoding-ko h3').innerText()) === 'Excel CSV 한글 깨짐 해결', 'Korean encoding guide heading missing');
 
-  await page.click('#load-sample-encoding');
+  await page.click('#try-example');
   await page.waitForSelector('#encoding-table table');
   const recovered = await page.locator('#encoding-table').innerText();
   assert(recovered.includes('김하늘'), `CP949 sample was not recovered: ${recovered}`);
@@ -93,7 +98,7 @@ async function main() {
 
   await page.click('#tab-cleaner');
   assert(!(await page.locator('#result-cta').isVisible()), 'Cleaner CTA should hide until a cleaner result exists');
-  await page.click('#load-sample-cleaner');
+  await page.click('#try-example');
   await page.waitForSelector('#cleaner-table table');
   const beforeCurrency = await page.locator('#cleaner-table').innerText();
   assert(beforeCurrency.includes('2026-01-05'), 'Date normalization missing');
@@ -115,7 +120,7 @@ async function main() {
   assert(await page.locator('#result-cta').isVisible(), 'Cleaner result should keep the compressed CTA visible');
 
   await page.click('#tab-converter');
-  await page.click('#load-sample-converter');
+  await page.click('#try-example');
   const jsonOut = await page.locator('#converter-output').inputValue();
   const parsed = JSON.parse(jsonOut);
   assert(Array.isArray(parsed) && parsed[0].이름 === '김하늘', `CSV to JSON failed: ${jsonOut}`);
@@ -246,6 +251,8 @@ async function main() {
   await page.click('#lang-toggle');
   const enBadge = await page.locator('#privacy-badge').innerText();
   assert(enBadge.includes('100% Browser Local'), `English privacy badge missing: ${enBadge}`);
+  assert(await page.locator('h1').innerText() === 'Fix garbled CSV files and formula errors in your browser', 'English benefit headline missing');
+  assert((await page.locator('#try-example').innerText()) === 'Try an example', 'English try-example label missing');
   assert((await page.locator('#tab-encoding').innerText()) === 'Fix Garbled CSV', 'English tab label missing');
   assert((await page.locator('#tab-formula').innerText()) === 'Formula & QUERY Fixer', 'English formula tab label missing');
   assert((await page.locator('#tab-apps-script').innerText()) === 'Apps Script Generator', 'English Apps Script tab label missing');
@@ -337,7 +344,8 @@ async function main() {
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.click('#tab-encoding');
-  assert(await page.locator('#load-sample-encoding').isVisible(), 'Mobile encoding sample button missing');
+  assert(await page.locator('#try-example').isVisible(), 'Mobile try-example button missing');
+  assert(await page.locator('#load-sample-encoding').count() === 0, 'Duplicate encoding sample button should be gone');
   assert(await page.locator('#guide-en').isVisible(), 'Mobile English guide should stay visible');
   assert(await page.locator('#guide-delimiter-en .jump-btn').isVisible(), 'Mobile jump button missing');
   assert(await page.locator('#result-cta').isVisible(), 'Mobile encoding view should keep the compressed CTA visible');
