@@ -160,6 +160,10 @@ describe('SEO markup and bilingual guides', () => {
     assert.equal(STRINGS.en.resultCtaBody.includes('252'), false);
     assert.equal(STRINGS.ko.encodingLead.includes('Windows-1252'), true);
     assert.equal(STRINGS.en.encodingLead.includes('Windows-1252'), true);
+    assert.equal(STRINGS.ko.resultCtaKicker, '무료 스타터 + 유료 팩');
+    assert.equal(STRINGS.en.resultCtaKicker, 'Free starter + paid kit');
+    assert.match(html, /id="result-cta"[\s\S]*data-i18n="resultCtaKicker"/);
+    assert.equal(html.includes('id="result-cta"') && html.slice(html.indexOf('id="result-cta"'), html.indexOf('id="guides"')).includes('Paid digital kit'), false);
     assert.match(html, /https:\/\/jinkimshcn\.github\.io\/devclean-local\//);
     assert.match(html, /https:\/\/jinkimshcn\.github\.io\/imgclean-local\//);
     assert.match(html, /https:\/\/jinkimshcn\.github\.io\/pdf-local\//);

@@ -170,12 +170,36 @@ function hasToolResult(tab = currentTab()) {
   return false;
 }
 
+const RESULT_CTA_ANCHORS = {
+  encoding: 'encoding-output',
+  cleaner: 'cleaner-output',
+  converter: 'converter-output-panel',
+  formula: 'formula-result',
+  'apps-script': 'apps-script-code',
+  settlement: 'settlement-formulas'
+};
+
+function placeResultCta() {
+  const cta = $('result-cta');
+  const guides = $('guides');
+  if (!cta || !guides) return;
+  const mobile = window.matchMedia('(max-width: 860px)').matches;
+  const anchorId = RESULT_CTA_ANCHORS[currentTab()];
+  const anchor = anchorId ? $(anchorId) : null;
+  if (mobile && hasToolResult() && anchor && anchor.parentNode) {
+    anchor.parentNode.insertBefore(cta, anchor.nextSibling);
+    return;
+  }
+  guides.parentNode.insertBefore(cta, guides);
+}
+
 function syncResultCta() {
   const cta = $('result-cta');
   if (!cta) return;
   const show = hasToolResult();
   cta.classList.toggle('hidden', !show);
   cta.hidden = !show;
+  placeResultCta();
 }
 
 function setTab(name) {
@@ -986,7 +1010,10 @@ function init() {
   applyI18n();
   const initialTab = detectInitialTab();
   if (initialTab) jumpToTool(initialTab);
-  window.addEventListener('resize', syncTabOverflow);
+  window.addEventListener('resize', () => {
+    syncTabOverflow();
+    placeResultCta();
+  });
   const tabs = document.querySelector('.tabs');
   if (tabs) tabs.addEventListener('scroll', syncTabOverflow, { passive: true });
 }

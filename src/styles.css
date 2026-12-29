@@ -1090,6 +1090,22 @@ a.btn {
     align-items: stretch;
   }
 
+  .panel .kit-cta-result {
+    margin-top: 10px;
+    margin-bottom: 4px;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .panel .kit-cta-result h2 {
+    margin-bottom: 4px;
+  }
+
+  .panel .kit-cta-result .kit-cta-copy p:last-child {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
   .kit-cta-link,
   .kit-cta-subtle {
     width: auto;
