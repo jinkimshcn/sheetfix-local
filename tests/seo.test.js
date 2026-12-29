@@ -149,6 +149,17 @@ describe('SEO markup and bilingual guides', () => {
     assert.equal(STRINGS.en.secondaryFreeCta, 'Get the free starter pack ($0+)');
     assert.equal(STRINGS.ko.footerStore, '무료 스타터 팩 ($0+)');
     assert.equal(STRINGS.en.footerStore, 'Free starter pack ($0+)');
+    assert.equal(STRINGS.ko.storePack1Body.includes('252'), true);
+    assert.equal(STRINGS.ko.kitBody.includes('252'), true);
+    assert.equal(STRINGS.ko.resultCtaBody.includes('252'), true);
+    assert.equal(STRINGS.en.storePack1Body, '239 verified live formulas, zero paid add-ons');
+    assert.equal(STRINGS.en.kitBody.includes('239 verified live formulas'), true);
+    assert.equal(STRINGS.en.resultCtaBody.includes('239 verified live formulas'), true);
+    assert.equal(STRINGS.en.storePack1Body.includes('252'), false);
+    assert.equal(STRINGS.en.kitBody.includes('252'), false);
+    assert.equal(STRINGS.en.resultCtaBody.includes('252'), false);
+    assert.equal(STRINGS.ko.encodingLead.includes('Windows-1252'), true);
+    assert.equal(STRINGS.en.encodingLead.includes('Windows-1252'), true);
     assert.match(html, /https:\/\/jinkimshcn\.github\.io\/devclean-local\//);
     assert.match(html, /https:\/\/jinkimshcn\.github\.io\/imgclean-local\//);
     assert.match(html, /https:\/\/jinkimshcn\.github\.io\/pdf-local\//);

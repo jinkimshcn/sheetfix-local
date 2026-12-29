@@ -74,6 +74,13 @@ describe('static SEO guide pages', () => {
         assert.match(html, new RegExp(`href="\\.\\./${related}/"`));
       }
       assert.match(html, /SheetFix Local home|SheetFix Local 홈/);
+      if (guide.lang === 'en' && guide.pack !== 'script') {
+        assert.equal(html.includes('239 verified live formulas'), true, `${guide.slug} should cite the English Fix Kit count`);
+        assert.equal(html.includes('252 verified live formulas'), false, `${guide.slug} still cites the Korean pack count`);
+      }
+      if (guide.lang === 'ko' && guide.pack !== 'script') {
+        assert.equal(html.includes('검증된 라이브 수식 252개'), true, `${guide.slug} should keep the Korean pack count`);
+      }
     }
   });
 

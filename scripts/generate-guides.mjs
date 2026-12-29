@@ -189,7 +189,7 @@ function renderGuide(guide) {
               <div class="kit-cta-copy">
                 <p class="kit-cta-kicker">${isKo ? '유료 디지털 키트' : 'Paid digital kit'}</p>
                 <h3>${escapeHtml(guide.pack === 'script' ? (isKo ? `구글시트 Apps Script 0원 업무 자동화 팩 (${paid.price})` : `Google Sheets Apps Script Zero-Cost Automation Pack (${paid.price})`) : (isKo ? `WorkFlowKR 시트 오류 해결 + 업무 자동화 팩 (${paid.price})` : `Sheets Error & QUERY Fix Kit (${paid.price})`))}</h3>
-                <p>${escapeHtml(guide.pack === 'script' ? (isKo ? '구글폼 알림, 웹훅, KPI 리포트, 독촉 메일, 주간 백업을 포함한 완성 코드 10종' : 'Ten finished scripts for form alerts, webhooks, KPI digests, overdue reminders, and weekly backups') : (isKo ? '6탭 Excel·Google Sheets 문제 해결과 자동화 팩 (검증된 라이브 수식 252개, 유료 애드온 없음)' : '6-tab Excel & Google Sheets troubleshooting + automation pack (252 verified live formulas, zero paid add-ons)'))}</p>
+                <p>${escapeHtml(guide.pack === 'script' ? (isKo ? '구글폼 알림, 웹훅, KPI 리포트, 독촉 메일, 주간 백업을 포함한 완성 코드 10종' : 'Ten finished scripts for form alerts, webhooks, KPI digests, overdue reminders, and weekly backups') : (isKo ? '6탭 Excel·Google Sheets 문제 해결과 자동화 팩 (검증된 라이브 수식 252개, 유료 애드온 없음)' : '6-tab Excel & Google Sheets troubleshooting + automation pack (239 verified live formulas, zero paid add-ons)'))}</p>
               </div>
               <a class="btn btn-primary kit-cta-btn" href="${paidHref}" target="_blank" rel="noopener noreferrer">${escapeHtml(guide.pack === 'script' ? (isKo ? `완성 코드 10종 받기 (${paid.price})` : `Get All 10 Scripts (${paid.price})`) : (isKo ? `전체 자동화 팩 받기 (${paid.price})` : `Get the Full Fix Kit (${paid.price})`))}</a>
             </aside>
